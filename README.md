@@ -1,20 +1,66 @@
-# ConcursoSpotify — SP Águas por bloco
+# Plataforma DG Concursos — Painel de estudos
 
-Player estilo Spotify personalizado para concursos, com um podcast para cada bloco da apostila das específicas de Gestão Ambiental e Recursos Hídricos.
+Áudios por bloco, apostilas e o painel dos concursos num lugar só, com abas
+**Início / Áudios / Concursos / Apostilas**. No celular, a navegação fica na
+barra inferior; o player lembra onde você parou em cada episódio.
 
 Material confeccionado pela DG Engenharia e Soluções Ambientais.
 
+## Estrutura
+- `index.html` — home e abas. A aba **Concursos** é o painel nativo
+  (contagem, calendário, pesos, inscritos e não inscritos), dentro da
+  plataforma, sem janela externa.
+- Players por concurso, todos no mesmo padrão (progresso salvo, filtros,
+  botão **Apostila ao lado** em gaveta lateral):
+  `sp-aguas.html` (6 episódios, 3h46min), `ipa-sp.html` (6, 3h21min),
+  `jandira.html` (6, 3h08min), `cetesb.html` (7, 3h58min) e
+  `tj-sp.html` (7, 4h08min).
+- Apostilas com nome claro: `apostila-sp-aguas.pdf` (141 págs.),
+  `apostila-ipa-sp.pdf` (69), `apostila-jandira.pdf` (54),
+  `apostila-cetesb.pdf` (93) e `apostila-tj-sp.pdf` (77).
+  `apostila.pdf` é a mesma apostila da SP Águas com o nome antigo, que é o
+  que já está publicado; os HTML apontam para ele até o upload dos
+  binários (veja `PUBLICAR-BINARIOS.md`).
+- `concursos.html` — atalho antigo, redireciona para `index.html#concursos`.
+- `audio/` — MP3 da SP Águas (o player também aceita os MP3 soltos na raiz,
+  como estão hoje no repositório). `audio-ipa-sp/`, `audio-jandira/`,
+  `audio-cetesb/`, `audio-tj-sp/` — MP3 dos demais concursos, todos abaixo
+  de 10 MB. `audio-camara/` — Câmara em produção.
+- `REDESIGN-UX.md` — decisões de UX e como integrar playlists novas.
+
+## Playlists
+- **Prontos (áudio + apostila):** SP Águas, IPA-SP, Jandira, CETESB e TJ-SP.
+- **Câmara dos Deputados** — em produção, aparece como **em breve**.
+- Receita Federal, Extrema/MG e ANPD — em breve, para decidir.
+
+## Como adicionar uma playlist nova
+1. Copie `sp-aguas.html` para o nome do concurso, por exemplo `cetesb.html`,
+   e troque só o bloco `CONFIG` + a lista `EPISODES` no início do script.
+2. Coloque os MP3 na pasta própria, por exemplo `audio-cetesb/`, cada arquivo
+   com menos de 10 MB para subir pelo site do GitHub.
+3. No `index.html`, no objeto do concurso em `EXAMS`, preencha `audio`,
+   `audioMeta`, `book` e `bookMeta`. O card vira "Pronto" sozinho.
+
 ## Como ouvir
-Abra o site publicado no GitHub Pages ou abra `index.html` mantendo a pasta `audio/` ao lado dele.
+Abra o site publicado no GitHub Pages ou abra `index.html` mantendo as pastas
+de áudio ao lado dele.
 
-A aba discreta **Apostila**, na lateral direita da tela, exibe `apostila.pdf` ao lado do player. Suba esse arquivo junto com o `index.html` no GitHub.
+## Renomear o repositório (pendente, 21/12/2026)
 
-Ordem sugerida: blocos 1, 4, 2, 5, 3, 6.
+A ferramenta do GitHub disponível para o agente não tem função de renomear
+repositório, então a troca é manual, uma vez só:
 
-## Episódios
-1. Política e Governança Ambiental — 38:20
-2. Águas, Ecossistemas e Bacias — 41:37
-3. Geoprocessamento e Sensoriamento — 36:17
-4. Qualidade, Poluição e Infrações — 38:14
-5. Hidrologia e Mudanças Climáticas — 37:37
-6. Discursivas e Revisão Final — 34:34
+1. Abra https://github.com/SaveTheDoug/concurso-spotify/settings
+2. Na seção **General**, campo **Repository name**, troque
+   `concurso-spotify` por `plataforma-dg-concursos`.
+3. Clique em **Rename** e confirme se o GitHub pedir.
+
+Depois da troca, o site passa a responder em
+https://savethedoug.github.io/plataforma-dg-concursos/ (o GitHub
+redireciona o endereço antigo do repositório; confira em
+**Settings → Pages** se o link novo já está no ar, pode levar alguns
+minutos). Até renomear, o link atual continua valendo:
+https://savethedoug.github.io/concurso-spotify/
+
+Os arquivos usam só caminhos relativos (`index.html`, `sp-aguas.html`,
+`audio/...`, `assets/...`), então nada quebra com a troca de nome.

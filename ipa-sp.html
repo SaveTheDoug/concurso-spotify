@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#041b1b">
+<title>IPA-SP — Podcasts por bloco | Plataforma DG Concursos</title>
+<meta name="description" content="6 episódios de estudo para o concurso IPA-SP, Pesquisador Científico I · Restauração de Ecossistemas. Material confeccionado pela DG Engenharia e Soluções Ambientais.">
+<style>
+:root{--bg:#041414;--bg2:#062626;--surface:#0a2e2c;--line:rgba(167,243,208,.16);--text:#f2fdf9;
+ --muted:#a9d6cb;--muted2:#7fb3a7;--green:#22c55e;--green2:#4ade80;--teal:#14b8a6;--amber:#fbbf24;
+ --nav-h:68px;--player-h:148px;--shadow:0 18px 44px rgba(0,0,0,.38)}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);min-height:100vh;
+ background:radial-gradient(900px 520px at 88% -8%,rgba(20,184,166,.34),transparent 60%),
+ radial-gradient(700px 520px at -12% 22%,rgba(34,197,94,.20),transparent 55%),
+ linear-gradient(165deg,var(--bg2),var(--bg) 58%);
+ padding-bottom:calc(var(--player-h) + var(--nav-h) + 30px + env(safe-area-inset-bottom))}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--green2);outline-offset:2px;border-radius:8px}
+svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.ic.fill{fill:currentColor;stroke:none}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 16px 10px}
+.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.back{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);
+ border-radius:999px;padding:10px 16px;font-weight:800;font-size:14px;min-height:44px}
+.topbar img{height:36px;width:auto;max-width:160px;object-fit:contain;margin-left:auto}
+.pill{border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:12px;font-weight:800;
+ color:var(--green2);letter-spacing:.07em;text-transform:uppercase;background:rgba(255,255,255,.04)}
+.hero{display:grid;grid-template-columns:1fr;gap:20px;margin:24px 0 8px;align-items:end}
+.cover{aspect-ratio:1;max-width:270px;width:100%;border-radius:24px;padding:20px;box-shadow:var(--shadow);
+ background:linear-gradient(145deg,#0f766e,#134e4a 55%,#052e2b);border:1px solid var(--line);
+ display:grid;grid-template-rows:auto 1fr auto;gap:16px;color:#fff}
+.cover .badge{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;
+ background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3)}
+.cover .badge svg{width:36px;height:36px}
+.cover small{letter-spacing:.16em;text-transform:uppercase;font-size:11px;font-weight:850;opacity:.9}
+.cover strong{font-size:34px;line-height:1.03;display:block;margin-top:4px;letter-spacing:-.02em}
+.cover span{color:#ccfbf1;font-size:14px;line-height:1.4;display:block;margin-top:6px}
+.eyebrow{color:var(--green2);text-transform:uppercase;letter-spacing:.16em;font-size:12px;font-weight:850;margin:0}
+h1{font-size:clamp(34px,8vw,62px);line-height:1;letter-spacing:-.025em;margin:9px 0 12px}
+.org{font-size:12px;font-weight:850;letter-spacing:.09em;text-transform:uppercase;color:var(--green2)}
+.sub{color:var(--muted);font-size:16px;line-height:1.58;max-width:680px;margin:0}
+.meta{color:var(--muted);font-size:14px;margin-top:14px;font-weight:650}
+.progress{height:9px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;margin:18px 0 8px;max-width:640px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--green2));border-radius:999px;transition:width .5s ease}
+.progress-lab{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px;font-weight:650;max-width:640px}
+.actions{display:flex;flex-wrap:wrap;gap:11px;margin-top:20px;align-items:center}
+.play-main{width:62px;height:62px;border-radius:50%;border:0;background:var(--green);color:#052e16;
+ display:grid;place-items:center;box-shadow:0 12px 30px rgba(34,197,94,.38)}
+.play-main svg{width:28px;height:28px}
+.play-main:hover{background:var(--green2)}
+.btn{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);background:rgba(255,255,255,.07);
+ color:var(--text);border-radius:999px;padding:13px 20px;font-weight:850;font-size:14.5px;min-height:48px}
+.btn.primary{background:var(--teal);color:#042f2e;border-color:transparent}
+.note{color:var(--muted2);font-size:13.5px;line-height:1.5}
+.section-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap;margin:32px 0 6px}
+h2{font-size:26px;margin:0;letter-spacing:-.015em}
+.order{color:var(--amber);font-size:13.5px;font-weight:800}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 8px}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--muted);
+ padding:9px 15px;border-radius:999px;font-weight:800;font-size:13.5px;min-height:42px}
+.chip.on{background:var(--text);color:#052e2b;border-color:var(--text)}
+.search{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:1px solid var(--line);
+ border-radius:999px;padding:9px 15px;color:var(--muted);flex:1 1 220px;max-width:380px}
+.search input{background:none;border:0;outline:0;color:var(--text);font:inherit;font-size:14.5px;width:100%}
+.search input::placeholder{color:var(--muted2)}
+.ep{display:grid;grid-template-columns:34px 56px 1fr auto;gap:13px;align-items:center;
+ padding:15px 12px;border-radius:18px;cursor:pointer;border:1px solid transparent;width:100%;
+ background:none;color:var(--text);text-align:left}
+.ep:hover{background:rgba(255,255,255,.055)}
+.ep.active{background:linear-gradient(90deg,rgba(20,184,166,.22),rgba(34,197,94,.08));border-color:var(--line)}
+.num{color:var(--muted2);font-weight:850;text-align:center;font-size:15px}
+.ep.active .num{color:var(--green2)}
+.thumb{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;color:#fff;
+ background:linear-gradient(145deg,var(--c1),var(--c2));border:1px solid rgba(255,255,255,.22)}
+.thumb svg{width:28px;height:28px}
+.ep h3{font-size:16.5px;line-height:1.3;margin:0}
+.ep h3 .tag{color:var(--amber);font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin-left:8px;font-weight:850}
+.ep h3 .done{color:var(--green2);font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin-left:8px;font-weight:850}
+.ep p{color:var(--muted);font-size:13.5px;line-height:1.5;margin:4px 0 0}
+.ep .bar{height:6px;border-radius:999px;background:rgba(255,255,255,.13);overflow:hidden;margin-top:9px;max-width:520px}
+.ep .bar i{display:block;height:100%;background:var(--green2);border-radius:999px}
+.ep .left{color:var(--muted2);font-size:12px;font-weight:700;margin-top:5px}
+.right{display:grid;justify-items:end;gap:8px}
+.dur{color:var(--muted);font-variant-numeric:tabular-nums;font-weight:700;font-size:14px}
+.dl{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);color:var(--green2)}
+.eq{display:none;align-items:flex-end;gap:3px;height:16px}
+.eq i{width:4px;border-radius:2px;background:var(--green2);animation:eq 1s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.25s}.eq i:nth-child(3){animation-delay:.5s}
+@keyframes eq{0%,100%{height:6px}50%{height:16px}}
+.ep.playing .eq{display:flex}.ep.playing .dur{display:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.empty{border:1px dashed var(--line);border-radius:18px;padding:26px;text-align:center;color:var(--muted);line-height:1.55}
+footer{color:var(--muted2);font-size:13px;line-height:1.65;margin-top:34px;border-top:1px solid var(--line);padding-top:18px}
+
+/* Player fixo acima da barra inferior (padrão Spotify mobile) */
+.player{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom));z-index:30;
+ background:rgba(3,24,24,.96);backdrop-filter:blur(16px);border-top:1px solid var(--line);
+ padding:11px 16px 13px;box-shadow:0 -14px 40px rgba(0,0,0,.35)}
+.player-inner{max-width:1080px;margin:0 auto}
+.now{display:flex;justify-content:space-between;gap:14px;margin-bottom:8px;align-items:baseline}
+.now strong{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now span{color:var(--muted2);font-size:12.5px;white-space:nowrap}
+.controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.ctrl{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);
+ color:var(--text);display:grid;place-items:center;flex:none;font-size:11px;font-weight:850}
+.ctrl svg{width:20px;height:20px}
+.ctrl.main{width:54px;height:54px;background:var(--green);color:#052e16;border:0}
+.ctrl.main svg{width:25px;height:25px}
+.time{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums;min-width:40px;text-align:center}
+input[type=range]{flex:1;accent-color:var(--green);cursor:pointer;min-width:70px;height:32px}
+.speeds{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.speeds::-webkit-scrollbar{display:none}
+.speed{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;
+ padding:7px 11px;cursor:pointer;font-size:12.5px;font-weight:800;min-height:36px}
+.speed.on{background:var(--teal);color:#042f2e;border-color:transparent}
+.status{color:var(--amber);font-size:13px;margin-top:7px}
+.status:empty{display:none}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:2px;
+ padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+ background:rgba(3,22,22,.97);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.bottomnav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted2);
+ font-size:11.5px;font-weight:750;padding:6px 2px;border-radius:14px;min-height:52px;justify-content:center}
+.bottomnav a.on{color:var(--green2);background:rgba(34,197,94,.13)}
+
+/* Apostila ao lado */
+.apostila-drawer{position:fixed;inset:0 0 0 auto;z-index:50;width:min(780px,97vw);background:#062023;
+ border-left:1px solid var(--line);box-shadow:-24px 0 60px rgba(0,0,0,.55);display:flex;flex-direction:column;
+ transform:translateX(105%);transition:transform .3s ease;visibility:hidden}
+.apostila-drawer.open{transform:translateX(0);visibility:visible}
+.apostila-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.apostila-head strong{font-size:15px;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apostila-head a,.apostila-head button{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--green2);
+ border-radius:999px;padding:8px 13px;font-weight:800;font-size:13px;white-space:nowrap;min-height:40px}
+.apostila-drawer iframe{flex:1;width:100%;border:0;background:#fff}
+.apostila-fallback{color:var(--muted);font-size:13px;padding:11px 14px;border-top:1px solid var(--line);line-height:1.5}
+.apostila-fallback a{color:var(--green2);font-weight:800}
+
+@media(min-width:760px){
+ .hero{grid-template-columns:270px 1fr;gap:34px}
+ .ep{grid-template-columns:44px 60px 1fr auto;padding:16px}
+ .thumb{width:60px;height:60px}
+ body{padding-bottom:calc(var(--player-h) + 34px)}
+ .player{bottom:0}.bottomnav{display:none}
+ .speeds{margin-left:auto}
+}
+@media(max-width:759px){.speeds{order:5;width:100%}.topbar img{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="topbar">
+  <a class="back" href="index.html#audios">← Todas as playlists</a>
+  <span class="pill">Concurso · IPA-SP</span>
+  <img src="assets/logo-dg.png" alt="DG Engenharia e Soluções Ambientais" onerror="this.style.display='none'">
+ </div>
+
+ <section class="hero">
+  <div class="cover" aria-hidden="true">
+   <div class="badge" id="coverIco"></div><div></div>
+   <div><small>Podcast de estudo</small><strong>IPA-SP</strong>
+   <span>Pesquisador Científico I · Restauração de Ecossistemas</span></div>
+  </div>
+  <div>
+   <p class="org">IPA-SP · Instituto de Pesquisas Ambientais</p>
+   <h1>IPA-SP por bloco</h1>
+   <p class="sub">Um episódio para cada bloco da apostila, com teoria, lei seca, pegadinhas da Vunesp e revisão ativa, na ordem da apostila: da vegetação de São Paulo até a dissertativa.</p>
+   <p class="meta">6 episódios · 3h21min no total · prova em 14/02/2027 · Vunesp</p>
+   <div class="progress" role="progressbar" aria-label="Progresso da playlist" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="plBarWrap"><i id="plBar" style="width:2%"></i></div>
+   <div class="progress-lab"><span id="plLab">Nenhum episódio ouvido ainda neste navegador</span><span id="plPct">0%</span></div>
+   <div class="actions">
+    <button class="play-main" id="heroPlay" aria-label="Ouvir agora"></button>
+    <button class="btn primary" id="apostilaBtn" type="button"></button>
+    <a class="btn" href="index.html#concursos">Ver no painel de concursos</a>
+    <span class="note">Toque num episódio para ouvir de qualquer lugar.<br>O player lembra onde você parou.</span>
+   </div>
+  </div>
+ </section>
+
+ <div class="section-head"><h2>Episódios</h2><div class="order">Ordem sugerida: 1 → 2 → 3 → 4 → 5 → 6</div></div>
+ <div class="tools" role="group" aria-label="Filtrar episódios">
+  <button class="chip on" data-f="todos">Todos</button>
+  <button class="chip" data-f="pendentes">Pendentes</button>
+  <button class="chip" data-f="concluidos">Concluídos</button>
+  <label class="search"><span id="searchIco"></span>
+   <input id="q" type="search" placeholder="Buscar tema do episódio…" aria-label="Buscar tema do episódio"></label>
+ </div>
+ <div id="list"></div>
+
+ <footer>Material confeccionado pela <strong>DG Engenharia e Soluções Ambientais</strong>.<br>
+ Progresso e ponto de parada ficam salvos neste navegador, por episódio.</footer>
+</div>
+
+<aside class="apostila-drawer" id="apostilaDrawer" aria-label="Apostila IPA-SP" aria-hidden="true">
+ <div class="apostila-head"><strong>Apostila · Pesquisador Científico I · Restauração de Ecossistemas</strong>
+  <a href="apostila-ipa-sp.pdf" target="_blank" rel="noopener">Abrir em nova aba</a>
+  <button id="apostilaClose" type="button" aria-label="Fechar apostila">✕</button></div>
+ <iframe id="apostilaFrame" title="Apostila IPA-SP em PDF" loading="lazy"></iframe>
+ <div class="apostila-fallback">Se o PDF não carregar aqui dentro, <a href="apostila-ipa-sp.pdf" target="_blank" rel="noopener">abra a apostila em nova aba</a>.</div>
+</aside>
+
+<div class="player"><div class="player-inner">
+ <div class="now"><strong id="nowTitle">Escolha um episódio</strong><span id="nowMeta">IPA-SP · DG Engenharia</span></div>
+ <div class="controls">
+  <button class="ctrl" id="prev" aria-label="Episódio anterior"></button>
+  <button class="ctrl" id="back15" aria-label="Voltar 15 segundos">−15</button>
+  <button class="ctrl main" id="play" aria-label="Ouvir ou pausar"></button>
+  <button class="ctrl" id="fwd30" aria-label="Avançar 30 segundos">+30</button>
+  <button class="ctrl" id="next" aria-label="Próximo episódio"></button>
+  <span class="time" id="cur">0:00</span>
+  <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Progresso do episódio">
+  <span class="time" id="tot">0:00</span>
+  <div class="speeds" id="speeds" aria-label="Velocidade"></div>
+ </div>
+ <div class="status" id="status" role="status"></div>
+</div></div>
+
+<nav class="bottomnav" id="bottomNav" aria-label="Navegação principal"></nav>
+<audio id="audio" preload="metadata" playsinline></audio>
+
+<script>
+"use strict";
+/* ============================================================
+   CONFIG DA PLAYLIST — para replicar em outro concurso, copie
+   este arquivo e troque só este bloco + EPISODES (REDESIGN-UX.md)
+   ============================================================ */
+const CONFIG={"slug": "ipa-sp", "exam": "IPA-SP", "org": "IPA-SP · Instituto de Pesquisas Ambientais", "album": "IPA-SP por bloco", "book": "apostila-ipa-sp.pdf", "audioDir": "audio-ipa-sp/"};
+const EPISODES=[{"block": 1, "icon": "building", "c1": "#0f766e", "c2": "#134e4a", "title": "Vegetação de São Paulo, degradação e biomas", "dur": "37:25", "durSec": 2246, "src": "audio-ipa-sp/01-vegetacao-de-sao-paulo-e-degradacao.mp3", "desc": "Mata Atlântica, Cerrado, fisionomias paulistas, degradação, fragmentação e os biomas que a prova cobra."}, {"block": 2, "icon": "flask", "c1": "#0369a1", "c2": "#0c4a6e", "title": "Legislação ambiental da restauração", "dur": "38:34", "durSec": 2314, "src": "audio-ipa-sp/02-legislacao-ambiental-da-restauracao.mp3", "desc": "Código Florestal, APP, Reserva Legal, SNUC, Lei da Mata Atlântica e as normas que sustentam a restauração."}, {"block": 3, "icon": "leaf", "c1": "#15803d", "c2": "#14532d", "title": "Teorias ecológicas, ecologia vegetal e serviços ecossistêmicos", "dur": "31:42", "durSec": 1902, "src": "audio-ipa-sp/03-teorias-ecologicas-e-servicos-ecossistemicos.mp3", "desc": "Sucessão, resiliência, ecologia vegetal, polinização, dispersão e serviços ecossistêmicos."}, {"block": 4, "icon": "sat", "c1": "#7c3aed", "c2": "#2e1065", "title": "Conceitos, metas e indicadores da restauração", "dur": "29:45", "durSec": 1786, "src": "audio-ipa-sp/04-conceitos-metas-e-indicadores.mp3", "desc": "Restauração, reabilitação, revegetação, metas, indicadores ecológicos e monitoramento."}, {"block": 5, "icon": "pen", "c1": "#b45309", "c2": "#451a03", "title": "Técnicas de restauração e escolha de espécies", "dur": "30:21", "durSec": 1822, "src": "audio-ipa-sp/05-tecnicas-e-escolha-de-especies.mp3", "desc": "Regeneração natural, nucleação, plantio, enriquecimento, semeadura direta e escolha de espécies."}, {"block": 6, "icon": "rain", "c1": "#be185d", "c2": "#500724", "title": "Gerais e dissertativa do Programa Avançado", "dur": "32:57", "durSec": 1978, "src": "audio-ipa-sp/06-gerais-e-dissertativa.mp3", "desc": "Conhecimentos gerais do edital e como montar as respostas dissertativas com estrutura e repertório."}];
+
+const ICONS={
+ home:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',
+ headphones:'<path d="M4 15v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="7" rx="2"/><rect x="17" y="14" width="4" height="7" rx="2"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ book:'<path d="M5 4a2 2 0 0 1 2-2h13v18H7a2 2 0 0 0-2 2z"/><path d="M5 18a2 2 0 0 1 2-2h13"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/>',
+ play:'<path d="M8 5v14l11-7z"/>',pause:'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>',
+ prev:'<path d="M6 5v14M19 5v14l-9-7z"/>',next:'<path d="M18 5v14M5 5v14l9-7z"/>',
+ drop:'<path d="M12 3c3.2 4.2 6 7.4 6 10.6A6 6 0 0 1 6 13.6C6 10.4 8.8 7.2 12 3z"/>',
+ building:'<path d="M4 21h16M6 21V10M10 21V10M14 21V10M18 21V10M3 10l9-6 9 6z"/>',
+ flask:'<path d="M10 3h4M11 3v6l-5.5 9A2.4 2.4 0 0 0 7.6 21h8.8a2.4 2.4 0 0 0 2.1-3L13 9V3"/><path d="M8 15h8"/>',
+ leaf:'<path d="M5 19C5 10 12 4 20 4c0 8-5 15-14 15"/><path d="M5 19c3-6 7-9 11-11"/>',
+ rain:'<path d="M7 15a5 5 0 1 1 .9-9.9A6 6 0 0 1 19.5 8 4.5 4.5 0 0 1 18 15z"/><path d="M8 18l-1 3M13 18l-1 3M18 18l-1 3"/>',
+ sat:'<rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 10L3 4l3-1 4 4M15 14l6 6-3 1-4-4M12 15v4"/>',
+ pen:'<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/>',
+ download:'<path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/>',
+ check:'<path d="M4 12.5l5 5L20 6.5"/>'
+};
+const icon=(n,cls)=>`<svg class="ic ${cls||""}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||""}</svg>`;
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+ set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const audio=$("audio"),list=$("list"),playBtn=$("play"),heroPlay=$("heroPlay"),
+ seek=$("seek"),cur=$("cur"),tot=$("tot"),statusEl=$("status");
+let idx=-1,seeking=false,triedAlt=false,wantPlay=false,filter="todos",query="",lastSave=0;
+const fmt=s=>{if(!isFinite(s)||s<=0)return"0:00";s=Math.floor(s);const h=Math.floor(s/3600),
+ m=Math.floor(s%3600/60),x=s%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* Progresso: cs:progress:<slug> {eps:{bloco:{pos,dur,done}},last:{...}}
+   + compatibilidade com o formato antigo spaguas-pos-<bloco> */
+function loadProgress(){
+ let p={eps:{},last:null};
+ try{const raw=store.get("cs:progress:"+CONFIG.slug);if(raw)p=JSON.parse(raw)}catch(e){}
+ EPISODES.forEach(ep=>{
+   if(!p.eps[ep.block]){const legacy=parseFloat(store.get("spaguas-pos-"+ep.block)||0);
+     p.eps[ep.block]={pos:legacy>0?legacy:0,dur:ep.durSec,done:false};}
+ });
+ return p;
+}
+let prog=loadProgress();
+function saveProgress(){
+ if(idx>=0){const ep=EPISODES[idx];
+   prog.eps[ep.block]={pos:audio.currentTime||0,dur:audio.duration||ep.durSec,
+     done:!!(prog.eps[ep.block]&&prog.eps[ep.block].done)};
+   prog.last={block:ep.block,title:"Bloco "+ep.block+" — "+ep.title,pos:audio.currentTime||0,at:Date.now()};
+   store.set("spaguas-pos-"+ep.block,String(audio.currentTime||0));}
+ store.set("cs:progress:"+CONFIG.slug,JSON.stringify(prog));
+}
+function epPct(ep){const x=prog.eps[ep.block];if(!x)return 0;
+ return x.done?100:Math.min(100,Math.round((x.pos||0)/(x.dur||ep.durSec)*100))}
+function renderPlaylistProgress(){
+ let done=0,total=0;
+ EPISODES.forEach(ep=>{const x=prog.eps[ep.block]||{};total+=x.dur||ep.durSec;
+   done+=x.done?(x.dur||ep.durSec):Math.min(x.pos||0,x.dur||ep.durSec)});
+ const pct=total?Math.min(100,Math.round(done/total*100)):0;
+ $("plBar").style.width=Math.max(pct,2)+"%";
+ $("plBarWrap").setAttribute("aria-valuenow",pct);
+ $("plPct").textContent=pct+"%";
+ $("plLab").textContent=pct>0?Math.round(done/60)+" de "+Math.round(total/60)+" min ouvidos"
+   :"Nenhum episódio ouvido ainda neste navegador";
+}
+function srcPrimary(ep){return ep.src}                       /* audio/01-....mp3 */
+function srcAlt(ep){return ep.src.replace(/^audio-ipa-sp\//,"")}   /* 01-....mp3 na raiz */
+function setStatus(t){statusEl.textContent=t||""}
+
+function renderList(){
+ const rows=EPISODES.map((ep,i)=>({ep,i})).filter(({ep})=>{
+   const pct=epPct(ep);
+   if(filter==="pendentes"&&pct>=100)return false;
+   if(filter==="concluidos"&&pct<100)return false;
+   if(query&&!("bloco "+ep.block+" "+ep.title+" "+ep.desc).toLowerCase().includes(query.toLowerCase()))return false;
+   return true;});
+ list.innerHTML=rows.length?rows.map(({ep,i})=>{
+   const pct=epPct(ep),x=prog.eps[ep.block]||{};
+   const left=pct>0&&pct<100?`Faltam ${fmt((x.dur||ep.durSec)-(x.pos||0))} · você parou em ${fmt(x.pos||0)}`:"";
+   return `<div class="ep ${i===idx?"active":""} ${i===idx&&!audio.paused?"playing":""}" data-i="${i}" role="button" tabindex="0"
+     aria-label="Ouvir bloco ${ep.block}, ${esc(ep.title)}">
+    <div class="num">${i===idx&&!audio.paused?"▶":i+1}</div>
+    <div class="thumb" style="--c1:${ep.c1};--c2:${ep.c2}">${icon(ep.icon)}</div>
+    <div><h3>Bloco ${ep.block} — ${esc(ep.title)}${i===0?'<span class="tag">comece aqui</span>':""}${pct>=100?'<span class="done">✓ concluído</span>':""}</h3>
+     <p>${esc(ep.desc)}</p>
+     ${pct>0?`<div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso do episódio"><i style="width:${pct}%"></i></div>
+     ${left?`<div class="left">${left}</div>`:""}`:""}
+    </div>
+    <div class="right"><span class="dur">${ep.dur}</span>
+     <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+     <a class="dl" href="${srcPrimary(ep)}" download title="Baixar este episódio" aria-label="Baixar bloco ${ep.block}">${icon("download")}</a></div>
+   </div>`}).join("")
+  :`<div class="empty">Nenhum episódio com esse filtro.<br>Limpe a busca ou escolha “Todos”.</div>`;
+}
+function mark(){renderList();renderPlaylistProgress();
+ playBtn.innerHTML=icon(audio.paused?"play":"pause","fill");
+ heroPlay.innerHTML=icon(audio.paused?"play":"pause","fill");}
+function tryPlay(){wantPlay=true;const p=audio.play();
+ if(p&&p.catch)p.catch(()=>setStatus("Toque de novo no episódio para ouvir."))}
+function load(i,autoplay){
+ idx=i;triedAlt=false;const ep=EPISODES[i];setStatus("");
+ audio.src=srcPrimary(ep);audio.load();
+ $("nowTitle").textContent=`Bloco ${ep.block} — ${ep.title}`;
+ $("nowMeta").textContent=`Episódio ${i+1} de ${EPISODES.length} na ordem sugerida · ${ep.dur}`;
+ tot.textContent=ep.dur;cur.textContent="0:00";seek.value=0;
+ const saved=(prog.eps[ep.block]||{}).pos||0;
+ audio.addEventListener("loadedmetadata",function once(){
+   audio.removeEventListener("loadedmetadata",once);
+   if(saved>10&&saved<audio.duration-20)audio.currentTime=saved;
+   tot.textContent=fmt(audio.duration);},{once:true});
+ if("mediaSession" in navigator){try{
+   navigator.mediaSession.metadata=new MediaMetadata({title:`Bloco ${ep.block} — ${ep.title}`,
+     artist:"DG Engenharia e Soluções Ambientais",album:CONFIG.album});
+   navigator.mediaSession.setActionHandler("play",()=>tryPlay());
+   navigator.mediaSession.setActionHandler("pause",()=>audio.pause());
+   navigator.mediaSession.setActionHandler("nexttrack",()=>step(1));
+   navigator.mediaSession.setActionHandler("previoustrack",()=>step(-1));
+   navigator.mediaSession.setActionHandler("seekbackward",()=>{audio.currentTime=Math.max(0,audio.currentTime-15)});
+   navigator.mediaSession.setActionHandler("seekforward",()=>{audio.currentTime=Math.min(audio.duration||0,audio.currentTime+30)});
+ }catch(e){}}
+ mark();if(autoplay)tryPlay();
+}
+function toggle(){if(idx<0){load(0,true);return}
+ if(audio.paused)tryPlay();else{wantPlay=false;audio.pause()}}
+function step(d){const n=idx+d;if(n>=0&&n<EPISODES.length)load(n,true)}
+
+list.addEventListener("click",e=>{
+ if(e.target.closest(".dl"))return;
+ const row=e.target.closest(".ep");if(!row)return;
+ const i=+row.dataset.i;i===idx?toggle():load(i,true);});
+list.addEventListener("keydown",e=>{
+ const row=e.target.closest(".ep");if(!row)return;
+ if(e.key==="Enter"||e.key===" "){e.preventDefault();const i=+row.dataset.i;i===idx?toggle():load(i,true)}});
+document.querySelectorAll("[data-f]").forEach(b=>b.addEventListener("click",()=>{
+ filter=b.dataset.f;document.querySelectorAll("[data-f]").forEach(x=>x.classList.toggle("on",x===b));renderList();}));
+$("q").addEventListener("input",e=>{query=e.target.value.trim();renderList()});
+
+playBtn.onclick=toggle;heroPlay.onclick=toggle;
+$("next").innerHTML=icon("next","fill");$("prev").innerHTML=icon("prev","fill");
+$("next").onclick=()=>step(1);$("prev").onclick=()=>step(-1);
+$("back15").onclick=()=>audio.currentTime=Math.max(0,audio.currentTime-15);
+$("fwd30").onclick=()=>audio.currentTime=Math.min(audio.duration||0,audio.currentTime+30);
+audio.addEventListener("error",()=>{
+ if(idx<0)return;
+ if(!triedAlt){triedAlt=true;audio.src=srcAlt(EPISODES[idx]);audio.load();if(wantPlay)tryPlay()}
+ else setStatus("Áudio não carregou. Toque de novo no episódio.");},true);
+audio.addEventListener("play",()=>{setStatus("");mark()});
+audio.addEventListener("pause",()=>{saveProgress();mark()});
+audio.addEventListener("ended",()=>{
+ if(idx>=0){const ep=EPISODES[idx];
+   prog.eps[ep.block]={pos:ep.durSec,dur:audio.duration||ep.durSec,done:true};
+   store.del("spaguas-pos-"+ep.block);saveProgress();mark();}
+ step(1);});
+audio.addEventListener("timeupdate",()=>{
+ if(!seeking&&audio.duration)seek.value=Math.round(audio.currentTime/audio.duration*1000);
+ cur.textContent=fmt(audio.currentTime);
+ if(audio.duration)tot.textContent=fmt(audio.duration);
+ const now=Date.now();if(now-lastSave>5000){lastSave=now;saveProgress();renderPlaylistProgress()}});
+seek.addEventListener("input",()=>{seeking=true;
+ if(audio.duration)cur.textContent=fmt(seek.value/1000*audio.duration)});
+seek.addEventListener("change",()=>{
+ if(audio.duration)audio.currentTime=seek.value/1000*audio.duration;seeking=false;saveProgress()});
+[0.75,1,1.25,1.5,1.75,2].forEach(s=>{
+ const b=document.createElement("button");b.type="button";
+ b.className="speed"+(s===1?" on":"");b.textContent=String(s).replace(".",",")+"×";
+ b.setAttribute("aria-label","Velocidade "+b.textContent);
+ b.onclick=()=>{audio.playbackRate=s;
+   document.querySelectorAll(".speed").forEach(x=>x.classList.toggle("on",x===b))};
+ $("speeds").appendChild(b);});
+document.addEventListener("keydown",e=>{
+ if(e.code==="Space"&&!/INPUT|BUTTON|A/.test(document.activeElement.tagName)){
+   e.preventDefault();toggle()}});
+
+/* Apostila ao lado: botão visível abre gaveta com o PDF, carregado só no 1º clique */
+const drawer=$("apostilaDrawer"),frame=$("apostilaFrame");
+$("apostilaBtn").innerHTML=icon("book")+" Apostila ao lado";
+function setApostila(open){
+ drawer.classList.toggle("open",open);
+ drawer.setAttribute("aria-hidden",String(!open));
+ if(open&&!frame.src)frame.src=CONFIG.book;}
+$("apostilaBtn").onclick=()=>setApostila(!drawer.classList.contains("open"));
+$("apostilaClose").onclick=()=>setApostila(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")setApostila(false)});
+
+$("coverIco").innerHTML=icon("leaf");
+$("searchIco").innerHTML=icon("search");
+$("bottomNav").innerHTML=[["inicio","home","Início"],["audios","headphones","Áudios"],
+ ["concursos","calendar","Concursos"],["apostilas","book","Apostilas"]]
+ .map(t=>`<a href="index.html#${t[0]}" class="${t[0]==="audios"?"on":""}">${icon(t[1])}<span>${t[2]}</span></a>`).join("");
+
+/* Abre no episódio onde parou, sem tocar sozinho */
+const resumeIdx=prog.last?EPISODES.findIndex(e=>e.block===prog.last.block):0;
+load(resumeIdx>=0?resumeIdx:0,false);
+</script>
+</body>
+</html>

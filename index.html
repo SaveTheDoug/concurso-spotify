@@ -1,55 +1,647 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ConcursoSpotify — Painel de estudos | DG Engenharia e Soluções Ambientais</title>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#041b1b">
+<title>Plataforma DG Concursos — Painel de estudos | DG Engenharia e Soluções Ambientais</title>
+<meta name="description" content="Áudios por bloco, apostilas e painel de concursos num lugar só. Material confeccionado pela DG Engenharia e Soluções Ambientais.">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 85% -10%,#0f766e55,transparent),linear-gradient(160deg,#04201f,#062a2a 55%,#041817);color:#ecfdf5;min-height:100vh}
-a{color:inherit;text-decoration:none}.wrap{max-width:1180px;margin:auto;padding:22px 18px 110px}
-.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.logo{height:42px}.brand{font-weight:850;font-size:22px}.sub{color:#a7d8cf;font-size:13px}
-.tabs{position:sticky;top:0;z-index:10;display:flex;gap:8px;overflow:auto;padding:16px 0;background:linear-gradient(#052624ee,#052624cc);backdrop-filter:blur(10px)}
-.tab{border:1px solid #ffffff2a;background:#ffffff10;color:#d1fae5;padding:11px 18px;border-radius:999px;font-weight:750;cursor:pointer;white-space:nowrap}.tab.on{background:#22c55e;color:#052e16;border-color:#22c55e}
-.hero{padding:28px 0 10px}.hero h1{font-size:clamp(34px,6vw,62px);line-height:1.02;margin:0 0 12px}.hero p{color:#bfe8dd;font-size:18px;max-width:760px;line-height:1.55}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:20px}
-.card{background:linear-gradient(160deg,#ffffff14,#ffffff08);border:1px solid #ffffff22;border-radius:22px;padding:16px;transition:.2s}.card:hover{transform:translateY(-3px);border-color:#34d39988}
-.cover{height:150px;border-radius:16px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;margin-bottom:14px;overflow:hidden}
-.cover .ico{font-size:42px;line-height:1}.cover small{letter-spacing:.14em;font-weight:800;opacity:.85}.cover b{font-size:24px;line-height:1.1}
-.org{font-size:12px;font-weight:850;letter-spacing:.08em;text-transform:uppercase;color:#6ee7b7}.card h3{margin:6px 0;font-size:21px}.card p{color:#b7ddd3;line-height:1.45;margin:6px 0}.meta{font-size:13px;color:#93c9bb}
-.btn{display:inline-block;margin-top:12px;background:#22c55e;color:#052e16;font-weight:850;padding:11px 18px;border-radius:999px}.btn.ghost{background:transparent;color:#a7d8cf;border:1px dashed #ffffff44}
-.section{display:none}.section.on{display:block}h2{font-size:32px;margin:22px 0 4px}.hint{color:#a7d8cf}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}.stat{background:#ffffff10;border:1px solid #ffffff20;border-radius:18px;padding:16px}.stat b{font-size:30px;display:block}.stat span{color:#a7d8cf;font-size:13px}
-iframe.panel{width:100%;height:78vh;border:1px solid #ffffff2a;border-radius:20px;background:#fff;margin-top:16px}
-.bottom{position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;background:#041b1bee;backdrop-filter:blur(12px);border-top:1px solid #ffffff22;padding:8px}
-.bottom button{flex:1;background:none;border:0;color:#a7d8cf;font:700 12px inherit;padding:8px 2px;cursor:pointer}.bottom button.on{color:#4ade80}.bottom span{display:block;font-size:20px}
-@media(max-width:700px){.tabs{display:none}.bottom{display:flex}.wrap{padding-bottom:96px}.grid{grid-template-columns:1fr 1fr;gap:10px}.cover{height:128px;padding:12px}.cover b{font-size:19px}.card{padding:12px;border-radius:18px}.card h3{font-size:17px}.card p{font-size:13px}}
-</style></head><body><div class="wrap">
-<header class="top"><img class="logo" src="assets/logo-dg.png" alt="DG Engenharia e Soluções Ambientais" onerror="this.style.display='none'"><div><div class="brand">ConcursoSpotify</div><div class="sub">Painel de estudos · DG Engenharia e Soluções Ambientais</div></div></header>
-<nav class="tabs" id="tabs"></nav>
-<section class="section" data-s="inicio"><div class="hero"><h1>Qual prova você vai estudar hoje?</h1><p>Áudios por bloco, apostilas e o painel dos seus concursos num lugar só. Escolha uma aba e continue de onde parou, em qualquer computador ou celular, só com o link.</p></div>
-<div class="stats"><div class="stat"><b>9</b><span>concursos no painel</span></div><div class="stat"><b>6</b><span>episódios SP Águas</span></div><div class="stat"><b>3h46</b><span>de áudio por bloco</span></div><div class="stat"><b>141</b><span>páginas de apostila</span></div></div>
-<h2>Continue estudando</h2><p class="hint">Material pronto para abrir agora.</p><div class="grid" id="homeCards"></div></section>
-<section class="section" data-s="audios"><h2>Áudios</h2><p class="hint">Playlists de podcast por concurso, um episódio para cada bloco da apostila.</p><div class="grid" id="audioCards"></div></section>
-<section class="section" data-s="concursos"><h2>Concursos</h2><p class="hint">Inscritos e não inscritos, contagem de dias, calendário, pesos e onde o estudo rende mais.</p>
-<a class="btn" href="concursos.html" target="_blank" rel="noopener">Abrir painel em tela cheia</a>
-<iframe class="panel" src="concursos.html" title="Painel de concursos 2027" loading="lazy"></iframe></section>
-<section class="section" data-s="apostilas"><h2>Apostilas</h2><p class="hint">Material confeccionado pela DG Engenharia e Soluções Ambientais, com questões reais e gabarito separado no fim de cada capítulo.</p><div class="grid" id="bookCards"></div></section>
-</div><nav class="bottom" id="bottom"></nav>
+:root{
+ --bg:#041414;--bg2:#062626;--surface:#0a2e2c;--surface2:#0e3a37;--line:rgba(167,243,208,.16);
+ --text:#f2fdf9;--muted:#a9d6cb;--muted2:#7fb3a7;--green:#22c55e;--green2:#4ade80;--teal:#14b8a6;
+ --amber:#fbbf24;--sand:#d7b48c;--danger:#f87171;--radius:20px;--nav-h:68px;--side:248px;
+ --shadow:0 18px 44px rgba(0,0,0,.38);
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);
+ background:radial-gradient(900px 520px at 88% -8%,rgba(20,184,166,.34),transparent 60%),
+ radial-gradient(700px 520px at -12% 22%,rgba(34,197,94,.20),transparent 55%),
+ linear-gradient(165deg,var(--bg2),var(--bg) 58%);min-height:100vh}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--green2);outline-offset:2px;border-radius:8px}
+svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.ic.fill{fill:currentColor;stroke:none}
+
+/* ===== Estrutura: barra lateral no desktop, barra inferior no celular ===== */
+.side{display:none}
+.main{max-width:1120px;margin:0 auto;padding:18px 16px calc(var(--nav-h) + 34px + env(safe-area-inset-bottom))}
+.topbar{display:flex;align-items:center;gap:12px;padding:4px 2px 14px}
+.topbar img{height:38px;width:auto;max-width:170px;object-fit:contain}
+.brand{font-weight:900;font-size:21px;letter-spacing:-.02em;line-height:1.05}
+.brand small{display:block;font-size:11.5px;font-weight:650;color:var(--muted);letter-spacing:.02em;margin-top:2px}
+.search{margin-left:auto;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);
+ border:1px solid var(--line);border-radius:999px;padding:9px 14px;min-width:0;flex:0 1 340px;color:var(--muted)}
+.search input{background:none;border:0;outline:0;color:var(--text);font:inherit;font-size:14.5px;width:100%;min-width:0}
+.search input::placeholder{color:var(--muted2)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 14px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--muted);
+ padding:8px 15px;border-radius:999px;font-weight:750;font-size:13.5px}
+.chip.on{background:var(--text);color:#052e2b;border-color:var(--text)}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:2px;
+ padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+ background:rgba(3,22,22,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.bottomnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;
+ color:var(--muted2);font-size:11.5px;font-weight:750;padding:6px 2px;border-radius:14px;min-height:52px}
+.bottomnav button.on{color:var(--green2);background:rgba(34,197,94,.13)}
+
+/* ===== Seções ===== */
+.section{display:none;animation:fade .28s ease}.section.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+h1{font-size:clamp(30px,7vw,54px);line-height:1.03;letter-spacing:-.025em;margin:10px 0 10px}
+h2{font-size:clamp(24px,5vw,34px);letter-spacing:-.02em;margin:26px 0 4px}
+.lead{color:var(--muted);font-size:16.5px;line-height:1.55;max-width:720px;margin:0}
+.hint{color:var(--muted);margin:2px 0 0;line-height:1.5}
+.eyebrow{color:var(--green2);font-size:12px;font-weight:850;letter-spacing:.16em;text-transform:uppercase}
+
+/* Continuar estudando */
+.continue{margin-top:22px;border:1px solid var(--line);border-radius:26px;padding:20px;box-shadow:var(--shadow);
+ background:linear-gradient(140deg,rgba(20,184,166,.30),rgba(10,46,44,.92) 58%)}
+.continue .row{display:flex;gap:16px;align-items:center}
+.cont-cover{width:84px;height:84px;border-radius:18px;flex:none;display:grid;place-items:center;color:#d1fae5;
+ background:linear-gradient(145deg,#0f766e,#052e2b);border:1px solid var(--line)}
+.cont-cover svg{width:40px;height:40px}
+.continue h3{margin:4px 0 4px;font-size:21px;line-height:1.2}
+.continue p{margin:0;color:var(--muted);line-height:1.45;font-size:14.5px}
+.progress{height:9px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;margin:16px 0 8px}
+.progress i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--green2));transition:width .5s ease}
+.progress-lab{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px;font-weight:650}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:999px;
+ background:var(--green);color:#052e16;font-weight:850;padding:13px 22px;font-size:15px;min-height:48px}
+.btn:hover{background:var(--green2)}
+.btn.ghost{background:rgba(255,255,255,.06);color:var(--muted);border:1px dashed rgba(255,255,255,.34)}
+.btn.soft{background:rgba(255,255,255,.09);color:var(--text);border:1px solid var(--line)}
+.continue .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+.stat{background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:18px;padding:15px}
+.stat b{font-size:27px;display:block;letter-spacing:-.02em}
+.stat span{color:var(--muted);font-size:13px;line-height:1.35;display:block;margin-top:2px}
+
+/* Cards de concurso / playlist / apostila */
+.grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:18px}
+.card{background:linear-gradient(165deg,rgba(255,255,255,.075),rgba(255,255,255,.035));
+ border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;
+ transition:transform .18s ease,border-color .18s ease}
+.card:hover{transform:translateY(-3px);border-color:rgba(74,222,128,.5)}
+.card.nao{background:linear-gradient(165deg,rgba(215,180,140,.16),rgba(215,180,140,.05));border:1.5px dashed rgba(215,180,140,.55)}
+.cover{border-radius:15px;padding:15px;display:grid;grid-template-rows:auto 1fr auto;gap:14px;min-height:148px;color:#fff}
+.cover .badge{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;
+ background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.28)}
+.cover .badge svg{width:28px;height:28px}
+.cover small{letter-spacing:.15em;font-weight:850;font-size:10.5px;opacity:.88;text-transform:uppercase}
+.cover b{font-size:23px;line-height:1.08;display:block;margin-top:3px;letter-spacing:-.015em}
+.org{margin-top:14px;font-size:11.5px;font-weight:850;letter-spacing:.09em;text-transform:uppercase;color:var(--green2);line-height:1.45}
+.card.nao .org{color:var(--sand)}
+.card h3{margin:5px 0 4px;font-size:20px;line-height:1.18}
+.card .cargo{color:var(--muted);line-height:1.45;margin:0;font-size:14.5px}
+.meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.pill{font-size:12.5px;font-weight:700;color:var(--muted);background:rgba(255,255,255,.07);
+ border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+.pill.ready{color:#052e16;background:var(--green2);border-color:transparent}
+.pill.soon{color:var(--sand);border-style:dashed}
+.pill.count{color:#fff;background:rgba(255,255,255,.13)}
+.card .progress{margin:14px 0 6px}
+.card .spacer{flex:1}
+.card .btn{width:100%;margin-top:14px}
+.dot{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block}
+.dot.empty{background:transparent;border:2.5px solid currentColor;width:7px;height:7px}
+.empty-msg{border:1px dashed var(--line);border-radius:18px;padding:26px;text-align:center;color:var(--muted);margin-top:18px;line-height:1.55}
+
+/* ===== Aba Concursos nativa ===== */
+.strip{display:flex;gap:10px;overflow-x:auto;padding:16px 2px 6px;scrollbar-width:none;scroll-snap-type:x proximity}
+.strip::-webkit-scrollbar{display:none}
+.strip-card{flex:0 0 138px;scroll-snap-align:start;border-radius:18px;padding:14px;border:1px solid var(--line);
+ background:linear-gradient(160deg,rgba(20,184,166,.26),rgba(255,255,255,.05));text-align:left;color:var(--text)}
+.strip-card.nao{background:linear-gradient(160deg,rgba(215,180,140,.22),rgba(215,180,140,.05));border:1.5px dashed rgba(215,180,140,.6)}
+.strip-card.urgent{background:linear-gradient(160deg,rgba(248,113,113,.34),rgba(255,255,255,.05))}
+.strip-card .nm{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:800;color:var(--muted)}
+.strip-card .days{display:block;font-size:30px;font-weight:900;letter-spacing:-.03em;margin:7px 0 1px}
+.strip-card .dt{display:block;font-size:12.5px;color:var(--muted);font-weight:650}
+.milestones{margin-top:8px;border:1px solid var(--line);border-radius:var(--radius);padding:6px 16px;background:rgba(255,255,255,.045)}
+.mile{display:flex;align-items:center;gap:11px;padding:11px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.4}
+.mile:first-child{border-top:0}.mile.past{opacity:.45}
+.mile .when{width:48px;flex:none;color:var(--muted);font-weight:750;font-variant-numeric:tabular-nums}
+.mile .what{flex:1}.mile .in{flex:none;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(74,222,128,.17);color:var(--green2)}
+.mile.nao .in{background:rgba(215,180,140,.2);color:var(--sand)}
+.exam{margin-top:14px;border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:var(--shadow);
+ background:linear-gradient(165deg,rgba(255,255,255,.075),rgba(255,255,255,.03))}
+.exam.nao{background:linear-gradient(165deg,rgba(215,180,140,.17),rgba(215,180,140,.045));border:1.5px dashed rgba(215,180,140,.6)}
+.exam-head{display:flex;gap:14px;align-items:flex-start}
+.exam-ico{width:56px;height:56px;border-radius:17px;flex:none;display:grid;place-items:center;color:#fff;border:1px solid rgba(255,255,255,.25)}
+.exam-ico svg{width:30px;height:30px}
+.exam h3{margin:3px 0 3px;font-size:23px;line-height:1.12;letter-spacing:-.015em}
+.exam .cargo{color:var(--muted);line-height:1.45;margin:0;font-size:14.5px}
+.countdown{margin-left:auto;flex:none;text-align:center;border-radius:16px;padding:9px 13px;background:rgba(34,197,94,.16);border:1px solid rgba(74,222,128,.4)}
+.exam.nao .countdown{background:rgba(215,180,140,.16);border-color:rgba(215,180,140,.5)}
+.countdown b{font-size:22px;display:block;line-height:1}
+.countdown span{font-size:11px;color:var(--muted);font-weight:750}
+.facts{display:grid;grid-template-columns:1fr;gap:8px;margin-top:15px}
+.fact{background:rgba(0,0,0,.20);border:1px solid var(--line);border-radius:14px;padding:11px 13px;font-size:14px;line-height:1.5;color:var(--muted)}
+.fact b{color:var(--text);display:block;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;margin-bottom:3px}
+.note{margin-top:12px;border-left:3px solid var(--amber);background:rgba(251,191,36,.09);
+ border-radius:0 14px 14px 0;padding:11px 14px;color:var(--muted);font-size:14px;line-height:1.55}
+.note b{color:var(--amber);display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px}
+details.more{margin-top:13px;border-top:1px solid var(--line);padding-top:4px}
+details.more summary{cursor:pointer;font-weight:800;color:var(--green2);padding:10px 2px;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::after{content:"＋";float:right}
+details.more[open] summary::after{content:"－"}
+.weights{display:flex;height:26px;border-radius:999px;overflow:hidden;gap:2px;margin:8px 0 7px}
+.weights div{display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;color:#fff;min-width:0;overflow:hidden;white-space:nowrap}
+.wlab{display:flex;flex-wrap:wrap;gap:5px 14px;color:var(--muted);font-size:12.5px}
+.wlab i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px}
+.detail-txt{color:var(--muted);font-size:14px;line-height:1.6;margin:10px 0 0}
+.detail-txt b{color:var(--text)}
+.exam .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+.exam .actions .btn{flex:1 1 150px}
+
+/* Calendário */
+.cals{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
+.cal{border:1px solid var(--line);border-radius:var(--radius);padding:15px;background:rgba(255,255,255,.045)}
+.cal h4{margin:0 0 11px;font-size:16px}.cal h4 span{color:var(--green2)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:13px}
+.cal-grid .wd{color:var(--muted2);font-weight:800;font-size:11px;padding:3px 0}
+.cal-grid .d{padding:7px 0;border-radius:50%;aspect-ratio:1;display:grid;place-items:center;max-width:42px;margin:auto;width:100%}
+.cal-grid .d.today{box-shadow:inset 0 0 0 2px var(--green2);font-weight:900}
+.cal-grid .d.exam-d{color:#fff;font-weight:900}
+.cal-grid .d.exam-nao{background:transparent!important;font-weight:900}
+.cal .list{margin-top:11px;color:var(--muted);font-size:13px;line-height:1.65}
+.legend{display:flex;flex-wrap:wrap;gap:7px 16px;margin-top:14px;color:var(--muted);font-size:13px;font-weight:650}
+.legend span{display:flex;align-items:center;gap:7px}
+
+/* Matriz + videoaulas */
+.matrix-wrap{overflow-x:auto;margin-top:14px;border:1px solid var(--line);border-radius:var(--radius);background:rgba(255,255,255,.04)}
+table.matrix{border-collapse:collapse;width:100%;min-width:560px;font-size:13.5px}
+.matrix th,.matrix td{padding:11px 10px;text-align:center;border-top:1px solid var(--line)}
+.matrix th{border-top:0;color:var(--muted);font-size:12px}
+.matrix td:first-child,.matrix th:first-child{text-align:left;font-weight:700;padding-left:16px}
+.matrix .yes{width:11px;height:11px;border-radius:50%;background:var(--green2);display:inline-block}
+.matrix .no{color:var(--muted2)}
+details.links{margin-top:22px;border:1px solid var(--line);border-radius:var(--radius);padding:6px 18px 14px;background:rgba(255,255,255,.04)}
+details.links summary{cursor:pointer;font-weight:850;font-size:18px;padding:14px 0 6px;list-style:none}
+details.links summary::-webkit-details-marker{display:none}
+details.links h4{margin:16px 0 6px;color:var(--green2);font-size:14px;letter-spacing:.04em}
+details.links a{display:block;padding:9px 0;border-top:1px solid var(--line);color:var(--muted);line-height:1.45;font-size:14.5px}
+details.links a:hover{color:var(--text)}
+footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border-top:1px solid var(--line);padding-top:18px}
+
+@media(max-width:639px){.topbar img{display:none}.brand{font-size:17px}.brand small{font-size:10px}.search{flex:1;padding:8px 12px}}
+@media(min-width:640px){
+ .grid{grid-template-columns:repeat(2,1fr)} .stats{grid-template-columns:repeat(4,1fr)}
+ .facts{grid-template-columns:1fr 1fr} .cals{grid-template-columns:repeat(2,1fr)}
+ .continue{padding:26px}.cont-cover{width:104px;height:104px}
+}
+@media(min-width:980px){
+ .side{display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;width:var(--side);z-index:40;
+  padding:24px 18px;background:rgba(3,24,24,.88);backdrop-filter:blur(14px);border-right:1px solid var(--line)}
+ .side img{height:46px;width:auto;max-width:190px;object-fit:contain;align-self:flex-start}
+ .side .brand{margin:16px 4px 22px;font-size:23px}
+ .side nav{display:grid;gap:6px}
+ .side nav button{display:flex;align-items:center;gap:13px;border:0;border-radius:14px;padding:13px 14px;
+  background:none;color:var(--muted);font-weight:800;font-size:15.5px;text-align:left}
+ .side nav button.on{background:rgba(34,197,94,.15);color:var(--green2)}
+ .side .foot{margin-top:auto;color:var(--muted2);font-size:12.5px;line-height:1.55;padding:0 4px}
+ .main{margin-left:var(--side);max-width:1160px;padding:26px 34px 60px}
+ .bottomnav{display:none}.topbar img,.topbar .brand{display:none}
+ .grid{grid-template-columns:repeat(3,1fr)} .cals{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+
+<aside class="side">
+ <img src="assets/logo-dg.png" alt="DG Engenharia e Soluções Ambientais" onerror="this.style.display='none'">
+ <div class="brand">Plataforma DG Concursos<small>DG Engenharia e Soluções Ambientais</small></div>
+ <nav id="sideNav" aria-label="Navegação principal"></nav>
+ <p class="foot">Áudios por bloco, apostilas e o painel dos seus concursos num lugar só. O progresso fica salvo neste navegador.</p>
+</aside>
+
+<div class="main">
+ <header class="topbar">
+  <img src="assets/logo-dg.png" alt="DG Engenharia e Soluções Ambientais" onerror="this.style.display='none'">
+  <div class="brand">Plataforma DG Concursos<small>DG Engenharia e Soluções Ambientais</small></div>
+  <label class="search"><span id="searchIco"></span>
+   <input id="q" type="search" placeholder="Buscar concurso, órgão, cargo…" aria-label="Buscar concurso, órgão ou cargo">
+  </label>
+ </header>
+ <div class="chips" id="chips" role="group" aria-label="Filtrar"></div>
+
+ <!-- INÍCIO -->
+ <section class="section" data-s="inicio">
+  <p class="eyebrow" id="todayLine">Painel de estudos</p>
+  <h1>Qual prova você vai estudar hoje?</h1>
+  <p class="lead">Um episódio para cada bloco da apostila, com teoria, lei seca e pegadinhas da banca. Aperte o play e continue de onde parou.</p>
+  <div id="continueBox"></div>
+  <div class="stats" id="stats"></div>
+  <h2>Suas playlists</h2>
+  <p class="hint">Material pronto primeiro, o que está em preparação logo depois, na ordem das provas.</p>
+  <div class="grid" id="homeCards"></div>
+  <h2>Próximas provas</h2>
+  <p class="hint">Contagem calculada pela data do seu aparelho. Toque num card para ver o painel completo.</p>
+  <div class="strip" id="homeStrip"></div>
+ </section>
+
+ <!-- ÁUDIOS -->
+ <section class="section" data-s="audios">
+  <p class="eyebrow">Podcasts de estudo</p>
+  <h1>Áudios</h1>
+  <p class="lead">Playlists por concurso, um episódio para cada bloco da apostila, na ordem sugerida de audição.</p>
+  <div class="grid" id="audioCards"></div>
+ </section>
+
+ <!-- CONCURSOS (nativo, sem janela externa) -->
+ <section class="section" data-s="concursos">
+  <p class="eyebrow">Painel de estudos</p>
+  <h1>Concursos 2027</h1>
+  <p class="lead">Inscritos e não inscritos, contagem de dias, calendário, pesos, mínimos e onde o estudo rende mais, tudo aqui dentro da plataforma.</p>
+  <div class="strip" id="examStrip"></div>
+  <h2>Lembretes e endereços de prova</h2>
+  <div class="milestones" id="milestones"></div>
+  <h2>Provas</h2>
+  <p class="hint">Bolinha cheia e fundo verde: inscrito. Bolinha vazia e fundo areia tracejado: ainda não inscrito, para você decidir.</p>
+  <div id="examCards"></div>
+  <h2>Onde o estudo rende mais</h2>
+  <p class="hint">Matérias que aparecem em várias provas ao mesmo tempo valem o dobro do tempo.</p>
+  <div class="matrix-wrap"><table class="matrix" id="matrix" aria-label="Matérias por concurso"></table></div>
+  <h2>Calendário</h2>
+  <div class="cals" id="cals"></div>
+  <div class="legend" id="legend"></div>
+  <details class="links" id="videoLinks">
+   <summary>Videoaulas gratuitas — clique para abrir as playlists</summary>
+   <p class="hint">Playlists e séries longas para estudar sem pagar curso caro. Até a Câmara, em 17/01/2027, o caminho mais curto é Português + Fernando Mesquita + Linguística. Depois, Matemática e Raciocínio Lógico servem para Jandira, CETESB e TJ-SP de uma vez.</p>
+   <h4>Português, base de todos</h4>
+   <a href="https://www.youtube.com/watch?v=NZNHkq9q6Wg" target="_blank" rel="noopener">Português do Zero para Concursos + Questões, Professor Alê</a>
+   <a href="https://loja.escoladeconcursados.com.br/produto/aulas-portugues.html" target="_blank" rel="noopener">Escola de Concursados, Português do Zero</a>
+   <a href="https://mazziotti.com.br/youtube/" target="_blank" rel="noopener">Professor Mazziotti, por banca</a>
+   <a href="http://www.youtube.com/playlist?list=PL70rxKg7qWNUM70N1jAHw6JD-Cx8UueFj" target="_blank" rel="noopener">Estratégia, Curso de Português Direto ao Ponto · série longa por banca, Vunesp, Cebraspe e FGV</a>
+   <a href="https://playlist.tools/playlist/PLonj8APB8U2gpcVuB0dULMCHpaZQrCpvg" target="_blank" rel="noopener">Português do Zero, Português com Letícia · 102 vídeos na ordem de estudo</a>
+   <a href="https://www.youtube.com/watch?v=xBKcLYxs9iM" target="_blank" rel="noopener">Estratégia, Português e Exatas do Zero · série gratuita de dezembro de 2026</a>
+   <h4>Matemática e raciocínio lógico</h4>
+   <a href="https://loja.escoladeconcursados.com.br/produto/aulas-rlm.html" target="_blank" rel="noopener">Escola de Concursados, Matemática do Zero</a>
+   <a href="https://www.youtube.com/playlist?list=PL5fGyrkxsCM056_gIsu51y6a5Thig8T5l" target="_blank" rel="noopener">Matemática Básica, Método MPP</a>
+   <h4>Câmara dos Deputados</h4>
+   <a href="https://www.youtube.com/watch?v=1mUYVYzkiUw" target="_blank" rel="noopener">Fernando Mesquita, guia pós-edital do cargo</a>
+   <a href="https://www.youtube.com/watch?v=qLvu87Dbjao" target="_blank" rel="noopener">Professora Flávia Rita, Linguística Cebraspe</a>
+   <h4>TJ-SP</h4>
+   <a href="https://www.youtube.com/playlist?list=PLbBHtaezfYYGPpYy_wZ02xPVzhE2fSuzo" target="_blank" rel="noopener">Playlist Concurso TJ-SP, Escrevente</a>
+  </details>
+ </section>
+
+ <!-- APOSTILAS -->
+ <section class="section" data-s="apostilas">
+  <p class="eyebrow">Material DG Engenharia</p>
+  <h1>Apostilas</h1>
+  <p class="lead">Teoria por bloco, lei seca em caixa separada, pegadinhas da banca e questões reais com gabarito no fim de cada capítulo.</p>
+  <div class="grid" id="bookCards"></div>
+ </section>
+
+ <footer>Material confeccionado pela <strong>DG Engenharia e Soluções Ambientais</strong>.<br>
+ O player lembra onde você parou em cada episódio neste navegador. Datas e contagens são calculadas no seu aparelho.</footer>
+</div>
+
+<nav class="bottomnav" id="bottomNav" aria-label="Navegação principal"></nav>
+
 <script>
-const TABS=[['inicio','🏠','Início'],['audios','🎧','Áudios'],['concursos','📅','Concursos'],['apostilas','📖','Apostilas']];
+"use strict";
+/* ============================================================
+   DADOS — para integrar um concurso novo, acrescente UM objeto
+   em EXAMS (veja REDESIGN-UX.md). Campos de material:
+   audio: página do player (ex.: "cetesb.html") ou null
+   book:  PDF da apostila (ex.: "apostila-cetesb.pdf") ou null
+   ============================================================ */
 const EXAMS=[
-{n:'SP Águas',org:'SP Águas · Agência de Águas do Estado de São Paulo',cargo:'Gestão Ambiental e Recursos Hídricos',date:'31/01/2027',ico:'💧',bg:'linear-gradient(145deg,#0f766e,#134e4a)',audio:'sp-aguas.html',meta:'6 episódios · 3h46min',book:'apostila.pdf',bookMeta:'141 páginas · 85 questões reais'},
-{n:'Câmara dos Deputados',org:'Câmara dos Deputados',cargo:'Analista Legislativo · Registro e Redação',date:'17/01/2027',ico:'🏛️',bg:'linear-gradient(145deg,#6d28d9,#312e81)'},
-{n:'IPA-SP',org:'IPA-SP · Instituto de Pesquisas Ambientais',cargo:'Pesquisador Científico · Restauração de Ecossistemas',date:'14/02/2027',ico:'🌿',bg:'linear-gradient(145deg,#15803d,#052e16)'},
-{n:'Jandira',org:'Prefeitura de Jandira',cargo:'Engenheiro Florestal',date:'21/02/2027',ico:'🌳',bg:'linear-gradient(145deg,#65a30d,#365314)'},
-{n:'CETESB',org:'CETESB · Companhia Ambiental do Estado de São Paulo',cargo:'Analista Ambiental · Engenharia Florestal',date:'07/03/2027',ico:'🏭',bg:'linear-gradient(145deg,#0369a1,#082f49)'},
-{n:'TJ-SP',org:'TJ-SP · Tribunal de Justiça de São Paulo',cargo:'Escrevente Técnico Judiciário',date:'14/03/2027',ico:'⚖️',bg:'linear-gradient(145deg,#b45309,#451a03)'},
-{n:'Receita Federal',org:'Receita Federal do Brasil',cargo:'Analista-Tributário e Auditor-Fiscal',date:'21/03/2027',ico:'🧾',bg:'linear-gradient(145deg,#0e7490,#164e63)'},
-{n:'ANPD',org:'ANPD · Agência Nacional de Proteção de Dados',cargo:'Especialista em Regulação de Proteção de Dados',date:'18/04/2027',ico:'🔐',bg:'linear-gradient(145deg,#475569,#0f172a)'},
-{n:'Extrema/MG',org:'Prefeitura de Extrema/MG',cargo:'Engenheiro Florestal',date:'18/04/2027',ico:'⛰️',bg:'linear-gradient(145deg,#be185d,#500724)'}];
-function card(e,kind){const ready=kind==='book'?e.book:e.audio;const label=kind==='book'?(ready?'📖 Abrir apostila':'Em breve'):(ready?'▶ Ouvir playlist':'Em breve');const meta=kind==='book'?(e.bookMeta||'Apostila em preparação'):(e.meta||'Playlist em preparação');
-return `<article class="card"><div class="cover" style="background:${e.bg}"><div class="ico">${e.ico}</div><div><small>PODCAST DE ESTUDO</small><br><b>${e.n}</b></div></div><div class="org">${e.org}</div><h3>${e.n}</h3><p>${e.cargo}</p><div class="meta">${meta} · Prova em ${e.date}</div><a class="btn ${ready?'':'ghost'}" href="${ready||'#'}" ${kind==='book'&&ready?'target="_blank" rel="noopener"':''}>${label}</a></article>`}
-audioCards.innerHTML=EXAMS.map(e=>card(e,'audio')).join('');bookCards.innerHTML=EXAMS.map(e=>card(e,'book')).join('');
-homeCards.innerHTML=card(EXAMS[0],'audio')+card(EXAMS[0],'book')+`<article class="card"><div class="cover" style="background:linear-gradient(145deg,#155e75,#042f2e)"><div class="ico">📅</div><div><small>PAINEL</small><br><b>Concursos 2027</b></div></div><div class="org">Inscritos e não inscritos</div><h3>Painel de concursos</h3><p>Contagem de dias, calendário, pesos, mínimos e lembretes de inscrição.</p><div class="meta">9 concursos acompanhados</div><a class="btn" href="#concursos" data-go="concursos">Abrir painel</a></article>`;
-function go(id){document.querySelectorAll('.section').forEach(s=>s.classList.toggle('on',s.dataset.s===id));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===id));history.replaceState(null,'','#'+id);window.scrollTo({top:0,behavior:'smooth'})}
-tabs.innerHTML=TABS.map(t=>`<button class="tab" data-tab="${t[0]}">${t[1]} ${t[2]}</button>`).join('');
-bottom.innerHTML=TABS.map(t=>`<button data-tab="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join('');
-document.addEventListener('click',e=>{const b=e.target.closest('[data-tab],[data-go]');if(b){e.preventDefault();go(b.dataset.tab||b.dataset.go)}});
-const start=location.hash.slice(1);go(TABS.some(t=>t[0]===start)?start:'inicio');
-</script></body></html>
+{slug:"camara",n:"Câmara dos Deputados",org:"Câmara dos Deputados",cargo:"Analista Legislativo · Registro e Redação",date:"2027-01-17",when:"Dom 17/01/2027, manhã e tarde · horário provável pelo padrão anterior: 8h30–13h30 e 16h–19h, confirmar em 22/12",inscrito:true,icon:"building",color:"#257de0",bg:"linear-gradient(145deg,#6d28d9,#312e81)",salary:"R$ 32.070,88 · 40h",banca:"Cebraspe",vagas:"25 vagas + 25 CR",tip:"Uma errada anula uma certa · em branco vale 0",
+ provaLocal:"São Paulo/SP · endereço a partir de 22/12/2026",trabalho:"Brasília/DF, lotação exclusiva na Câmara (mínimo de 3 anos na 1ª unidade)",
+ weights:[["Básicos 90 itens",37.5,"#3F8F45"],["Específicos 90 itens",37.5,"#14b8a6"],["Discursiva 60 pts",25,"#b45309"]],weightsTotal:"Peso na nota final (240 pts)",
+ provaDesc:"180 itens certo ou errado (5h, manhã). Discursiva à tarde (3h): 2 questões de até 20 linhas (15 pts cada) + peça técnica de até 50 linhas (30 pts). Erros de português descontam na discursiva.",
+ minimos:"18 em básicos, 27 em específicos, 54 no total, 30 na discursiva. Discursiva corrigida só até o 62º de cada lista.",
+ caiB:"Português, Inglês, Dir. Administrativo e Adm. Pública, Dir. Constitucional e Regimento, TI e Dados",
+ caiE:"Linguística; Reconhecimento de fala, transcrição e IA; Processo legislativo e Regimentos; Ciência Política",
+ audio:null,audioMeta:"Em produção · apostila e áudios da Câmara a caminho",book:null,bookMeta:"Em produção"},
+{slug:"sp-aguas",n:"SP Águas",org:"SP Águas · Agência de Águas do Estado de São Paulo",cargo:"Especialista em Regulação e Fiscalização de RH I · Gestão Ambiental e Recursos Hídricos",date:"2027-01-31",when:"Dom 31/01/2027, 8h–12h e 15h–19h",inscrito:true,icon:"drop",color:"#f47230",bg:"linear-gradient(145deg,#0f766e,#052e2b)",salary:"R$ 12.070,00 · 40h · + VR R$ 55/dia · CLT",banca:"FGV",vagas:"59 vagas",tip:"Errada não desconta · chute tudo",
+ provaLocal:"São Paulo/SP · endereço em 25/01/2027",trabalho:"Sede em São Paulo ou unidade regional conforme a necessidade (Piracicaba, Ribeirão Preto, S. J. do Rio Preto, Taubaté, Itanhaém, Registro, Piraju, Marília, Pres. Prudente, Birigui). Sem garantia de Piracicaba.",
+ note:["Retificação de 17/12/2026","Inscrições prorrogadas até 21/12/2026 às 18h e pagamento da taxa até 22/12/2026. O conteúdo mudou só na ênfase Direito e Regulação Econômica; Gestão Ambiental e Recursos Hídricos ficou sem mudança e a prova segue em 31/01/2027. Lista preliminar de inscrições prevista para 30/12/2026."],
+ weights:[["Gerais 20 questões",14,"#878787"],["Específicas 50 questões",36,"#3F8F45"],["Discursiva 40 pts",40,"#14b8a6"],["Títulos 10 pts",10,"#b45309"]],weightsTotal:"Peso na nota final (100 pts)",
+ provaDesc:"70 questões, 5 alternativas (convertidas para 50 pts). Discursiva: 2 questões de até 40 linhas, 20 pts cada. Títulos: doutorado 4,5 · mestrado 3,5 · especialização 2.",
+ minimos:"8 de 20 gerais, 20 de 50 específicas, 10 pts em cada discursiva. Discursiva corrigida só até o 236º.",
+ caiB:"Raciocínio analítico, quantitativo e ciência de dados; gestão e regulação de RH e legislação; Estado, Dir. Administrativo e ética; transformação digital",
+ caiE:"Política e governança ambiental em SP; águas, ecossistemas aquáticos e bacias; geoprocessamento e sensoriamento remoto; qualidade ambiental, poluição e infrações; hidrologia e mudanças climáticas",
+ audio:"sp-aguas.html",audioMeta:"6 episódios · 3h46min",book:"apostila.pdf",bookMeta:"141 páginas · 85 questões reais"},
+{slug:"ipa-sp",n:"IPA-SP",org:"IPA-SP · Instituto de Pesquisas Ambientais",cargo:"Pesquisador Científico I-A · Restauração de Ecossistemas (área 39)",date:"2027-02-14",when:"Dom 14/02/2027, tarde",inscrito:true,icon:"leaf",color:"#00b894",bg:"linear-gradient(145deg,#15803d,#052e16)",salary:"R$ 9.052,47 · 40h · dedicação exclusiva",banca:"Vunesp",vagas:"10 vagas",tip:"Errada não desconta · chute tudo",
+ provaLocal:"São Paulo/SP · endereço na convocação",trabalho:"São Paulo/SP: 5 vagas no Jardim Botânico e 5 no Horto Florestal",
+ note:["Mudou e importa","Mais graduações aceitas na área, então a concorrência deve subir. Estude pela versão consolidada do edital de 03/12/2026."],
+ weights:[["Gerais 15 questões",7.5,"#878787"],["Específicas 45 questões",31.5,"#3F8F45"],["Dissertativa 310 pts",31,"#14b8a6"],["Títulos 300 pts",30,"#b45309"]],weightsTotal:"Peso na nota final (1.000 pts)",
+ provaDesc:"60 questões (390 pts) + 3 dissertativas, juntas em até 5h. Títulos: até 100 de pós + 200 de publicações.",
+ minimos:"195 na objetiva e 155 na dissertativa.",
+ caiB:"Interpretação de texto (5), Noções de Administração Pública (5), Noções de Informática (5)",
+ caiE:"Ecologia da restauração; reabilitação, revegetação e recuperação de áreas degradadas; metas e indicadores ecológicos; técnicas e escolha de espécies; legislação ambiental",
+ audio:"ipa-sp.html",audioMeta:"6 episódios · 3h21min",book:"apostila-ipa-sp.pdf",bookMeta:"69 páginas · 36 questões reais"},
+{slug:"jandira",n:"Jandira",org:"Prefeitura de Jandira",cargo:"Engenheiro Florestal",date:"2027-02-21",when:"Dom 21/02/2027, tarde",inscrito:true,icon:"tree",color:"#ee7fac",bg:"linear-gradient(145deg,#65a30d,#365314)",salary:"R$ 6.812,14 · 30h · + alimentação e transporte",banca:"Vunesp",vagas:"1 vaga",tip:"Errada não desconta · chute tudo",
+ provaLocal:"Jandira/SP ou cidades vizinhas · endereço na convocação",trabalho:"Jandira/SP, na Prefeitura",
+ weights:[["Gerais 25 questões",50,"#878787"],["Específicos 25 questões",50,"#3F8F45"]],weightsTotal:"Peso na nota final (100 pts)",
+ provaDesc:"50 questões em 3h, todas com o mesmo valor. Sem discursiva.",minimos:"50 pontos (25 acertos).",
+ caiB:"Português (10), Matemática (10), Noções de Informática (5)",caiE:"Conhecimentos de Engenharia Florestal do edital (25)",
+ audio:"jandira.html",audioMeta:"6 episódios · 3h08min",book:"apostila-jandira.pdf",bookMeta:"54 páginas · 35 questões reais"},
+{slug:"cetesb",n:"CETESB",org:"CETESB · Companhia Ambiental do Estado de São Paulo",cargo:"Analista Ambiental · Engenharia Florestal",date:"2027-03-07",when:"Dom 07/03/2027, tarde",inscrito:true,icon:"factory",color:"#f2a600",bg:"linear-gradient(145deg,#0369a1,#082f49)",salary:"R$ 12.023,52 · 40h · CLT",banca:"FCC",vagas:"1 vaga + CR",tip:"Errada não desconta · chute tudo",
+ provaLocal:"São Paulo/SP (cidade escolhida) · endereço em 05/02/2027",trabalho:"Vaga imediata no polo Grande SP (São Paulo, S. Bernardo, Guarulhos, Osasco, Embu das Artes ou Mogi das Cruzes). Cadastro de reserva: 2º Piracicaba, 3º Ribeirão Preto.",
+ note:["Mudou e importa","Prova remarcada de 21/02 para 07/03. No conteúdo, saem NBR 7229/93 e NBR 13969/97 e entra NBR 17076/2024."],
+ weights:[["Básicos 30 questões · peso 1",17,"#878787"],["Específicos 30 questões · peso 2",33,"#3F8F45"],["Redação 10 pts",50,"#b45309"]],weightsTotal:"Peso na nota final (20 pts)",
+ provaDesc:"60 questões em 4h30 com redação. Redação de 20 a 30 linhas, tema geral.",
+ minimos:"5 nas objetivas e 5 na redação. Redação corrigida só até o 146º em Eng. Florestal.",
+ caiB:"Português (12), Raciocínio Lógico (6), Informática (6), Noções de Administração Pública (6)",
+ caiE:"Licenciamento e AIA; ecologia; resíduos sólidos; recursos hídricos; emissões atmosféricas; mudanças climáticas; solos contaminados; planejamento ambiental; vegetação, APP, Reserva Legal e CAR; áreas degradadas; geoprocessamento; legislação ambiental; NBR 17076/2024",
+ audio:"cetesb.html",audioMeta:"7 episódios · 3h58min",book:"apostila-cetesb.pdf",bookMeta:"93 páginas · 59 questões reais"},
+{slug:"tj-sp",n:"TJ-SP",org:"TJ-SP · Tribunal de Justiça de São Paulo",cargo:"Escrevente Técnico Judiciário · circunscrição de Piracicaba",date:"2027-03-14",when:"Dom 14/03/2027, tarde",inscrito:true,icon:"scale",color:"#6a4ce2",bg:"linear-gradient(145deg,#b45309,#451a03)",salary:"R$ 6.782,54 · 40h · + auxílios",banca:"Vunesp",vagas:"Cadastro de reserva",tip:"Errada não desconta · chute tudo",
+ provaLocal:"Campinas/SP (sede da 4ª RAJ) · endereço na convocação",trabalho:"Circunscrição de Piracicaba, nesta ordem: Piracicaba, São Pedro, Monte Mor, Capivari, Cerquilho, Rio das Pedras, Laranjal Paulista, Tietê",
+ note:["Mudou e importa","Caneta permitida: preta ou azul-escura."],
+ weights:[["Português 16 questões",23,"#878787"],["Direito 30 questões",43,"#3F8F45"],["Gerais 24 questões",34,"#14b8a6"]],weightsTotal:"Peso na classificação (0 a 10) · redação só elimina",
+ provaDesc:"70 questões, todas com o mesmo valor, + redação em 5h. Redação de 0 a 40.",
+ minimos:"50% em Português, 50% em Direito, nota 5 no total e 24 na redação.",
+ caiB:"Português (16); Atualidades (4), Matemática (4), Informática (9), Raciocínio Lógico (7)",
+ caiE:"Penal, Processo Penal, Processo Civil, Constitucional, Administrativo e normas do TJ-SP, nos artigos do edital (30)",
+ audio:"tj-sp.html",audioMeta:"7 episódios · 4h08min",book:"apostila-tj-sp.pdf",bookMeta:"77 páginas · 27 questões reais"},
+{slug:"receita",n:"Receita Federal",org:"Receita Federal do Brasil",cargo:"Analista-Tributário ou Auditor-Fiscal · qualquer área",date:"2027-03-21",when:"Dom 21/03/2027 · ainda não inscrito, para decidir",inscrito:false,icon:"receipt",color:"#0891b2",bg:"linear-gradient(145deg,#0e7490,#164e63)",salary:"Analista R$ 12.735,99 · Auditor R$ 22.921,71",banca:"FGV",vagas:"Analista 116 vagas · Auditor 30 vagas",tip:"Taxa: Analista R$ 130 · Auditor R$ 230",
+ provaLocal:"Capitais e DF · São Paulo/SP para você",trabalho:"Lotação a definir pela Receita",
+ inscricao:"Inscrições de 21/12/2026 às 16h até 04/02/2027 às 16h, na FGV. Nível superior em qualquer área. Sem conflito com as provas já assumidas, fica uma semana depois do TJ-SP.",
+ note:["Leitura rápida","Analista é o caminho mais realista pelas 116 vagas. Auditor paga bem mais, mas são 30 vagas e conteúdo específico mais pesado."],
+ audio:null,book:null},
+{slug:"extrema",n:"Extrema/MG",org:"Prefeitura de Extrema/MG",cargo:"Engenheiro Florestal",date:"2027-04-18",when:"Dom 18/04/2027, manhã · ainda não inscrito",inscrito:false,icon:"mountain",color:"#e11d8f",bg:"linear-gradient(145deg,#be185d,#500724)",salary:"R$ 8.608,68",banca:"Consulplan",vagas:"1 vaga",tip:"Taxa R$ 100",
+ provaLocal:"Extrema/MG",trabalho:"Extrema/MG",
+ inscricao:"Inscrições de 10/02/2027 às 16h até 11/03/2027 às 16h. Também há Analista Ambiental, 1 vaga, R$ 8.301,13, mas é para escolher um cargo.",
+ audio:null,book:null},
+{slug:"anpd",n:"ANPD",org:"ANPD · Agência Nacional de Proteção de Dados",cargo:"Especialista em Regulação de Proteção de Dados",date:"2027-04-18",when:"Dom 18/04/2027 · ainda não inscrito, para decidir",inscrito:false,icon:"lock",color:"#94a3b8",bg:"linear-gradient(145deg,#475569,#0f172a)",salary:"R$ 17.726,42 + auxílio-alimentação",banca:"Cebraspe",vagas:"50 vagas",tip:"Taxa R$ 160 · conflita com Extrema/MG no mesmo dia",
+ provaLocal:"Capitais · São Paulo/SP para você",trabalho:"Brasília/DF",
+ inscricao:"Inscrições de 28/12/2026 a 25/01/2027, no Cebraspe. Para você são 20 vagas em qualquer formação: Dados e Regulação (10) e Geral (10), de 50 vagas no total.",
+ note:["Atenção","Prova em 18/04/2027, mesmo dia de Extrema/MG. Se entrar nos dois, terá que escolher um."],
+ audio:null,book:null}
+];
+const MILESTONES=[
+["2026-12-22","Câmara dos Deputados — endereço da prova","#257de0",true],
+["2026-12-28","ANPD — inscrições abrem (não inscrito)","#94a3b8",false],
+["2026-12-30","SP Águas — lista preliminar de inscrições","#f47230",true],
+["2027-01-25","SP Águas — endereço da prova","#f47230",true],
+["2027-01-25","ANPD — inscrições até hoje (não inscrito)","#94a3b8",false],
+["2027-02-04","Receita Federal — inscrições até 16h (não inscrito)","#0891b2",false],
+["2027-02-05","CETESB — endereço da prova","#f2a600",true],
+["2027-02-10","Extrema/MG — inscrições abrem às 16h (não inscrito)","#e11d8f",false],
+["2027-03-11","Extrema/MG — inscrições até 16h (não inscrito)","#e11d8f",false]
+];
+const MATRIX_COLS=["Câmara","SP Águas","IPA-SP","Jandira","CETESB","TJ-SP"];
+const MATRIX=[
+["Português / redação",[1,0,1,1,1,1]],["Informática / TI",[1,1,1,1,1,1]],
+["Adm. Pública / Dir. Adm.",[1,1,1,0,1,1]],["Raciocínio / Matemática",[0,1,0,1,1,1]],
+["Legislação ambiental",[0,1,1,1,1,0]],["Áreas degradadas",[0,0,1,1,1,0]],
+["Recursos hídricos e clima",[0,1,0,0,1,0]],["Geoprocessamento",[0,1,0,0,1,0]],
+["Dir. Constitucional",[1,0,0,0,0,1]],["Discursiva técnica",[1,1,1,0,0,0]]
+];
+/* Durações SP Águas por bloco (s) p/ progresso legado */
+const SP_DUR={1:2300,4:2294,2:2497,5:2257,3:2177,6:2074};
+
+const ICONS={
+ home:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',
+ headphones:'<path d="M4 15v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="7" rx="2"/><rect x="17" y="14" width="4" height="7" rx="2"/><path d="M19 21a4 4 0 0 1-4 0"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ book:'<path d="M5 4a2 2 0 0 1 2-2h13v18H7a2 2 0 0 0-2 2z"/><path d="M5 18a2 2 0 0 1 2-2h13"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/>',
+ play:'<path d="M8 5v14l11-7z"/>',
+ drop:'<path d="M12 3c3.2 4.2 6 7.4 6 10.6A6 6 0 0 1 6 13.6C6 10.4 8.8 7.2 12 3z"/>',
+ building:'<path d="M4 21h16M6 21V10M10 21V10M14 21V10M18 21V10M3 10l9-6 9 6z"/>',
+ leaf:'<path d="M5 19C5 10 12 4 20 4c0 8-5 15-14 15"/><path d="M5 19c3-6 7-9 11-11"/>',
+ tree:'<path d="M12 3l5 7h-3l4 6H6l4-6H7z"/><path d="M12 16v5"/>',
+ factory:'<path d="M4 21V10l6 4v-4l6 4V6h4v15z"/><path d="M4 21h16"/>',
+ scale:'<path d="M12 4v16M7 20h10M12 6H5m7 0h7"/><path d="M5 6l-2.5 6a3.5 3.5 0 0 0 5 0zM19 6l-2.5 6a3.5 3.5 0 0 0 5 0z"/>',
+ receipt:'<path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6"/>',
+ lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ mountain:'<path d="M3 19l6-10 4 6 3-4 5 8z"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ check:'<path d="M4 12.5l5 5L20 6.5"/>'
+};
+const icon=(n,cls)=>`<svg class="ic ${cls||""}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||""}</svg>`;
+const TABS=[["inicio","home","Início"],["audios","headphones","Áudios"],["concursos","calendar","Concursos"],["apostilas","book","Apostilas"]];
+const FILTERS=[["todos","Todos"],["prontos","Prontos para estudar"],["embreve","Em breve"],["inscritos","Inscritos"],["nao","Não inscritos"]];
+let tab="inicio",filter="todos",query="";
+
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}}};
+const parseDate=s=>{const p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])};
+const today=(()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())})();
+const daysTo=s=>Math.round((parseDate(s)-today)/86400000);
+const fmtDM=s=>{const d=parseDate(s);return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")};
+const fmtFull=s=>fmtDM(s)+"/"+parseDate(s).getFullYear();
+const dayLab=n=>n>1?n+" dias":n===1?"amanhã":n===0?"hoje":"já foi";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* Progresso de áudio (novo formato + legado spaguas-pos-*) */
+function progressOf(e){
+ if(!e.audio)return null;
+ let done=0,total=0,last=null;
+ try{const raw=store.get("cs:progress:"+e.slug);if(raw){const p=JSON.parse(raw);
+   Object.values(p.eps||{}).forEach(x=>{total+=x.dur||0;done+=x.done?(x.dur||0):Math.min(x.pos||0,x.dur||0)});
+   last=p.last||null;}}catch(err){}
+ if(!total&&e.slug==="sp-aguas"){
+   total=Object.values(SP_DUR).reduce((a,b)=>a+b,0);
+   Object.entries(SP_DUR).forEach(([b,d])=>{const pos=parseFloat(store.get("spaguas-pos-"+b)||0);
+     if(pos>0){done+=Math.min(pos,d);last={block:+b,pos}}});
+ }
+ if(!total)return{pct:0,doneMin:0,totalMin:0,last:null};
+ return{pct:Math.min(100,Math.round(done/total*100)),doneMin:Math.round(done/60),totalMin:Math.round(total/60),last};
+}
+function matches(e,kind){
+ const ready=kind==="book"?!!e.book:!!e.audio;
+ if(filter==="prontos"&&!ready)return false;
+ if(filter==="embreve"&&ready)return false;
+ if(filter==="inscritos"&&!e.inscrito)return false;
+ if(filter==="nao"&&e.inscrito)return false;
+ if(query){const hay=(e.n+" "+e.org+" "+e.cargo+" "+e.banca).toLowerCase();
+   if(!query.toLowerCase().split(/\s+/).every(w=>hay.includes(w)))return false;}
+ return true;
+}
+const byDate=(a,b)=>a.date<b.date?-1:1;
+const readyFirst=kind=>(a,b)=>{const ra=kind==="book"?!!a.book:!!a.audio,rb=kind==="book"?!!b.book:!!b.audio;
+ return ra===rb?byDate(a,b):ra?-1:1};
+
+function card(e,kind){
+ const ready=kind==="book"?e.book:e.audio;
+ const meta=kind==="book"?(e.bookMeta||"Apostila em preparação"):(e.audioMeta||"Playlist em preparação");
+ const prog=kind==="audio"?progressOf(e):null;
+ const n=daysTo(e.date);
+ return `<article class="card ${e.inscrito?"":"nao"}">
+  <div class="cover" style="background:${e.bg}">
+   <div class="badge">${icon(kind==="book"?"book":e.icon)}</div><div></div>
+   <div><small>${kind==="book"?"Apostila DG Engenharia":"Podcast de estudo"}</small><b>${esc(e.n)}</b></div>
+  </div>
+  <div class="org">${esc(e.org)}</div>
+  <h3>${esc(e.n)}</h3><p class="cargo">${esc(e.cargo)}</p>
+  <div class="meta">
+   <span class="pill ${ready?"ready":"soon"}">${ready?"Pronto":"Em breve"}</span>
+   <span class="pill">${e.inscrito?"Inscrito":"Não inscrito"}</span>
+   <span class="pill count">Prova ${fmtFull(e.date)} · ${dayLab(n)}</span>
+   <span class="pill">${esc(meta)}</span>
+  </div>
+  ${prog&&prog.pct>0?`<div class="progress" role="progressbar" aria-valuenow="${prog.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso da playlist"><i style="width:${prog.pct}%"></i></div>
+  <div class="progress-lab"><span>${prog.doneMin} de ${prog.totalMin} min ouvidos</span><span>${prog.pct}%</span></div>`:""}
+  <div class="spacer"></div>
+  ${ready?`<a class="btn" href="${ready}" ${kind==="book"?'target="_blank" rel="noopener"':""}>${kind==="book"?icon("book")+" Abrir apostila":icon("play","fill")+(prog&&prog.pct>0?" Continuar playlist":" Ouvir playlist")}</a>`
+        :`<span class="btn ghost" aria-disabled="true">${icon("clock")} Em preparação</span>`}
+ </article>`;
+}
+function gridInto(id,list,kind){
+ $(id).innerHTML=list.length?list.map(e=>card(e,kind)).join("")
+  :`<div class="empty-msg">Nada por aqui com esse filtro.<br>Limpe a busca ou escolha outra aba.</div>`;
+}
+function stripCard(e){
+ const n=daysTo(e.date);
+ return `<button class="strip-card ${e.inscrito?"":"nao"} ${n>=0&&n<=7&&e.inscrito?"urgent":""}" data-exam="${e.slug}" aria-label="Ver ${esc(e.n)} no painel">
+  <span class="nm"><span class="dot ${e.inscrito?"":"empty"}" style="${e.inscrito?"background:"+e.color:"color:"+e.color}"></span>${esc(e.n)}${e.inscrito?"":" ○"}</span>
+  <span class="days">${n>=0?n:"—"}</span>
+  <span class="dt">${n>=0?(n===1?"dia · amanhã":n===0?"é hoje":"dias"):"já foi"} · prova ${fmtDM(e.date)}</span>
+ </button>`;
+}
+function examCard(e){
+ const n=daysTo(e.date),prog=progressOf(e);
+ const weights=e.weights?`<details class="more"><summary>Pesos, mínimos e o que cai</summary>
+   <p class="detail-txt"><b>${esc(e.weightsTotal)}</b></p>
+   <div class="weights">${e.weights.map(w=>`<div style="flex:${w[1]};background:${w[2]}">${String(w[1]).replace(".",",")}%</div>`).join("")}</div>
+   <div class="wlab">${e.weights.map(w=>`<span><i style="background:${w[2]}"></i>${esc(w[0])}</span>`).join("")}</div>
+   <p class="detail-txt"><b>Prova.</b> ${esc(e.provaDesc)}</p>
+   <p class="detail-txt"><b>Mínimos.</b> ${esc(e.minimos)}</p>
+   <p class="detail-txt"><b>Básicos.</b> ${esc(e.caiB)}</p>
+   <p class="detail-txt"><b>Específicos.</b> ${esc(e.caiE)}</p></details>`:"";
+ return `<article class="exam ${e.inscrito?"":"nao"}" id="exam-${e.slug}">
+  <div class="exam-head">
+   <div class="exam-ico" style="background:${e.bg}">${icon(e.icon)}</div>
+   <div style="min-width:0">
+    <div class="org" style="margin:0">${esc(e.org)}</div>
+    <h3>${esc(e.n)}</h3><p class="cargo">${esc(e.cargo)} · ${esc(e.when)}</p>
+   </div>
+   <div class="countdown"><b>${n>=0?n:"—"}</b><span>${n===1?"dia":n===0?"hoje":"dias"}<br>${fmtDM(e.date)}</span></div>
+  </div>
+  <div class="meta">
+   <span class="pill ${e.inscrito?"ready":"soon"}"><span class="dot ${e.inscrito?"":"empty"}" style="${e.inscrito?"background:#052e16":"color:var(--sand)"}"></span> ${e.inscrito?"Inscrito":"Não inscrito"}</span>
+   <span class="pill">${esc(e.salary)}</span><span class="pill">${esc(e.banca)}</span>
+   <span class="pill">${esc(e.vagas)}</span><span class="pill">${esc(e.tip)}</span>
+  </div>
+  <div class="facts">
+   <div class="fact"><b>Prova</b>${esc(e.provaLocal)}</div>
+   <div class="fact"><b>Trabalho</b>${esc(e.trabalho)}</div>
+   ${e.inscricao?`<div class="fact"><b>Inscrição</b>${esc(e.inscricao)}</div>`:""}
+   ${prog&&prog.pct>0?`<div class="fact"><b>Seu progresso no áudio</b>${prog.pct}% ouvido · ${prog.doneMin} de ${prog.totalMin} min</div>`:""}
+  </div>
+  ${e.note?`<div class="note"><b>${esc(e.note[0])}</b>${esc(e.note[1])}</div>`:""}
+  ${weights}
+  <div class="actions">
+   ${e.audio?`<a class="btn" href="${e.audio}">${icon("play","fill")} ${prog&&prog.pct>0?"Continuar áudio":"Ouvir playlist"}</a>`:""}
+   ${e.book?`<a class="btn soft" href="${e.book}" target="_blank" rel="noopener">${icon("book")} Abrir apostila</a>`:""}
+   ${!e.audio&&!e.book?`<span class="btn ghost">${icon("clock")} Áudio e apostila em preparação</span>`:""}
+  </div>
+ </article>`;
+}
+function renderContinue(){
+ const ready=EXAMS.filter(e=>e.audio);
+ const e=ready[0];if(!e){$("continueBox").innerHTML="";return}
+ const p=progressOf(e);
+ const next=EXAMS.filter(x=>x.inscrito&&daysTo(x.date)>=0).sort(byDate)[0];
+ $("continueBox").innerHTML=`<div class="continue">
+  <div class="row"><div class="cont-cover">${icon(e.icon)}</div>
+   <div><p class="eyebrow">${p.pct>0?"Continue estudando":"Comece por aqui"}</p>
+   <h3>${esc(e.n)} · ${esc(e.cargo.split("·").pop().trim())}</h3>
+   <p>${esc(e.org)}<br>${esc(e.audioMeta)} · prova em ${fmtFull(e.date)} (${dayLab(daysTo(e.date))})${p.last&&p.last.title?`<br>Você parou em: <strong>${esc(p.last.title)}</strong>`:""}</p></div>
+  </div>
+  <div class="progress" role="progressbar" aria-valuenow="${p.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso da playlist"><i style="width:${Math.max(p.pct,2)}%"></i></div>
+  <div class="progress-lab"><span>${p.pct>0?p.doneMin+" de "+p.totalMin+" min ouvidos":"Nenhum episódio ouvido ainda neste navegador"}</span><span>${p.pct}%</span></div>
+  <div class="actions">
+   <a class="btn" href="${e.audio}">${icon("play","fill")} ${p.pct>0?"Continuar de onde parei":"Ouvir agora"}</a>
+   ${e.book?`<a class="btn soft" href="${e.book}" target="_blank" rel="noopener">${icon("book")} Apostila · ${esc((e.bookMeta||"").split("·")[0].trim())}</a>`:""}
+   ${next?`<button class="btn soft" data-go="concursos">${icon("calendar")} Próxima prova: ${esc(next.n)} em ${dayLab(daysTo(next.date))}</button>`:""}
+  </div></div>`;
+}
+function renderStats(){
+ const ready=EXAMS.filter(e=>e.audio).length,books=EXAMS.filter(e=>e.book).length;
+ const insc=EXAMS.filter(e=>e.inscrito).length;
+ $("stats").innerHTML=`
+  <div class="stat"><b>${EXAMS.length}</b><span>concursos no painel</span></div>
+  <div class="stat"><b>${insc} inscritos</b><span>${EXAMS.length-insc} para decidir</span></div>
+  <div class="stat"><b>${ready} playlist${ready===1?"":"s"}</b><span>${books} apostila${books===1?"":"s"} pronta${books===1?"":"s"}</span></div>
+  <div class="stat"><b>18h22</b><span>de áudio pronto em 5 concursos</span></div>`;
+}
+function renderConcursos(){
+ const list=EXAMS.filter(e=>{
+   if(filter==="prontos"&&!(e.audio||e.book))return false;
+   if(filter==="embreve"&&(e.audio||e.book))return false;
+   if(filter==="inscritos"&&!e.inscrito)return false;
+   if(filter==="nao"&&e.inscrito)return false;
+   if(query){const hay=(e.n+" "+e.org+" "+e.cargo+" "+e.banca).toLowerCase();
+     if(!query.toLowerCase().split(/\s+/).every(w=>hay.includes(w)))return false;}
+   return true;}).sort(byDate);
+ $("examStrip").innerHTML=EXAMS.slice().sort(byDate).map(stripCard).join("");
+ $("homeStrip").innerHTML=$("examStrip").innerHTML;
+ $("milestones").innerHTML=MILESTONES.slice().sort().map(m=>{
+   const n=daysTo(m[0]);
+   return `<div class="mile ${m[3]?"":"nao"} ${n<0?"past":""}">
+    <span class="dot ${m[3]?"":"empty"}" style="${m[3]?"background:"+m[2]:"color:"+m[2]}"></span>
+    <span class="when">${fmtDM(m[0])}</span><span class="what">${esc(m[1])}</span>
+    <span class="in">${dayLab(n)}</span></div>`}).join("")
+   +`<div class="mile"><span class="what" style="color:var(--muted);font-size:13px">IPA-SP, Jandira e TJ-SP: sem data prevista. Na Vunesp, a convocação costuma sair 1 a 2 semanas antes da prova.</span></div>`;
+ $("examCards").innerHTML=list.length?list.map(examCard).join("")
+   :`<div class="empty-msg">Nenhum concurso com esse filtro.<br>Limpe a busca ou escolha “Todos”.</div>`;
+ $("matrix").innerHTML=`<tr><th>Matéria</th>${MATRIX_COLS.map(c=>`<th>${c}</th>`).join("")}</tr>`
+   +MATRIX.map(r=>`<tr><td>${esc(r[0])}</td>${r[1].map(v=>`<td>${v?'<span class="yes" aria-label="cai"></span>':'<span class="no">·</span>'}</td>`).join("")}</tr>`).join("");
+ /* Calendário Jan–Abr 2027 */
+ const ev={};EXAMS.forEach(e=>{(ev[e.date]=ev[e.date]||[]).push(e)});
+ const months=["Janeiro","Fevereiro","Março","Abril"];
+ $("cals").innerHTML=months.map((nm,mi)=>{
+   const first=new Date(2027,mi,1).getDay(),days=new Date(2027,mi+1,0).getDate();
+   let cells=["D","S","T","Q","Q","S","S"].map(d=>`<span class="wd">${d}</span>`).join("");
+   for(let i=0;i<first;i++)cells+="<span></span>";
+   for(let d=1;d<=days;d++){
+     const k=`2027-${String(mi+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`,list2=ev[k];
+     const isToday=new Date(2027,mi,d).getTime()===today.getTime();
+     if(list2){const e=list2[0],nao=list2.every(x=>!x.inscrito);
+       const ring=list2[1]?`box-shadow:0 0 0 2px var(--bg2),0 0 0 4px ${list2[1].color};`:"";
+       cells+=`<span class="d ${nao?"exam-nao":"exam-d"} ${isToday?"today":""}" title="${esc(list2.map(x=>x.n).join(", "))}"
+         style="${nao?`border:2.5px solid ${e.color};color:${e.color}`:`background:${e.color}`};${ring}">${d}</span>`;}
+     else cells+=`<span class="d ${isToday?"today":""}">${d}</span>`;
+   }
+   const listTxt=Object.keys(ev).filter(k=>+k.split("-")[1]===mi+1).sort()
+     .map(k=>`${k.split("-")[2]} · ${ev[k].map(x=>x.n+(x.inscrito?"":" ○")).join(", ")}`).join("<br>");
+   return `<div class="cal"><h4>${nm} <span>2027</span></h4><div class="cal-grid">${cells}</div>
+     <div class="list">${listTxt||"Sem prova neste mês."}</div></div>`}).join("");
+ $("legend").innerHTML=EXAMS.slice().sort(byDate).map(e=>
+   `<span><span class="dot ${e.inscrito?"":"empty"}" style="${e.inscrito?"background:"+e.color:"color:"+e.color}"></span>${esc(e.n)}${e.inscrito?"":" (não inscrito)"}</span>`).join("");
+}
+function render(){
+ renderContinue();renderStats();renderConcursos();
+ gridInto("homeCards",EXAMS.filter(e=>matches(e,"audio")).sort(readyFirst("audio")),"audio");
+ gridInto("audioCards",EXAMS.filter(e=>matches(e,"audio")).sort(readyFirst("audio")),"audio");
+ gridInto("bookCards",EXAMS.filter(e=>matches(e,"book")).sort(readyFirst("book")),"book");
+}
+function go(id,examSlug){
+ tab=id;
+ document.querySelectorAll(".section").forEach(s=>s.classList.toggle("on",s.dataset.s===id));
+ document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));
+ history.replaceState(null,"","#"+id);
+ if(examSlug){const el=$("exam-"+examSlug);if(el){el.scrollIntoView({behavior:"smooth",block:"start"});return}}
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+$("searchIco").innerHTML=icon("search");
+$("chips").innerHTML=FILTERS.map(f=>`<button class="chip ${f[0]==="todos"?"on":""}" data-filter="${f[0]}">${f[1]}</button>`).join("");
+const navBtn=t=>`<button data-tab="${t[0]}">${icon(t[1])}<span>${t[2]}</span></button>`;
+$("bottomNav").innerHTML=TABS.map(navBtn).join("");
+$("sideNav").innerHTML=TABS.map(navBtn).join("");
+$("todayLine").textContent="Hoje, "+today.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})+" · contagem atualiza sozinha";
+document.addEventListener("click",e=>{
+ const t=e.target.closest("[data-tab],[data-go]");if(t){go(t.dataset.tab||t.dataset.go);return}
+ const f=e.target.closest("[data-filter]");if(f){filter=f.dataset.filter;
+   document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("on",b===f));render();return}
+ const s=e.target.closest("[data-exam]");if(s){go("concursos",s.dataset.exam);return}
+});
+$("q").addEventListener("input",e=>{query=e.target.value.trim();render()});
+render();
+const start=location.hash.slice(1);
+go(TABS.some(t=>t[0]===start)?start:"inicio");
+</script>
+</body>
+</html>
