@@ -21,8 +21,8 @@ h2{font-size:23px;margin:36px 0 16px}
 .card{display:block;border:1px solid var(--line);border-radius:18px;padding:16px;background:rgba(255,255,255,.04);transition:transform .15s,background .15s}
 .card.active:hover{background:rgba(255,255,255,.08);transform:translateY(-3px)}
 .soon-card{opacity:.55}
-.cover{aspect-ratio:1;border-radius:14px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;margin-bottom:14px}
-.cover .icon{position:absolute;top:18px;left:50%;transform:translateX(-50%);font-size:64px}
+.cover{aspect-ratio:1;border-radius:14px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:16px;margin-bottom:14px;gap:10px}
+.cover .icon{font-size:42px;line-height:1;align-self:flex-start}.seal{align-self:flex-start;background:rgba(255,255,255,.92);color:#052e2b;font-weight:800;font-size:11px;letter-spacing:.04em;border-radius:8px;padding:5px 8px;text-transform:uppercase}.org{color:var(--mint);font-size:12px;font-weight:700;margin-top:2px}
 .cover small{letter-spacing:.18em;text-transform:uppercase;color:var(--mint);font-size:10.5px}
 .cover strong{font-size:24px;line-height:1.1;margin-top:5px}
 .info h3{font-size:17px}.info p{color:var(--muted);font-size:13.5px;line-height:1.45;margin-top:4px}
@@ -30,7 +30,7 @@ h2{font-size:23px;margin:36px 0 16px}
 .play{display:inline-block;margin-top:12px;background:var(--green);color:#052e16;font-weight:750;border-radius:999px;padding:9px 16px;font-size:14px}
 .soon{display:inline-block;margin-top:12px;border:1px dashed var(--line);color:var(--muted);border-radius:999px;padding:8px 14px;font-size:13px}
 footer{color:var(--muted);font-size:13px;line-height:1.6;margin-top:40px;border-top:1px solid var(--line);padding-top:18px}
-@media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:12px}.cover strong{font-size:18px}.cover .icon{font-size:44px}}
+@media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:12px}.card{padding:12px}.cover{padding:12px}.cover strong{font-size:17px}.cover .icon{font-size:34px}.info h3{font-size:15px}}
 </style>
 </head>
 <body>
@@ -41,22 +41,22 @@ footer{color:var(--muted);font-size:13px;line-height:1.6;margin-top:40px;border-
 <p class="sub">Escolha a playlist do concurso. Cada playlist reúne os episódios por bloco da apostila, na ordem sugerida de audição, com a apostila ao lado no player.</p>
 <h2>Playlists</h2>
 <div class="grid">
-<a class="card active" href="sp-aguas.html"><div class="cover" style="background:linear-gradient(145deg,#0f766e,#052e2b)"><span class="icon">💧</span><small>Podcast de estudo</small><strong>SP Águas</strong></div>
-<div class="info"><h3>SP Águas</h3><p>Gestão Ambiental e Recursos Hídricos</p><div class="meta">6 episódios · 3h46min · Prova em 31/01/2027</div><span class="play">▶ Ouvir playlist</span></div></a>
-<div class="card soon-card" aria-disabled="true"><div class="cover" style="background:linear-gradient(145deg,#7c3aed,#2e1065)"><span class="icon">🏛️</span><small>Podcast de estudo</small><strong>Câmara dos Deputados</strong></div>
-<div class="info"><h3>Câmara dos Deputados</h3><p>Analista Legislativo · Registro e Redação</p><div class="meta">Em breve · Prova em 17/01/2027</div><span class="soon">Em breve</span></div></div>
-<div class="card soon-card" aria-disabled="true"><div class="cover" style="background:linear-gradient(145deg,#15803d,#052e16)"><span class="icon">🌿</span><small>Podcast de estudo</small><strong>IPA-SP</strong></div>
-<div class="info"><h3>IPA-SP</h3><p>Pesquisador Científico · Restauração de Ecossistemas</p><div class="meta">Em breve · Prova em 14/02/2027</div><span class="soon">Em breve</span></div></div>
-<div class="card soon-card" aria-disabled="true"><div class="cover" style="background:linear-gradient(145deg,#65a30d,#1a2e05)"><span class="icon">🌳</span><small>Podcast de estudo</small><strong>Jandira</strong></div>
-<div class="info"><h3>Jandira</h3><p>Engenheiro Florestal</p><div class="meta">Em breve · Prova em 21/02/2027</div><span class="soon">Em breve</span></div></div>
-<div class="card soon-card" aria-disabled="true"><div class="cover" style="background:linear-gradient(145deg,#0369a1,#082f49)"><span class="icon">🏭</span><small>Podcast de estudo</small><strong>CETESB</strong></div>
-<div class="info"><h3>CETESB</h3><p>Analista Ambiental · Engenharia Florestal</p><div class="meta">Em breve · Prova em 07/03/2027</div><span class="soon">Em breve</span></div></div>
-<div class="card soon-card" aria-disabled="true"><div class="cover" style="background:linear-gradient(145deg,#b45309,#451a03)"><span class="icon">⚖️</span><small>Podcast de estudo</small><strong>TJ-SP</strong></div>
-<div class="info"><h3>TJ-SP</h3><p>Escrevente Técnico Judiciário</p><div class="meta">Em breve · Prova em 14/03/2027</div><span class="soon">Em breve</span></div></div>
-<div class="card soon-card" aria-disabled="true"><div class="cover" style="background:linear-gradient(145deg,#0e7490,#083344)"><span class="icon">🧾</span><small>Podcast de estudo</small><strong>Receita Federal</strong></div>
-<div class="info"><h3>Receita Federal</h3><p>Analista-Tributário / Auditor-Fiscal</p><div class="meta">Em breve · ainda não inscrito · Prova em 21/03/2027</div><span class="soon">Em breve</span></div></div>
-<div class="card soon-card" aria-disabled="true"><div class="cover" style="background:linear-gradient(145deg,#475569,#0f172a)"><span class="icon">🔐</span><small>Podcast de estudo</small><strong>ANPD</strong></div>
-<div class="info"><h3>ANPD</h3><p>Especialista em Regulação de Proteção de Dados</p><div class="meta">Em breve · ainda não inscrito · Prova em 18/04/2027</div><span class="soon">Em breve</span></div></div>
+<a class="card active" href="sp-aguas.html"><div class="cover" style="background:linear-gradient(145deg,#0f766e,#052e2b)"><span class="icon">💧</span><small>Podcast de estudo</small><span class="seal">SP ÁGUAS</span><strong>SP Águas</strong></div>
+<div class="info"><h3>SP Águas</h3><div class="org">Agência de Águas do Estado de São Paulo</div><p>Gestão Ambiental e Recursos Hídricos</p><div class="meta">6 episódios · 3h46min · Prova em 31/01/2027</div><span class="play">▶ Ouvir playlist</span></div></a>
+<div class="card soon-card" aria-disabled="true"><div class="cover" style="background:linear-gradient(145deg,#7c3aed,#2e1065)"><span class="icon">🏛️</span><small>Podcast de estudo</small><span class="seal">CÂMARA</span><strong>Câmara dos Deputados</strong></div>
+<div class="info"><h3>Câmara dos Deputados</h3><div class="org">Câmara dos Deputados</div><p>Analista Legislativo · Registro e Redação</p><div class="meta">Em breve · Prova em 17/01/2027</div><span class="soon">Em breve</span></div></div>
+<div class="card soon-card" aria-disabled="true"><div class="cover" style="background:linear-gradient(145deg,#15803d,#052e16)"><span class="icon">🌿</span><small>Podcast de estudo</small><span class="seal">IPA-SP</span><strong>IPA-SP</strong></div>
+<div class="info"><h3>IPA-SP</h3><div class="org">Instituto de Pesquisas Ambientais</div><p>Pesquisador Científico · Restauração de Ecossistemas</p><div class="meta">Em breve · Prova em 14/02/2027</div><span class="soon">Em breve</span></div></div>
+<div class="card soon-card" aria-disabled="true"><div class="cover" style="background:linear-gradient(145deg,#65a30d,#1a2e05)"><span class="icon">🌳</span><small>Podcast de estudo</small><span class="seal">JANDIRA</span><strong>Jandira</strong></div>
+<div class="info"><h3>Jandira</h3><div class="org">Prefeitura de Jandira/SP</div><p>Engenheiro Florestal</p><div class="meta">Em breve · Prova em 21/02/2027</div><span class="soon">Em breve</span></div></div>
+<div class="card soon-card" aria-disabled="true"><div class="cover" style="background:linear-gradient(145deg,#0369a1,#082f49)"><span class="icon">🏭</span><small>Podcast de estudo</small><span class="seal">CETESB</span><strong>CETESB</strong></div>
+<div class="info"><h3>CETESB</h3><div class="org">Companhia Ambiental do Estado de SP</div><p>Analista Ambiental · Engenharia Florestal</p><div class="meta">Em breve · Prova em 07/03/2027</div><span class="soon">Em breve</span></div></div>
+<div class="card soon-card" aria-disabled="true"><div class="cover" style="background:linear-gradient(145deg,#b45309,#451a03)"><span class="icon">⚖️</span><small>Podcast de estudo</small><span class="seal">TJ-SP</span><strong>TJ-SP</strong></div>
+<div class="info"><h3>TJ-SP</h3><div class="org">Tribunal de Justiça de São Paulo</div><p>Escrevente Técnico Judiciário</p><div class="meta">Em breve · Prova em 14/03/2027</div><span class="soon">Em breve</span></div></div>
+<div class="card soon-card" aria-disabled="true"><div class="cover" style="background:linear-gradient(145deg,#0e7490,#083344)"><span class="icon">🧾</span><small>Podcast de estudo</small><span class="seal">RFB</span><strong>Receita Federal</strong></div>
+<div class="info"><h3>Receita Federal</h3><div class="org">Receita Federal do Brasil</div><p>Analista-Tributário / Auditor-Fiscal</p><div class="meta">Em breve · ainda não inscrito · Prova em 21/03/2027</div><span class="soon">Em breve</span></div></div>
+<div class="card soon-card" aria-disabled="true"><div class="cover" style="background:linear-gradient(145deg,#475569,#0f172a)"><span class="icon">🔐</span><small>Podcast de estudo</small><span class="seal">ANPD</span><strong>ANPD</strong></div>
+<div class="info"><h3>ANPD</h3><div class="org">Agência Nacional de Proteção de Dados</div><p>Especialista em Regulação de Proteção de Dados</p><div class="meta">Em breve · ainda não inscrito · Prova em 18/04/2027</div><span class="soon">Em breve</span></div></div>
 </div>
 <footer>Material confeccionado pela DG Engenharia e Soluções Ambientais. Novas playlists entram aqui conforme as apostilas e os podcasts de cada concurso forem ficando prontos.</footer>
 </div>
