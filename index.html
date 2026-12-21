@@ -227,7 +227,6 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
    <input id="q" type="search" placeholder="Buscar concurso, órgão, cargo…" aria-label="Buscar concurso, órgão ou cargo">
   </label>
  </header>
- <div class="chips" id="chips" role="group" aria-label="Filtrar"></div>
 
  <!-- INÍCIO -->
  <section class="section" data-s="inicio">
@@ -249,6 +248,7 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
   <p class="eyebrow">Podcasts de estudo</p>
   <h1>Áudios</h1>
   <p class="lead">Playlists por concurso, um episódio para cada bloco da apostila, na ordem sugerida de audição.</p>
+  <div class="chips" data-chips role="group" aria-label="Filtrar áudios"></div>
   <div class="grid" id="audioCards"></div>
  </section>
 
@@ -295,6 +295,7 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
   <p class="eyebrow">Material DG Engenharia</p>
   <h1>Apostilas</h1>
   <p class="lead">Teoria por bloco, lei seca em caixa separada, pegadinhas da banca e questões reais com gabarito no fim de cada capítulo.</p>
+  <div class="chips" data-chips role="group" aria-label="Filtrar apostilas"></div>
   <div class="grid" id="bookCards"></div>
  </section>
 
@@ -449,12 +450,12 @@ function progressOf(e){
  if(!total)return{pct:0,doneMin:0,totalMin:0,last:null};
  return{pct:Math.min(100,Math.round(done/total*100)),doneMin:Math.round(done/60),totalMin:Math.round(total/60),last};
 }
-function matches(e,kind){
+function matches(e,kind,useFilter){
  const ready=kind==="book"?!!e.book:!!e.audio;
- if(filter==="prontos"&&!ready)return false;
- if(filter==="embreve"&&ready)return false;
- if(filter==="inscritos"&&!e.inscrito)return false;
- if(filter==="nao"&&e.inscrito)return false;
+ if(useFilter&&filter==="prontos"&&!ready)return false;
+ if(useFilter&&filter==="embreve"&&ready)return false;
+ if(useFilter&&filter==="inscritos"&&!e.inscrito)return false;
+ if(useFilter&&filter==="nao"&&e.inscrito)return false;
  if(query){const hay=(e.n+" "+e.org+" "+e.cargo+" "+e.banca).toLowerCase();
    if(!query.toLowerCase().split(/\s+/).every(w=>hay.includes(w)))return false;}
  return true;
@@ -540,8 +541,8 @@ function examCard(e){
  </article>`;
 }
 function renderContinue(){
- const ready=EXAMS.filter(e=>e.audio&&matches(e,"audio"));
- const e=ready[0];if(!e){$("continueBox").innerHTML=`<div class="empty-msg">Nenhuma playlist pronta neste filtro.<br>Escolha “Todos” ou “Prontos para estudar” para ouvir.</div>`;return}
+ const ready=EXAMS.filter(e=>e.audio&&matches(e,"audio",false));
+ const e=ready[0];if(!e){$("continueBox").innerHTML=`<div class="empty-msg">Nenhuma playlist encontrada.<br>Limpe a busca para ouvir.</div>`;return}
  const p=progressOf(e);
  const next=EXAMS.filter(x=>x.inscrito&&daysTo(x.date)>=0).sort(byDate)[0];
  $("continueBox").innerHTML=`<div class="continue">
@@ -569,10 +570,6 @@ function renderStats(){
 }
 function renderConcursos(){
  const list=EXAMS.filter(e=>{
-   if(filter==="prontos"&&!(e.audio||e.book))return false;
-   if(filter==="embreve"&&(e.audio||e.book))return false;
-   if(filter==="inscritos"&&!e.inscrito)return false;
-   if(filter==="nao"&&e.inscrito)return false;
    if(query){const hay=(e.n+" "+e.org+" "+e.cargo+" "+e.banca).toLowerCase();
      if(!query.toLowerCase().split(/\s+/).every(w=>hay.includes(w)))return false;}
    return true;}).sort(byDate);
@@ -586,7 +583,7 @@ function renderConcursos(){
     <span class="in">${dayLab(n)}</span></div>`}).join("")
    +`<div class="mile"><span class="what" style="color:var(--muted);font-size:13px">IPA-SP, Jandira e TJ-SP: sem data prevista. Na Vunesp, a convocação costuma sair 1 a 2 semanas antes da prova.</span></div>`;
  $("examCards").innerHTML=list.length?list.map(examCard).join("")
-   :`<div class="empty-msg">Nenhum concurso com esse filtro.<br>Limpe a busca ou escolha “Todos”.</div>`;
+   :`<div class="empty-msg">Nenhum concurso encontrado.<br>Limpe a busca para ver todos.</div>`;
  $("matrix").innerHTML=`<tr><th>Matéria</th>${MATRIX_COLS.map(c=>`<th>${c}</th>`).join("")}</tr>`
    +MATRIX.map(r=>`<tr><td>${esc(r[0])}</td>${r[1].map(v=>`<td>${v?'<span class="yes" aria-label="cai"></span>':'<span class="no">·</span>'}</td>`).join("")}</tr>`).join("");
  /* Calendário Jan–Abr 2027 */
@@ -614,9 +611,9 @@ function renderConcursos(){
 }
 function render(){
  renderContinue();renderStats();renderConcursos();
- gridInto("homeCards",EXAMS.filter(e=>matches(e,"audio")).sort(readyFirst("audio")),"audio");
- gridInto("audioCards",EXAMS.filter(e=>matches(e,"audio")).sort(readyFirst("audio")),"audio");
- gridInto("bookCards",EXAMS.filter(e=>matches(e,"book")).sort(readyFirst("book")),"book");
+ gridInto("homeCards",EXAMS.filter(e=>matches(e,"audio",false)).sort(readyFirst("audio")),"audio");
+ gridInto("audioCards",EXAMS.filter(e=>matches(e,"audio",true)).sort(readyFirst("audio")),"audio");
+ gridInto("bookCards",EXAMS.filter(e=>matches(e,"book",true)).sort(readyFirst("book")),"book");
 }
 function go(id,examSlug){
  tab=id;
@@ -627,7 +624,7 @@ function go(id,examSlug){
  window.scrollTo({top:0,behavior:"smooth"});
 }
 $("searchIco").innerHTML=icon("search");
-$("chips").innerHTML=FILTERS.map(f=>`<button type="button" class="chip ${f[0]==="todos"?"on":""}" data-filter="${f[0]}" aria-pressed="${f[0]==="todos"}">${f[1]}</button>`).join("");
+document.querySelectorAll("[data-chips]").forEach(c=>{c.innerHTML=FILTERS.map(f=>`<button type="button" class="chip ${f[0]==="todos"?"on":""}" data-filter="${f[0]}" aria-pressed="${f[0]==="todos"}">${f[1]}</button>`).join("")});
 const navBtn=t=>`<button data-tab="${t[0]}">${icon(t[1])}<span>${t[2]}</span></button>`;
 $("bottomNav").innerHTML=TABS.map(navBtn).join("");
 $("sideNav").innerHTML=TABS.map(navBtn).join("");
@@ -635,7 +632,7 @@ $("todayLine").textContent="Hoje, "+today.toLocaleDateString("pt-BR",{weekday:"l
 document.addEventListener("click",e=>{
  const t=e.target.closest("[data-tab],[data-go]");if(t){go(t.dataset.tab||t.dataset.go);return}
  const f=e.target.closest("[data-filter]");if(f){filter=f.dataset.filter;
-   document.querySelectorAll("[data-filter]").forEach(b=>{b.classList.toggle("on",b===f);b.setAttribute("aria-pressed",b===f)});render();const cards=document.querySelector(".section.on .grid, .section.on #examCards");if(cards)cards.scrollIntoView({behavior:"smooth",block:"start"});return}
+   document.querySelectorAll("[data-filter]").forEach(b=>{const on=b.dataset.filter===filter;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});render();const cards=document.querySelector(".section.on .grid");if(cards)cards.scrollIntoView({behavior:"smooth",block:"start"});return}
  const s=e.target.closest("[data-exam]");if(s){go("concursos",s.dataset.exam);return}
 });
 $("q").addEventListener("input",e=>{query=e.target.value.trim();render()});
