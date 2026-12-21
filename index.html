@@ -540,8 +540,8 @@ function examCard(e){
  </article>`;
 }
 function renderContinue(){
- const ready=EXAMS.filter(e=>e.audio);
- const e=ready[0];if(!e){$("continueBox").innerHTML="";return}
+ const ready=EXAMS.filter(e=>e.audio&&matches(e,"audio"));
+ const e=ready[0];if(!e){$("continueBox").innerHTML=`<div class="empty-msg">Nenhuma playlist pronta neste filtro.<br>Escolha “Todos” ou “Prontos para estudar” para ouvir.</div>`;return}
  const p=progressOf(e);
  const next=EXAMS.filter(x=>x.inscrito&&daysTo(x.date)>=0).sort(byDate)[0];
  $("continueBox").innerHTML=`<div class="continue">
@@ -627,7 +627,7 @@ function go(id,examSlug){
  window.scrollTo({top:0,behavior:"smooth"});
 }
 $("searchIco").innerHTML=icon("search");
-$("chips").innerHTML=FILTERS.map(f=>`<button class="chip ${f[0]==="todos"?"on":""}" data-filter="${f[0]}">${f[1]}</button>`).join("");
+$("chips").innerHTML=FILTERS.map(f=>`<button type="button" class="chip ${f[0]==="todos"?"on":""}" data-filter="${f[0]}" aria-pressed="${f[0]==="todos"}">${f[1]}</button>`).join("");
 const navBtn=t=>`<button data-tab="${t[0]}">${icon(t[1])}<span>${t[2]}</span></button>`;
 $("bottomNav").innerHTML=TABS.map(navBtn).join("");
 $("sideNav").innerHTML=TABS.map(navBtn).join("");
@@ -635,7 +635,7 @@ $("todayLine").textContent="Hoje, "+today.toLocaleDateString("pt-BR",{weekday:"l
 document.addEventListener("click",e=>{
  const t=e.target.closest("[data-tab],[data-go]");if(t){go(t.dataset.tab||t.dataset.go);return}
  const f=e.target.closest("[data-filter]");if(f){filter=f.dataset.filter;
-   document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("on",b===f));render();return}
+   document.querySelectorAll("[data-filter]").forEach(b=>{b.classList.toggle("on",b===f);b.setAttribute("aria-pressed",b===f)});render();const cards=document.querySelector(".section.on .grid, .section.on #examCards");if(cards)cards.scrollIntoView({behavior:"smooth",block:"start"});return}
  const s=e.target.closest("[data-exam]");if(s){go("concursos",s.dataset.exam);return}
 });
 $("q").addEventListener("input",e=>{query=e.target.value.trim();render()});
