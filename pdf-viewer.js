@@ -205,8 +205,14 @@
   }
 
   function refreshVisible() {
-    if (!observer) return;
-    pages.forEach(function (p) { if (p.dirty) observer.observe(p.wrap); });
+    /* Redesenha na hora o que está perto da tela (ex.: depois do zoom,
+       quando o IntersectionObserver não dispara de novo). */
+    var top = scrollEl.scrollTop - 900;
+    var bottom = scrollEl.scrollTop + scrollEl.clientHeight + 900;
+    pages.forEach(function (p) {
+      if (p.dirty && p.wrap.offsetTop + p.wrap.offsetHeight > top &&
+          p.wrap.offsetTop < bottom) renderPage(p);
+    });
   }
 
   function renderPage(p) {
@@ -227,11 +233,16 @@
       var task = page.render({ canvasContext: canvas.getContext("2d"), viewport: vp });
       p.task = task;
       return task.promise.then(function () {
-        p.renderedZoom = myZoom;
+        p.renderedZoom = myZoom; p.failedZoom = 0;
         if (zoom === myZoom) p.dirty = false;
       });
-    }).catch(function () { /* página cancelada ou erro pontual: tenta de novo ao rolar */ })
-      .then(function () { p.rendering = false; });
+    }).catch(function () {
+        p.failedZoom = myZoom; /* erro pontual: tenta de novo ao rolar */
+      })
+      .then(function () {
+        p.rendering = false;
+        if (p.dirty && p.failedZoom !== zoom) refreshVisible();
+      });
   }
 
   function trackPage() {
@@ -308,9 +319,15 @@
     if (observer) observer.disconnect();
     observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
+        var p = pages[+en.target.dataset.n - 1];
+        if (!p) return;
         if (en.isIntersecting) {
-          var p = pages[+en.target.dataset.n - 1];
-          if (p) renderPage(p);
+          renderPage(p);
+        } else if (p.renderedZoom && !p.rendering) {
+          /* Página longe da tela: libera o canvas da memória (apostila
+             longa no tablet) e redesenha quando voltar para perto. */
+          p.canvas.width = 0; p.canvas.height = 0;
+          p.renderedZoom = 0; p.dirty = true;
         }
       });
     }, { root: scrollEl, rootMargin: "900px 0px" });
