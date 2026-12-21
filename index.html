@@ -53,6 +53,17 @@ footer{color:var(--muted);font-size:13px;line-height:1.6;margin-top:36px;border-
 input[type=range]{flex:1;accent-color:var(--green);cursor:pointer;min-width:60px}
 .speeds{display:flex;gap:6px}.speed{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:6px 10px;cursor:pointer;font-size:12.5px;font-weight:650}
 .speed.on{background:var(--teal);color:#042f2e;border-color:transparent}
+/* Apostila: aba discreta na lateral, meio escondida */
+.apostila-tab{position:fixed;right:0;top:42%;z-index:20;transform:translateX(38%);writing-mode:vertical-rl;border:1px solid var(--line);border-right:0;border-radius:10px 0 0 10px;background:rgba(11,43,46,.72);backdrop-filter:blur(8px);color:var(--muted);padding:14px 9px;font:650 12.5px inherit;letter-spacing:.08em;cursor:pointer;opacity:.72;transition:transform .25s,opacity .25s,color .25s,background .25s}
+.apostila-tab:hover,.apostila-tab:focus-visible{transform:translateX(0);opacity:1;color:var(--mint);background:rgba(15,118,110,.92);outline:none}
+.apostila-drawer{position:fixed;inset:0 0 0 auto;z-index:30;width:min(760px,96vw);background:#062023;border-left:1px solid var(--line);box-shadow:-24px 0 60px rgba(0,0,0,.55);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .3s ease;visibility:hidden}
+.apostila-drawer.open{transform:translateX(0);visibility:visible}
+.apostila-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.apostila-head strong{font-size:15px;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apostila-head a,.apostila-head button{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--mint);border-radius:999px;padding:7px 12px;font:650 13px inherit;text-decoration:none;cursor:pointer;white-space:nowrap}
+.apostila-drawer iframe{flex:1;width:100%;border:0;background:#fff}
+.apostila-fallback{color:var(--muted);font-size:13px;padding:10px 14px;border-top:1px solid var(--line)}
+.apostila-fallback a{color:var(--mint)}
 @media(max-width:720px){.hero{grid-template-columns:1fr}.cover{max-width:250px}.ep{grid-template-columns:30px 46px 1fr auto}.thumb{width:46px;height:46px}.top img{height:34px}.speeds{order:5;width:100%;overflow-x:auto;padding-bottom:2px}body{padding-bottom:230px}}
 </style>
 </head>
@@ -70,6 +81,12 @@ input[type=range]{flex:1;accent-color:var(--green);cursor:pointer;min-width:60px
 <div id="list"></div>
 <footer>Material confeccionado pela <strong>DG Engenharia e Soluções Ambientais</strong>.<br>O player lembra onde você parou em cada episódio neste navegador.</footer>
 </div>
+<button class="apostila-tab" id="apostilaTab" type="button" aria-controls="apostilaDrawer" aria-expanded="false" title="Exibir a apostila ao lado">📖 Apostila</button>
+<aside class="apostila-drawer" id="apostilaDrawer" aria-label="Apostila SP Águas" aria-hidden="true">
+<div class="apostila-head"><strong>Apostila · Gestão Ambiental e Recursos Hídricos</strong><a href="apostila.pdf" target="_blank" rel="noopener">Abrir em nova aba</a><button id="apostilaClose" type="button" aria-label="Fechar apostila">✕</button></div>
+<iframe id="apostilaFrame" title="Apostila SP Águas em PDF" loading="lazy"></iframe>
+<div class="apostila-fallback">Se o PDF não carregar aqui dentro, <a href="apostila.pdf" target="_blank" rel="noopener">abra a apostila em nova aba</a>.</div>
+</aside>
 <div class="player"><div class="player-inner">
 <div class="now"><strong id="nowTitle">Escolha um episódio</strong><span id="nowMeta">SP Águas · DG Engenharia</span></div>
 <div class="controls">
@@ -129,6 +146,12 @@ seek.addEventListener('change',()=>{if(audio.duration)audio.currentTime=seek.val
 [0.75,1,1.25,1.5,1.75,2].forEach(s=>{const b=document.createElement('button');b.type='button';b.className='speed'+(s===1?' on':'');b.textContent=s+'×';b.onclick=()=>{audio.playbackRate=s;document.querySelectorAll('.speed').forEach(x=>x.classList.toggle('on',x===b))};document.getElementById('speeds').appendChild(b)});
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|BUTTON|A/.test(document.activeElement.tagName)){e.preventDefault();toggle()}});
 // ZIP: na prévia aponta para o arquivo salvo; local, para o ZIP ao lado da pasta descompactada. Botão sempre visível.
+// Apostila ao lado: aba discreta abre gaveta com o PDF, carregado só no primeiro clique.
+const apostilaTab=document.getElementById('apostilaTab'),apostilaDrawer=document.getElementById('apostilaDrawer'),apostilaFrame=document.getElementById('apostilaFrame');
+function setApostila(open){apostilaDrawer.classList.toggle('open',open);apostilaDrawer.setAttribute('aria-hidden',String(!open));apostilaTab.setAttribute('aria-expanded',String(open));if(open&&!apostilaFrame.src)apostilaFrame.src='apostila.pdf'}
+apostilaTab.onclick=()=>setApostila(!apostilaDrawer.classList.contains('open'));
+document.getElementById('apostilaClose').onclick=()=>setApostila(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setApostila(false)});
 load(0,false);
 </script>
 </body>

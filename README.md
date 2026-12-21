@@ -7,6 +7,8 @@ Material confeccionado pela DG Engenharia e Soluções Ambientais.
 ## Como ouvir
 Abra o site publicado no GitHub Pages ou abra `index.html` mantendo a pasta `audio/` ao lado dele.
 
+A aba discreta **Apostila**, na lateral direita da tela, exibe `apostila.pdf` ao lado do player. Suba esse arquivo junto com o `index.html` no GitHub.
+
 Ordem sugerida: blocos 1, 4, 2, 5, 3, 6.
 
 ## Episódios
