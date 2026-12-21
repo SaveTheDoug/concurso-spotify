@@ -320,7 +320,7 @@ const EXAMS=[
  minimos:"18 em básicos, 27 em específicos, 54 no total, 30 na discursiva. Discursiva corrigida só até o 62º de cada lista.",
  caiB:"Português, Inglês, Dir. Administrativo e Adm. Pública, Dir. Constitucional e Regimento, TI e Dados",
  caiE:"Linguística; Reconhecimento de fala, transcrição e IA; Processo legislativo e Regimentos; Ciência Política",
- audio:null,audioMeta:"Em produção · apostila e áudios da Câmara a caminho",book:null,bookMeta:"Em produção"},
+ audio:"camara.html",audioMeta:"8 episódios · 5h11min",book:"apostila-camara.pdf",bookMeta:"98 páginas · 49 questões reais"},
 {slug:"sp-aguas",n:"SP Águas",org:"SP Águas · Agência de Águas do Estado de São Paulo",cargo:"Especialista em Regulação e Fiscalização de RH I · Gestão Ambiental e Recursos Hídricos",date:"2027-01-31",when:"Dom 31/01/2027, 8h–12h e 15h–19h",inscrito:true,icon:"drop",color:"#f47230",bg:"linear-gradient(145deg,#0f766e,#052e2b)",salary:"R$ 12.070,00 · 40h · + VR R$ 55/dia · CLT",banca:"FGV",vagas:"59 vagas",tip:"Errada não desconta · chute tudo",
  provaLocal:"São Paulo/SP · endereço em 25/01/2027",trabalho:"Sede em São Paulo ou unidade regional conforme a necessidade (Piracicaba, Ribeirão Preto, S. J. do Rio Preto, Taubaté, Itanhaém, Registro, Piraju, Marília, Pres. Prudente, Birigui). Sem garantia de Piracicaba.",
  note:["Retificação de 17/12/2026","Inscrições prorrogadas até 21/12/2026 às 18h e pagamento da taxa até 22/12/2026. O conteúdo mudou só na ênfase Direito e Regulação Econômica; Gestão Ambiental e Recursos Hídricos ficou sem mudança e a prova segue em 31/01/2027. Lista preliminar de inscrições prevista para 30/12/2026."],
@@ -565,7 +565,7 @@ function renderStats(){
   <div class="stat"><b>${EXAMS.length}</b><span>concursos no painel</span></div>
   <div class="stat"><b>${insc} inscritos</b><span>${EXAMS.length-insc} para decidir</span></div>
   <div class="stat"><b>${ready} playlist${ready===1?"":"s"}</b><span>${books} apostila${books===1?"":"s"} pronta${books===1?"":"s"}</span></div>
-  <div class="stat"><b>18h22</b><span>de áudio pronto em 5 concursos</span></div>`;
+  <div class="stat"><b>23h33</b><span>de áudio pronto em 6 concursos</span></div>`;
 }
 function renderConcursos(){
  const list=EXAMS.filter(e=>{

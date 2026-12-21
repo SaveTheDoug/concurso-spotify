@@ -12,12 +12,13 @@ novas dão 404. A SP Águas segue funcionando (MP3 na raiz do repositório e
 
 Do ZIP `plataforma-dg-concursos-binarios.zip`, mantendo as pastas:
 
+- `audio-camara/` — 8 MP3
 - `audio-jandira/` — 6 MP3
 - `audio-ipa-sp/` — 6 MP3
 - `audio-cetesb/` — 7 MP3
 - `audio-tj-sp/` — 7 MP3
-- `apostila-jandira.pdf`, `apostila-ipa-sp.pdf`, `apostila-cetesb.pdf`,
-  `apostila-tj-sp.pdf`, `apostila-sp-aguas.pdf`
+- `apostila-camara.pdf`, `apostila-jandira.pdf`, `apostila-ipa-sp.pdf`,
+  `apostila-cetesb.pdf`, `apostila-tj-sp.pdf`, `apostila-sp-aguas.pdf`
 
 Todos os MP3 têm menos de 10 MB, então sobem pela página do GitHub.
 
@@ -26,10 +27,10 @@ Todos os MP3 têm menos de 10 MB, então sobem pela página do GitHub.
 1. Descompacte o ZIP numa pasta.
 2. Abra https://github.com/SaveTheDoug/concurso-spotify e clique em
    **Add file → Upload files**.
-3. Arraste as 4 pastas `audio-*` e os 5 PDF para a área de upload
+3. Arraste as 5 pastas `audio-*` e os 6 PDF para a área de upload
    (o GitHub mantém a estrutura das pastas).
 4. Em **Commit changes**, escreva algo como
-   `Áudios e apostilas: Jandira, IPA-SP, CETESB e TJ-SP` e confirme.
+   `Áudios e apostilas: Câmara, Jandira, IPA-SP, CETESB e TJ-SP` e confirme.
 5. Espere 1–2 minutos e confira
    https://savethedoug.github.io/concurso-spotify/ — aba Áudios, abrir
    cada playlist e apertar o play; aba Apostilas, abrir cada PDF.
@@ -40,8 +41,8 @@ Todos os MP3 têm menos de 10 MB, então sobem pela página do GitHub.
 git clone https://github.com/SaveTheDoug/concurso-spotify.git
 cd concurso-spotify
 # copie para cá o conteúdo descompactado do ZIP (pastas audio-* e PDF)
-git add audio-jandira audio-ipa-sp audio-cetesb audio-tj-sp apostila-*.pdf
-git commit -m "Áudios e apostilas: Jandira, IPA-SP, CETESB e TJ-SP"
+git add audio-camara audio-jandira audio-ipa-sp audio-cetesb audio-tj-sp apostila-*.pdf
+git commit -m "Áudios e apostilas: Câmara, Jandira, IPA-SP, CETESB e TJ-SP"
 git push
 ```
 
@@ -52,6 +53,6 @@ git push
   porque é o que já está no ar). É só pedir ao Caju.
 - Renomear o repositório para `plataforma-dg-concursos` continua manual:
   passo a passo no `README.md`.
-- Câmara dos Deputados segue em produção: quando apostila e áudios
-  ficarem prontos, entram `camara.html`, `audio-camara/` e
-  `apostila-camara.pdf` no mesmo padrão.
+- Câmara dos Deputados já está integrada (`camara.html`,
+  `audio-camara/`, `apostila-camara.pdf`); só falta o upload dos
+  binários dela junto com os demais.

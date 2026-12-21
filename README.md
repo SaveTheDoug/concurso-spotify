@@ -14,23 +14,25 @@ Material confeccionado pela DG Engenharia e Soluções Ambientais.
   botão **Apostila ao lado** em gaveta lateral):
   `sp-aguas.html` (6 episódios, 3h46min), `ipa-sp.html` (6, 3h21min),
   `jandira.html` (6, 3h08min), `cetesb.html` (7, 3h58min) e
-  `tj-sp.html` (7, 4h08min).
+  `tj-sp.html` (7, 4h08min) e
+  `camara.html` (8, 5h11min).
 - Apostilas com nome claro: `apostila-sp-aguas.pdf` (141 págs.),
   `apostila-ipa-sp.pdf` (69), `apostila-jandira.pdf` (54),
-  `apostila-cetesb.pdf` (93) e `apostila-tj-sp.pdf` (77).
+  `apostila-cetesb.pdf` (93), `apostila-tj-sp.pdf` (77) e
+  `apostila-camara.pdf` (98).
   `apostila.pdf` é a mesma apostila da SP Águas com o nome antigo, que é o
   que já está publicado; os HTML apontam para ele até o upload dos
   binários (veja `PUBLICAR-BINARIOS.md`).
 - `concursos.html` — atalho antigo, redireciona para `index.html#concursos`.
 - `audio/` — MP3 da SP Águas (o player também aceita os MP3 soltos na raiz,
   como estão hoje no repositório). `audio-ipa-sp/`, `audio-jandira/`,
-  `audio-cetesb/`, `audio-tj-sp/` — MP3 dos demais concursos, todos abaixo
-  de 10 MB. `audio-camara/` — Câmara em produção.
+  `audio-cetesb/`, `audio-tj-sp/`, `audio-camara/` — MP3 dos demais
+  concursos, todos abaixo de 10 MB.
 - `REDESIGN-UX.md` — decisões de UX e como integrar playlists novas.
 
 ## Playlists
-- **Prontos (áudio + apostila):** SP Águas, IPA-SP, Jandira, CETESB e TJ-SP.
-- **Câmara dos Deputados** — em produção, aparece como **em breve**.
+- **Prontos (áudio + apostila):** Câmara dos Deputados, SP Águas, IPA-SP,
+  Jandira, CETESB e TJ-SP.
 - Receita Federal, Extrema/MG e ANPD — em breve, para decidir.
 
 ## Como adicionar uma playlist nova
