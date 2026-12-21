@@ -99,7 +99,7 @@ input[type=range]{flex:1;accent-color:var(--green);cursor:pointer;min-width:60px
 <button class="ctrl" id="next" aria-label="Próximo episódio">⏭</button>
 <span class="time" id="cur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Progresso"><span class="time" id="tot">0:00</span>
 <div class="speeds" id="speeds"></div></div><div class="status" id="status" role="status"></div></div></div>
-<audio id="audio" preload="metadata" playsinline src="audio/01-politica-e-governanca-ambiental.mp3"></audio>
+<audio id="audio" preload="metadata" playsinline src="01-politica-e-governanca-ambiental.mp3"></audio>
 <script>
 const EPISODES=[
 {block:1,icon:"🏛️",c1:"#0f766e",c2:"#134e4a",title:"Política e Governança Ambiental",dur:"38:20",src:"audio/01-politica-e-governanca-ambiental.mp3",desc:"Competências, SEMIL, CETESB, SP Águas, ANA, SISNAMA, Lei das Águas, política estadual, instrumentos, outorga, cobrança e pegadinhas da FGV."},
@@ -111,17 +111,17 @@ const EPISODES=[
 const IS_FILE=location.protocol==="file:";
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const audio=document.getElementById('audio'),list=document.getElementById('list'),playBtn=document.getElementById('play'),heroPlay=document.getElementById('heroPlay'),seek=document.getElementById('seek'),cur=document.getElementById('cur'),tot=document.getElementById('tot'),statusEl=document.getElementById('status');
-let idx=-1,seeking=false,triedAlt=false;
+let idx=-1,seeking=false,triedAlt=false,wantPlay=false;
 const fmt=s=>{if(!isFinite(s)||s<=0)return"0:00";s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")};
-function srcFor(ep,alt){return alt?ep.src.replace(/^audio\//,''):ep.src}
+function srcFor(ep,alt){const f=ep.src.replace(/^audio\//,'');return alt?'audio/'+f:f}
 function setStatus(t){statusEl.textContent=t||""}
 EPISODES.forEach((ep,i)=>{const row=document.createElement('div');row.className='ep';
 row.innerHTML=`<div class="num">${i+1}</div><div class="thumb" style="--c1:${ep.c1};--c2:${ep.c2}">${ep.icon}</div><div><h3>Bloco ${ep.block} — ${ep.title}<span class="tag">${i===0?'comece aqui':''}</span></h3><p>${ep.desc}</p></div><div class="dur">${ep.dur}</div><a class="dl" href="${srcFor(ep,false)}" download title="Baixar este episódio">⬇</a>`;
 row.addEventListener('click',e=>{if(e.target.closest('.dl'))return;i===idx?toggle():load(i,true)});list.appendChild(row)});
 function mark(){document.querySelectorAll('.ep').forEach((r,i)=>r.classList.toggle('active',i===idx));document.querySelectorAll('.ep .num').forEach((n,i)=>n.textContent=(i===idx&&!audio.paused)?'▶':i+1)}
-function tryPlay(){const p=audio.play();if(p&&p.catch)p.catch(()=>{setStatus("Não consegui dar play aqui. Toque de novo no episódio ou baixe o ZIP e abra o index.html da pasta descompactada.")})}
+function tryPlay(){const p=audio.play();if(p&&p.catch)p.catch(()=>{setStatus("Toque de novo no episódio para ouvir.")})}
 function load(i,autoplay){if(idx>=0&&audio.currentTime>5)store.set('spaguas-pos-'+EPISODES[idx].block,audio.currentTime);
-idx=i;triedAlt=false;const ep=EPISODES[i];setStatus("");
+idx=i;triedAlt=false;wantPlay=!!autoplay;const ep=EPISODES[i];setStatus("");
 audio.src=srcFor(ep,false);audio.load();
 document.getElementById('nowTitle').textContent=`Bloco ${ep.block} — ${ep.title}`;
 document.getElementById('nowMeta').textContent=`Episódio ${i+1} de 6 na ordem sugerida · ${ep.dur}`;
@@ -132,8 +132,8 @@ if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMet
 navigator.mediaSession.setActionHandler('play',()=>tryPlay());navigator.mediaSession.setActionHandler('pause',()=>audio.pause());
 navigator.mediaSession.setActionHandler('nexttrack',()=>step(1));navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1))}catch(e){}}
 mark();if(autoplay)tryPlay()}
-audio.addEventListener('error',()=>{if(idx<0)return;if(!triedAlt){triedAlt=true;const wasPlaying=!audio.paused;audio.src=srcFor(EPISODES[idx],true);audio.load();if(wasPlaying||playBtn.textContent==='⏸')tryPlay()}else setStatus("Áudio não carregou nesta tela. Baixe o ZIP, descompacte a pasta inteira e abra o index.html de dentro dela.")},true);
-function toggle(){if(idx<0){load(0,true);return}audio.paused?tryPlay():audio.pause()}
+audio.addEventListener('error',()=>{if(idx<0)return;if(!triedAlt){triedAlt=true;audio.src=srcFor(EPISODES[idx],true);audio.load();if(wantPlay)tryPlay()}else setStatus("Áudio não carregou. Toque de novo no episódio.")},true);
+function toggle(){if(idx<0){load(0,true);return}if(audio.paused){wantPlay=true;tryPlay()}else{wantPlay=false;audio.pause()}}
 function step(d){const n=idx+d;if(n>=0&&n<EPISODES.length)load(n,true)}
 playBtn.onclick=toggle;heroPlay.onclick=toggle;
 document.getElementById('next').onclick=()=>step(1);document.getElementById('prev').onclick=()=>step(-1);
@@ -147,7 +147,6 @@ seek.addEventListener('input',()=>{seeking=true;if(audio.duration)cur.textConten
 seek.addEventListener('change',()=>{if(audio.duration)audio.currentTime=seek.value/1000*audio.duration;seeking=false});
 [0.75,1,1.25,1.5,1.75,2].forEach(s=>{const b=document.createElement('button');b.type='button';b.className='speed'+(s===1?' on':'');b.textContent=s+'×';b.onclick=()=>{audio.playbackRate=s;document.querySelectorAll('.speed').forEach(x=>x.classList.toggle('on',x===b))};document.getElementById('speeds').appendChild(b)});
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|BUTTON|A/.test(document.activeElement.tagName)){e.preventDefault();toggle()}});
-// ZIP: na prévia aponta para o arquivo salvo; local, para o ZIP ao lado da pasta descompactada. Botão sempre visível.
 // Apostila ao lado: aba discreta abre gaveta com o PDF, carregado só no primeiro clique.
 const apostilaTab=document.getElementById('apostilaTab'),apostilaDrawer=document.getElementById('apostilaDrawer'),apostilaFrame=document.getElementById('apostilaFrame');
 function setApostila(open){apostilaDrawer.classList.toggle('open',open);apostilaDrawer.setAttribute('aria-hidden',String(!open));apostilaTab.setAttribute('aria-expanded',String(open));if(open&&!apostilaFrame.src)apostilaFrame.src='apostila.pdf'}
