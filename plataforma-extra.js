@@ -331,6 +331,135 @@ if(aulasAudio){
  aulasRender();
 }
 
+/* ---------- Mini-player global flutuante (home e todas as abas) ----------
+   Estilo streaming: fica acima da navegação inferior, translúcido com blur,
+   capa/thumb, título, play/pause de verdade e progresso fino na base.
+   Mostra a última aula ouvida ou, sem histórico, o piloto da SP Águas.
+   Sincroniza com o player da aba Aulas sem duplicar áudio: um pausa o outro
+   e, se for a mesma aula, o mini comanda o próprio aulasAudio. */
+const MINI_CORES={"sp-aguas":"linear-gradient(145deg,#0f766e,#052e2b)",
+ "camara":"linear-gradient(145deg,#6d28d9,#312e81)","ipa-sp":"linear-gradient(145deg,#15803d,#052e16)",
+ "jandira":"linear-gradient(145deg,#65a30d,#365314)","cetesb":"linear-gradient(145deg,#0369a1,#082f49)",
+ "tj-sp":"linear-gradient(145deg,#b45309,#451a03)"};
+let miniTrack=null,miniDismissed=false;
+try{miniDismissed=sessionStorage.getItem("dg:mini-dismissed")==="1"}catch(e){}
+const miniEl=document.createElement("div");
+miniEl.className="dg-mini";miniEl.id="dgMini";miniEl.setAttribute("role","region");
+miniEl.setAttribute("aria-label","Mini-player da aula");
+miniEl.innerHTML=`
+ <button type="button" class="dg-mini-main" id="dgMiniMain" aria-label="Abrir na aba Aulas">
+  <span class="dg-mini-thumb" id="dgMiniThumb" aria-hidden="true"></span>
+  <span class="dg-mini-txt"><b id="dgMiniTitulo"></b><span id="dgMiniSub"></span></span>
+ </button>
+ <button type="button" class="dg-mini-play" id="dgMiniPlay" aria-pressed="false" aria-label="Ouvir aula">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path class="dg-mini-ico-play" d="M8 5v14l11-7z"/>
+  <path class="dg-mini-ico-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+ </button>
+ <button type="button" class="dg-mini-x" id="dgMiniX" aria-label="Esconder mini-player">✕</button>
+ <span class="dg-mini-bar" aria-hidden="true"><i id="dgMiniBar"></i></span>
+ <audio id="dgMiniAudio" preload="metadata"></audio>`;
+document.body.appendChild(miniEl);
+const miniAudio=$("#dgMiniAudio");
+function miniPick(){
+ if(aulasAtual)return aulasAtual;
+ let best=null,bestAt=-1;
+ AULAS_FLAT.forEach(a=>{const p=aulasProg[a.id];
+  if(p&&(p.pos>0||p.done)&&(p.at||0)>bestAt){best=a;bestAt=p.at||0}});
+ if(best&&!(aulasProg[best.id]||{}).done)return best;
+ try{const saved=JSON.parse(store.get("dg:mini-player")||"null");
+  const a=saved&&AULAS_FLAT.find(x=>x.id===saved.id);if(a)return a}catch(e){}
+ return AULAS_FLAT.find(a=>a.id==="sp-aguas-01")||AULAS_FLAT[0]||null;
+}
+function miniAudioAtivo(){
+ return (aulasAtual&&miniTrack&&aulasAtual.id===miniTrack.id&&aulasAudio&&aulasAudio.src)
+  ?aulasAudio:miniAudio;
+}
+function miniRender(){
+ if(!miniTrack)miniTrack=miniPick();
+ if(!miniTrack){miniEl.hidden=true;return}
+ const a=miniTrack,p=aulasProg[a.id]||{};
+ const au=miniAudioAtivo();
+ const pos=(au===aulasAudio||miniAudio.src)?au.currentTime:(p.pos||0);
+ const dur=au.duration||p.dur||a.duracaoSeg||0;
+ const playing=au&&!au.paused&&!au.ended;
+ $("#dgMiniThumb").style.background=MINI_CORES[a.slug]||MINI_CORES["sp-aguas"];
+ $("#dgMiniThumb").textContent=ART[a.concurso]||"DG";
+ $("#dgMiniTitulo").textContent=a.titulo;
+ $("#dgMiniSub").textContent=`${a.concurso} · Aula ${String(a.numero).padStart(2,"0")}`+
+  (pos>5&&dur?` · ${fmtTempo(pos)} de ${fmtTempo(dur)}`:` · ${a.duracao}`);
+ $("#dgMiniBar").style.width=(dur?Math.min(100,pos/dur*100):0)+"%";
+ const b=$("#dgMiniPlay");
+ b.classList.toggle("is-playing",!!playing);
+ b.setAttribute("aria-pressed",playing?"true":"false");
+ b.setAttribute("aria-label",playing?"Pausar aula":"Ouvir aula");
+ miniEl.classList.toggle("tocando",!!playing);
+ /* Some só quando o player grande das Aulas está aberto na própria aba */
+ const aulasAberta=!!document.querySelector('.section[data-s="aulas"].on');
+ const playerAberto=!$("#aulasPlayer").hidden;
+ miniEl.hidden=miniDismissed||(aulasAberta&&playerAberto);
+ document.body.classList.toggle("dg-mini-on",!miniEl.hidden);
+}
+function miniSave(){
+ if(!miniTrack)return;
+ const au=miniAudioAtivo();
+ const pos=au.currentTime||0,dur=au.duration||miniTrack.duracaoSeg||0;
+ const p=aulasProg[miniTrack.id]||{};
+ p.pos=pos;p.dur=dur;p.at=Date.now();
+ if(dur&&pos>=dur-5)p.done=true;
+ aulasProg[miniTrack.id]=p;aulasSave();
+ store.set("dg:mini-player",JSON.stringify({id:miniTrack.id,pos,at:Date.now()}));
+}
+function miniToggle(){
+ if(!miniTrack)miniTrack=miniPick();if(!miniTrack)return;
+ const a=miniTrack;
+ if(aulasAtual&&aulasAtual.id===a.id&&aulasAudio.src){
+  if(aulasAudio.paused)aulasAudio.play();else aulasAudio.pause();
+  return;
+ }
+ if(aulasAudio&&!aulasAudio.paused)aulasAudio.pause();
+ if(!miniAudio.src||!miniAudio.src.endsWith(a.mp3)){
+  miniAudio.src=a.mp3;
+  const p=aulasProg[a.id]||{};
+  miniAudio.addEventListener("loadedmetadata",()=>{
+   if(p.pos&&!p.done&&p.pos<(miniAudio.duration||0)-10)miniAudio.currentTime=p.pos;
+   miniRender();
+  },{once:true});
+ }
+ if(miniAudio.paused)miniAudio.play();else miniAudio.pause();
+}
+$("#dgMiniPlay").addEventListener("click",e=>{
+ miniToggle();if(e.detail>0)e.currentTarget.blur();
+});
+$("#dgMiniMain").addEventListener("click",()=>{showTab("aulas")});
+$("#dgMiniX").addEventListener("click",()=>{
+ miniDismissed=true;
+ try{sessionStorage.setItem("dg:mini-dismissed","1")}catch(e){}
+ miniRender();
+});
+let miniLastSave=0;
+["play","pause","ended","timeupdate","loadedmetadata"].forEach(ev=>
+ miniAudio.addEventListener(ev,()=>{
+  if(ev==="timeupdate"&&Date.now()-miniLastSave<5000){miniRender();return}
+  miniLastSave=Date.now();miniSave();miniRender();
+  if(ev==="ended"||ev==="pause")aulasRender();
+ }));
+if(aulasAudio){
+ aulasAudio.addEventListener("play",()=>{
+  if(!miniAudio.paused)miniAudio.pause();
+  if(aulasAtual)miniTrack=aulasAtual;
+  miniRender();
+ });
+ ["pause","ended","timeupdate"].forEach(ev=>
+  aulasAudio.addEventListener(ev,()=>{if(aulasAtual)miniTrack=aulasAtual;miniRender()}));
+}
+document.addEventListener("click",e=>{
+ if(e.target.closest&&e.target.closest("[data-tab],[data-go]"))setTimeout(miniRender,0);
+});
+const miniObs=new MutationObserver(miniRender);
+miniObs.observe(aulasSec,{attributes:true,attributeFilter:["class"]});
+miniObs.observe($("#aulasPlayer"),{attributes:true,attributeFilter:["hidden"]});
+miniRender();
+
 /* Questões reais */
 const QS=window.DG_QUESTOES||[];
 addSection("questoes",`
