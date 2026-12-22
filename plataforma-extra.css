@@ -972,3 +972,5 @@ body.dg-aulas-tocando .main{padding-bottom:calc(var(--nav-h,68px) + 96px + env(s
 }
 @media(max-width:380px){.dg-aula-pills .pill.count{display:none}}
 @media(prefers-reduced-motion:reduce){.dg-aula-tile{transition:none}.dg-aula-tile:hover{transform:none}}
+/* PC: mini acima da barra inferior duplicada, sem tampar conteúdo */
+@media(min-width:980px){.dg-mini{bottom:28px}body.dg-mini-on .main{padding-bottom:150px}}
