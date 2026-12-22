@@ -36,7 +36,23 @@
 })();
 </script>
 <title>Plataforma DG Concursos — Painel de estudos | DG Engenharia e Soluções Ambientais</title>
-<meta name="description" content="Podcasts por bloco, apostilas e painel de concursos num lugar só. Material confeccionado pela DG Engenharia e Soluções Ambientais.">
+<meta name="description" content="Aulas, podcasts, apostilas e questões num lugar só, para estudar de verdade. Material da DG Engenharia e Soluções Ambientais.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Plataforma DG Concursos">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Plataforma DG Concursos">
+<meta property="og:description" content="Aulas, podcasts, apostilas e questões num lugar só, para estudar de verdade. Material da DG Engenharia e Soluções Ambientais.">
+<meta property="og:url" content="https://savethedoug.github.io/plataforma-dg-concursos/">
+<meta property="og:image" content="https://savethedoug.github.io/plataforma-dg-concursos/assets/og-plataforma.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Plataforma DG Concursos — Aulas, podcasts, apostilas e questões">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Plataforma DG Concursos">
+<meta name="twitter:description" content="Aulas, podcasts, apostilas e questões num lugar só, para estudar de verdade. Material da DG Engenharia e Soluções Ambientais.">
+<meta name="twitter:image" content="https://savethedoug.github.io/plataforma-dg-concursos/assets/og-plataforma.png">
 <style>
 :root{
  --bg:#041414;--bg2:#062626;--surface:#0a2e2c;--surface2:#0e3a37;--line:rgba(167,243,208,.16);
@@ -240,7 +256,7 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
  .grid{grid-template-columns:repeat(3,1fr)} .cals{grid-template-columns:repeat(4,1fr)}
 }
 </style>
-<link rel="stylesheet" href="plataforma-extra.css?v=20261222183550">
+<link rel="stylesheet" href="plataforma-extra.css?v=20261222213736">
 </head>
 <body>
 
@@ -329,7 +345,7 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
 
 <nav class="bottomnav" id="bottomNav" aria-label="Navegação principal"></nav>
 
-<script src="pdf-viewer.js?v=20261222183550"></script>
+<script src="pdf-viewer.js?v=20261222213736"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -686,8 +702,8 @@ render();
 const start=location.hash.slice(1)==="podcasts"?"audios":location.hash.slice(1);
 go((TABS.some(t=>t[0]===start)||["questoes","revisao","aulas"].includes(start))?start:"inicio");
 </script>
-<script src="dados-questoes.js?v=20261222183550"></script>
-<script src="dados-aulas.js?v=20261222183550"></script>
-<script src="plataforma-extra.js?v=20261222183550"></script>
+<script src="dados-questoes.js?v=20261222213736"></script>
+<script src="dados-aulas.js?v=20261222213736"></script>
+<script src="plataforma-extra.js?v=20261222213736"></script>
 </body>
 </html>
