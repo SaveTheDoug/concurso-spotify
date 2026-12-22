@@ -9,14 +9,43 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},
  set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const ART={"Câmara dos Deputados":"§","SP Águas":"≋","IPA-SP":"❦","Jandira":"♣","CETESB":"⚙","TJ-SP":"⚖",
- "Receita Federal":"%","Extrema/MG":"△","ANPD":"🔒"};
+ "Receita Federal":"%","Extrema/MG":"△","ANPD":"◈"};
+const CAPA_SLUG={"Câmara dos Deputados":"camara","SP Águas":"sp-aguas","IPA-SP":"ipa-sp",
+ "Jandira":"jandira","CETESB":"cetesb","TJ-SP":"tj-sp","Receita Federal":"receita",
+ "Extrema/MG":"extrema","ANPD":"anpd"};
 function decorateCovers(){
  $$(".card .cover,.hero .cover").forEach(c=>{
-  if(c.dataset.art)return;
-  const t=(c.querySelector("b,strong")||{}).textContent||"";
-  c.dataset.art=ART[t.trim()]||"DG";
+  const t=((c.querySelector("b,strong")||{}).textContent||"").trim();
+  if(!c.dataset.art)c.dataset.art=ART[t]||"DG";
+  if(CAPA_SLUG[t])c.classList.add("dg-capa-"+CAPA_SLUG[t]);
  });
 }
+/* Símbolo DG: broto sobre curvas de nível, desenhado aqui (sem arte de terceiros).
+   Entra ao lado do nome na barra do topo e na lateral, inclusive no celular,
+   onde a logo larga fica escondida. */
+const DG_MARK=`<span class="dg-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none">
+ <path d="M12 20v-7" stroke="#8bc34a" stroke-width="2" stroke-linecap="round"/>
+ <path d="M12 13c0-3 2.2-5 5.5-5 0 3.4-2 5.4-5.5 5z" fill="#8bc34a"/>
+ <path d="M12 11c0-2.6-1.9-4.3-4.7-4.3 0 2.9 1.7 4.6 4.7 4.3z" fill="#2e7d46"/>
+ <path d="M3 20.5c3-1.6 6-1.6 9 0s6 1.6 9 0" stroke="#b07a45" stroke-width="1.7" stroke-linecap="round"/>
+ </svg></span>`;
+function addBrandMark(){
+ $$(".topbar .brand,.side .brand").forEach(b=>{
+  if(b.previousElementSibling&&b.previousElementSibling.classList.contains("dg-mark"))return;
+  b.insertAdjacentHTML("beforebegin",DG_MARK);
+ });
+ const main=$(".main,.wrap");
+ if(main&&!$(".dg-skip")){
+  main.id=main.id||"conteudo";
+  document.body.insertAdjacentHTML("afterbegin",
+   `<a class="dg-skip" href="#${main.id}">Pular para o conteúdo</a>`);
+ }
+}
+addBrandMark();
+if(!$(".topbar .brand")&&$(".player")&&$(".topbar")&&!$(".topbar .dg-mark"))
+ $(".topbar").insertAdjacentHTML("afterbegin",DG_MARK);
+const qInput=$("#q");
+if(qInput&&window.innerWidth&&window.innerWidth<640)qInput.placeholder="Buscar concurso…";
 new MutationObserver(decorateCovers).observe(document.body,{childList:true,subtree:true});
 decorateCovers();
 
@@ -44,6 +73,17 @@ if(audio&&$("#list")){
  const fwd=$("#fwd30");
  if(fwd){fwd.textContent="+15";fwd.setAttribute("aria-label","Avançar 15 segundos");
   fwd.onclick=()=>{audio.currentTime=Math.min(audio.duration||0,audio.currentTime+15)};}
+ const pnav=$("#bottomNav");
+ if(pnav&&!pnav.querySelector('[href="index.html#questoes"]')){
+  const PI={questoes:'<path d="M9 9a3 3 0 1 1 4.6 2.3c-.9.5-1.6 1-1.6 2.2"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/><circle cx="12" cy="12" r="9"/>',
+   revisao:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13M9 7h6M9 11h4"/>',
+   aulas:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l5 2.5-5 2.5zM8 21h8"/>'};
+  const extra=[["questoes","Questões"],["revisao","Revisão"],["aulas","Aulas"]]
+   .map(t=>`<a href="index.html#${t[0]}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${PI[t[0]]}</svg><span>${t[1]}</span></a>`).join("");
+  const apo=pnav.querySelector('[href="index.html#apostilas"]');
+  if(apo)apo.insertAdjacentHTML("beforebegin",extra);else pnav.insertAdjacentHTML("beforeend",extra);
+  const on=pnav.querySelector("a.on");if(on)on.setAttribute("aria-current","page");
+ }
  const slug=(document.title||"").toLowerCase().includes("sp águas")?"sp-aguas":
    location.pathname.split("/").pop().replace(".html","");
  const head=$(".section-head");
@@ -124,20 +164,26 @@ addSection("aulas",`
  comentada, revisão e fechamento ligando com a próxima aula. Fontes de universidade pública, Embrapa, lei e
  material de concurso.</p>
  <div class="dg-aula-card">
-  <p class="eyebrow">Piloto · SP Águas</p>
-  <h3>Aula piloto da SP Águas em produção</h3>
-  <p>Gestão Ambiental e Recursos Hídricos, a prova mais importante da sua lista. O episódio piloto já foi gravado; quando o arquivo
-  estiver publicado, ele aparece aqui para você ouvir e julgar o formato antes de replicar para o resto.</p>
+  <p class="eyebrow">Em produção</p>
+  <h3>As aulas longas estão sendo produzidas</h3>
+  <p>Uma aula por concurso, no formato novo. Nenhum arquivo desta série foi publicado ainda, então
+  não há botão quebrado nem promessa de data aqui: quando uma aula estiver pronta e testada, ela
+  aparece nesta aba. Até lá, os podcasts por bloco e as apostilas continuam valendo, sem nada apagado.</p>
   ${DG_AULAS.length?DG_AULAS.map(a=>`<div class="dg-lei"><b>${esc(a.titulo)}</b> ${esc(a.dur||"")}
     <p>${esc(a.desc||"")}</p><audio controls preload="metadata" src="${esc(a.src)}" style="width:100%"></audio>
     <p><a href="${esc(a.src)}" download>⬇ Baixar para ouvir offline</a></p></div>`).join("")
-   :`<p><strong>Status:</strong> piloto gravado, aguardando a publicação do arquivo de áudio. Nada dos podcasts atuais foi apagado.</p>`}
+   :`<p><strong>Status:</strong> série em produção, ainda sem episódio publicado nesta aba.</p>`}
  </div>
  <h2>Como a aula é montada</h2>
- <div class="dg-lei"><h3>Estrutura fixa de cada aula</h3>
-  Abertura com o tema e por que cai na prova · mapa do que será visto · explicação do simples para o difícil ·
-  exemplo concreto da área · questão real comentada com fonte · revisão do que importa · fechamento e ponte
-  para a próxima aula.</div>`);
+ <div class="dg-etapas">
+  ${[["Abertura","O tema da aula e por que ele cai na sua prova."],
+     ["Mapa","O caminho inteiro, para você saber onde está a cada parte."],
+     ["Explicação em ordem","Do simples para o difícil, sem pular etapa e sem termo solto."],
+     ["Exemplo da área","Um caso concreto de campo, órgão ou processo para fixar."],
+     ["Questão real comentada","Questão de prova de verdade, com fonte e gabarito conferido."],
+     ["Revisão e fechamento","O que guardar para a véspera e a ponte para a próxima aula."]]
+    .map((e,i)=>`<div class="dg-etapa"><span class="n">${i+1}</span><span><b>${e[0]}</b>${e[1]}</span></div>`).join("")}
+ </div>`);
 
 /* Questões reais */
 const QS=window.DG_QUESTOES||[];
@@ -155,6 +201,8 @@ addSection("questoes",`
   <button type="button" class="chip" id="qReset">Zerar placar</button>
  </div>
  <div class="dg-score" id="qScore"></div>
+ <div class="dg-qbar" role="progressbar" aria-label="Questões respondidas neste filtro"
+  aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="qBarWrap"><i id="qBar" style="width:0%"></i></div>
  <div id="qBox"></div>`);
 let qList=QS.slice(),qIdx=0,qAnswered={};
 try{qAnswered=JSON.parse(store.get("dg:questoes")||"{}")}catch(e){}
@@ -167,7 +215,12 @@ function qRender(){
   <div class="stat"><b>${certas}</b><span>acertos</span></div>
   <div class="stat"><b>${done?Math.round(certas/done*100):0}%</b><span>de aproveitamento</span></div>
   <div class="stat"><b>${qList.length}</b><span>questões neste filtro</span></div>`;
- if(!qList.length){box.innerHTML=`<div class="empty-msg">Nenhuma questão neste filtro.</div>`;return}
+ const respondidasFiltro=qList.filter(x=>qAnswered[x.slug+"|"+x.fonte+"|"+x.stem.slice(0,60)]!==undefined).length;
+ const pctFiltro=qList.length?Math.round(respondidasFiltro/qList.length*100):0;
+ const bar=$("#qBar"),barWrap=$("#qBarWrap");
+ if(bar)bar.style.width=pctFiltro+"%";
+ if(barWrap)barWrap.setAttribute("aria-valuenow",pctFiltro);
+ if(!qList.length){box.innerHTML=`<div class="empty-msg">Nenhuma questão neste filtro.<br>Escolha outro concurso para continuar treinando.</div>`;return}
  if(qIdx>=qList.length)qIdx=0;
  const q=qList[qIdx],key=q.slug+"|"+q.fonte+"|"+q.stem.slice(0,60);
  const opts=q.alts&&q.alts.length?q.alts.map((a,i)=>[String.fromCharCode(65+i),a])
@@ -176,9 +229,12 @@ function qRender(){
  box.innerHTML=`<article class="dg-q">
   <div class="fonte">${esc(q.concurso)} · Questão real · ${esc(q.fonte)}</div>
   <p class="stem">${esc(q.stem)}</p>
+  ${(!q.alts||!q.alts.length)&&q.ans!=="Certo"&&q.ans!=="Errado"
+    ?`<p class="hint" style="margin:-6px 0 12px">As alternativas completas estão na apostila, neste capítulo.
+      Leia lá e responda aqui pela letra.</p>`:""}
   <div id="qAlts">${opts.map(o=>`<button type="button" class="dg-alt" data-ans="${esc(o[0])}">
     <span class="letra">${esc(o[0]==="Certo"?"C":o[0]==="Errado"?"E":o[0])}</span><span>${esc(o[1])}</span></button>`).join("")}</div>
-  <div id="qFeed"></div>
+  <div id="qFeed" aria-live="polite"></div>
   <div class="dg-extra-actions">
    <button type="button" class="btn soft" id="qPrev">← Anterior</button>
    <span class="pill" style="align-self:center">Questão ${qIdx+1} de ${qList.length}</span>
@@ -269,7 +325,7 @@ function rRender(){
   <div class="stat"><b>${rIdx+1} de ${rList.length}</b><span>cartão atual</span></div>
   <div class="stat"><b>${sab}</b><span>marcados como sabia</span></div>
   <div class="stat"><b>${tot-sab}</b><span>para revisar de novo</span></div>`;
- el.classList.remove("virado");
+ el.classList.remove("virado");el.setAttribute("aria-pressed","false");
  el.innerHTML=`<div class="dg-flash-in">
   <div class="dg-face"><span class="rotulo">${esc(c[0])}</span>
    <p class="texto">${esc(c[1])}</p><span class="dica">Toque para ver a resposta</span></div>
@@ -278,7 +334,9 @@ function rRender(){
 }
 const rFlash=$("#rFlash");
 if(rFlash){
- const virar=()=>rFlash.classList.toggle("virado");
+ const virar=()=>{const v=rFlash.classList.toggle("virado");
+  rFlash.setAttribute("aria-pressed",v?"true":"false");
+  rFlash.setAttribute("aria-label",v?"Resposta do cartão, toque para voltar à pergunta":"Cartão de revisão, toque para ver a resposta")};
  rFlash.onclick=virar;
  rFlash.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();virar()}};
  const marcar=v=>{rState[rList[rIdx][1]]=v;store.set("dg:revisao",JSON.stringify(rState));
@@ -308,7 +366,8 @@ function rebuildNav(){
 rebuildNav();
 function showTab(id){
  $$(".section").forEach(s=>s.classList.toggle("on",s.dataset.s===id));
- $$("[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));
+ $$("[data-tab]").forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle("on",on);
+  if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  history.replaceState(null,"","#"+id);
  window.scrollTo({top:0,behavior:"smooth"});
 }

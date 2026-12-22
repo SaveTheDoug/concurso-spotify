@@ -119,3 +119,247 @@ input[type=range]{accent-color:var(--green)}
  outline:none;box-shadow:0 0 0 2px #000,0 0 0 4px var(--green)}
 @media(max-width:759px){.player{border-radius:18px 18px 0 0}}
 @media(prefers-reduced-motion:reduce){.play-main,.ctrl.main,.card,.exam{transition:none}}
+
+/* ===== Identidade DG — refinamento 22/12/2026 (tarde) =====
+   Sai o clone genérico de streaming. A identidade vem da própria logo DG:
+   verde-floresta, verde-broto, terra e as curvas de nível desenhadas no G.
+   Fundo de mata à noite, texto papel quente, títulos com serifa de caderno
+   de campo e capas com desenho próprio por órgão (colunas, ondas, anéis,
+   grade, pautas, contorno). Nada de fonte ou arte de terceiros: padrões
+   gerados em CSS e símbolo desenhado em SVG no plataforma-extra.js. */
+:root{
+ --bg:#08130c;--bg2:#0c1d12;--surface:#132219;--surface2:#1b2f22;
+ --line:rgba(243,239,227,.13);--text:#f5f1e6;--muted:#cfc9b6;--muted2:#b3ac97;
+ --green:#69c24a;--green2:#a5dd7e;--teal:#d9a05b;--amber:#e8b34b;--sand:#dcb98d;
+ --dg-forest:#0c1d12;--dg-moss:#173a26;--dg-leaf:#2e7d46;--dg-sprout:#8bc34a;
+ --dg-soil:#b07a45;--dg-paper:#f3efe3;--dg-card:#132219;--dg-card2:#1a2c20;
+ --shadow:0 18px 44px rgba(0,0,0,.42);
+}
+body{
+ font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
+ background:
+  radial-gradient(820px 460px at 92% -6%,rgba(139,195,74,.16),transparent 62%),
+  radial-gradient(680px 520px at -14% 26%,rgba(46,125,70,.20),transparent 58%),
+  radial-gradient(560px 380px at 108% 78%,rgba(176,122,69,.10),transparent 60%),
+  linear-gradient(172deg,#0e2216 0,#08130c 420px,#060f09 100%) fixed,#08130c;
+}
+h1,h2,.cover b,.cover strong,.continue h3,.dg-aula-card h3,.dg-face .texto{
+ font-family:Georgia,"Iowan Old Style","Noto Serif",serif;font-weight:700;
+}
+h1{letter-spacing:-.012em;text-wrap:balance}
+h2{letter-spacing:-.008em}
+.eyebrow{color:var(--dg-sprout)}
+.lead,.hint{color:var(--muted)}
+::selection{background:rgba(139,195,74,.45);color:#0a1a0f}
+
+/* Marca: broto DG ao lado do nome, visível também no celular */
+.dg-mark{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;
+ background:linear-gradient(150deg,#1d4a2e,#0c1d12);border:1px solid rgba(165,221,126,.35);
+ box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.dg-mark svg{width:26px;height:26px}
+.side .dg-mark{width:46px;height:46px;border-radius:14px}
+.brand small{color:var(--muted2)}
+.search{background:rgba(243,239,227,.06);border-color:var(--line);color:var(--muted)}
+.search:focus-within{border-color:rgba(165,221,126,.65);box-shadow:0 0 0 3px rgba(139,195,74,.22)}
+.search input::placeholder{color:var(--muted2)}
+
+/* Superfícies quentes de mata, sem cinza de template */
+.card,.exam,.dg-q,.dg-capitulos,.dg-lei,.stat,.cal,.milestones,.matrix-wrap,
+details.links,.strip-card{background:linear-gradient(165deg,var(--dg-card2),var(--dg-card));
+ border-color:var(--line)}
+.card:hover,.exam:hover{background:linear-gradient(165deg,#20382a,#16281c);
+ border-color:rgba(165,221,126,.42)}
+.card.nao,.exam.nao,.strip-card.nao{background:linear-gradient(165deg,rgba(176,122,69,.20),rgba(176,122,69,.06));
+ border:1.5px dashed rgba(220,185,141,.55)}
+.continue{background:
+ radial-gradient(420px 240px at 96% -30%,rgba(139,195,74,.30),transparent 65%),
+ repeating-radial-gradient(circle at 108% -40%,transparent 0 26px,rgba(243,239,227,.055) 26px 27px,transparent 27px 54px),
+ linear-gradient(140deg,#1d4a2e,#0e2417 62%);
+ border:1px solid rgba(165,221,126,.30);border-left:5px solid var(--dg-sprout)}
+.cont-cover{background:
+ repeating-radial-gradient(circle at 78% 18%,transparent 0 11px,rgba(243,239,227,.14) 11px 12px,transparent 12px 23px),
+ linear-gradient(150deg,#2e7d46,#123524);border-color:rgba(165,221,126,.4);color:#eaf6dc}
+.stat{border-top:3px solid rgba(139,195,74,.55)}
+.stat b{font-variant-numeric:tabular-nums}
+.progress{background:rgba(243,239,227,.16)}
+.progress i,.ep .bar i{background:linear-gradient(90deg,var(--dg-leaf),var(--dg-sprout))}
+.btn{background:linear-gradient(180deg,#7ccf57,#57ab3c);color:#0a1f0e;
+ box-shadow:0 8px 22px rgba(87,171,60,.28)}
+.btn:hover{background:linear-gradient(180deg,#8bdd66,#63ba45)}
+.btn.soft,.btn.ghost{background:rgba(243,239,227,.08);color:var(--text);border-color:var(--line)}
+.chip{min-height:44px;display:inline-flex;align-items:center;background:rgba(243,239,227,.06);
+ border-color:var(--line);color:var(--muted)}
+.chip.on,.speed.on{background:var(--dg-paper);color:#12261a;border-color:var(--dg-paper)}
+.pill{background:rgba(243,239,227,.07);border-color:var(--line);color:var(--muted)}
+.pill.ready{background:var(--dg-sprout);color:#0d2412}
+.pill.count{background:rgba(139,195,74,.18);color:#dff2c8;border-color:rgba(165,221,126,.35)}
+.org{color:var(--green2)} .card.nao .org,.exam.nao .org{color:var(--sand)}
+.countdown{background:rgba(139,195,74,.15);border-color:rgba(165,221,126,.42)}
+.fact{background:rgba(0,0,0,.26);border-color:var(--line);color:var(--muted)}
+.note{border-left-color:var(--amber);background:rgba(232,179,75,.10);color:var(--muted)}
+.note b{color:var(--amber)}
+details.more summary{color:var(--green2);min-height:44px;display:flex;align-items:center}
+details.links a{min-height:44px;display:flex;align-items:center}
+.mile .in{background:rgba(139,195,74,.17);color:var(--green2)}
+.strip-card .days{font-variant-numeric:tabular-nums}
+.empty,.empty-msg{background:var(--dg-card);border:1.5px dashed rgba(220,185,141,.45);color:var(--muted)}
+
+/* Capas com desenho por órgão (padrão em ::after, glifo discreto em ::before) */
+.card .cover,.hero .cover{box-shadow:inset 0 0 0 1px rgba(243,239,227,.16),0 14px 34px rgba(0,0,0,.35)}
+.card .cover::before,.hero .cover::before{font-size:64px;color:rgba(243,239,227,.13);
+ right:10px;top:6px;font-family:Georgia,serif}
+.card .cover::after,.hero .cover::after{inset:0;width:auto;height:auto;border-radius:0;
+ background:repeating-radial-gradient(circle at 112% -24%,transparent 0 20px,rgba(243,239,227,.10) 20px 21px,transparent 21px 42px)}
+.cover.dg-capa-camara::after{background:repeating-linear-gradient(90deg,transparent 0 26px,rgba(243,239,227,.13) 26px 29px,transparent 29px 55px)}
+.cover.dg-capa-sp-aguas::after{background:repeating-radial-gradient(circle at 50% 128%,transparent 0 17px,rgba(220,242,255,.16) 17px 19px,transparent 19px 36px)}
+.cover.dg-capa-ipa-sp::after{background:repeating-linear-gradient(48deg,transparent 0 15px,rgba(234,246,220,.11) 15px 16px,transparent 16px 32px)}
+.cover.dg-capa-jandira::after{background:repeating-radial-gradient(circle at 88% 88%,transparent 0 13px,rgba(243,239,227,.14) 13px 15px,transparent 15px 29px)}
+.cover.dg-capa-cetesb::after{background:
+ repeating-linear-gradient(0deg,transparent 0 21px,rgba(243,239,227,.10) 21px 22px),
+ repeating-linear-gradient(90deg,transparent 0 21px,rgba(243,239,227,.10) 21px 22px)}
+.cover.dg-capa-tj-sp::after{background:repeating-linear-gradient(0deg,transparent 0 30px,rgba(243,239,227,.13) 30px 32px,transparent 32px 62px)}
+.cover.dg-capa-receita::after{background:repeating-linear-gradient(0deg,transparent 0 15px,rgba(243,239,227,.12) 15px 16px)}
+.cover.dg-capa-extrema::after{background:
+ linear-gradient(115deg,transparent 62%,rgba(243,239,227,.14) 62% 63%,transparent 63%),
+ linear-gradient(65deg,transparent 58%,rgba(243,239,227,.11) 58% 59%,transparent 59%),
+ repeating-radial-gradient(circle at 108% -20%,transparent 0 22px,rgba(243,239,227,.09) 22px 23px,transparent 23px 45px)}
+.cover.dg-capa-anpd::after{background:radial-gradient(rgba(243,239,227,.30) 1.6px,transparent 1.7px);
+ background-size:22px 22px;background-position:8px 8px}
+.cover .badge{background:rgba(8,19,12,.34);border-color:rgba(243,239,227,.38);backdrop-filter:blur(2px)}
+
+/* Navegação inferior: as 7 abas cabem no celular, sem corte nem rolagem escondida */
+.bottomnav{display:grid;grid-template-columns:repeat(7,1fr);gap:0;overflow:visible;
+ background:rgba(6,15,9,.94);border-top:1px solid var(--line)}
+.bottomnav button,.bottomnav a{min-width:0;padding:7px 1px 6px;min-height:56px;
+ font-size:clamp(9.5px,2.85vw,11.5px);letter-spacing:-.02em;color:var(--muted2);
+ border-radius:12px;justify-content:center}
+.bottomnav button span,.bottomnav a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bottomnav svg.ic{width:21px;height:21px}
+.bottomnav button.on,.bottomnav a.on{color:var(--green2);background:rgba(139,195,74,.15);
+ box-shadow:inset 0 2px 0 var(--dg-sprout)}
+.side{background:rgba(7,18,11,.92);border-right:1px solid var(--line)}
+.side nav button{color:var(--muted);min-height:48px}
+.side nav button.on{background:rgba(139,195,74,.16);color:var(--green2);
+ box-shadow:inset 3px 0 0 var(--dg-sprout)}
+
+/* Foco visível e consistente, toque mínimo de 44px */
+:focus-visible{outline:3px solid var(--green2);outline-offset:2px}
+.btn:focus-visible,.chip:focus-visible,.dg-alt:focus-visible,.strip-card:focus-visible,
+.bottomnav button:focus-visible,.bottomnav a:focus-visible,.side nav button:focus-visible,
+.dg-select:focus-visible,.ep:focus-visible,.dl:focus-visible,summary:focus-visible,
+.dg-flash:focus-visible{outline:3px solid var(--green2);outline-offset:2px}
+.dg-select{min-height:48px;background:rgba(243,239,227,.07);border-color:var(--line)}
+.dg-select option{color:#12261a;background:#f3efe3}
+.speed{min-height:40px;padding:8px 12px}
+.dl{width:44px;height:44px}
+.ctrl{width:46px;height:46px}
+input[type=range]{accent-color:var(--dg-sprout);min-height:40px}
+.dg-skip{position:fixed;left:12px;top:-64px;z-index:90;background:var(--dg-paper);color:#12261a;
+ font-weight:850;padding:12px 18px;border-radius:999px;transition:top .2s ease}
+.dg-skip:focus{top:12px}
+
+/* Players limpos, com a mesma mata e o broto no play */
+.hero .cover{border-radius:22px}
+.play-main,.ctrl.main{background:linear-gradient(180deg,#7ccf57,#57ab3c);color:#0a1f0e;
+ box-shadow:0 10px 26px rgba(87,171,60,.35)}
+.play-main:hover,.ctrl.main:hover{background:linear-gradient(180deg,#8bdd66,#63ba45)}
+.play-main:focus-visible,.ctrl.main:focus-visible{box-shadow:0 0 0 3px #08130c,0 0 0 6px var(--green2)}
+.btn.primary{background:linear-gradient(180deg,#7ccf57,#57ab3c);color:#0a1f0e;border-color:transparent}
+.ep{border-radius:16px;min-height:76px}
+.ep:hover{background:rgba(243,239,227,.055)}
+.ep.active{background:linear-gradient(90deg,rgba(139,195,74,.17),rgba(176,122,69,.08));
+ border-color:rgba(165,221,126,.35)}
+.ep.active .num,.ep h3 .done{color:var(--green2)}
+.ep h3 .tag,.order,.status{color:var(--amber)}
+.eq i{background:var(--dg-sprout)}
+.player{background:rgba(9,22,14,.97);border-top:1px solid rgba(165,221,126,.28);
+ box-shadow:0 -16px 44px rgba(0,0,0,.5)}
+.dg-capitulos{background:linear-gradient(165deg,var(--dg-card2),var(--dg-card))}
+.dg-cap .n{background:rgba(139,195,74,.18);color:var(--green2)}
+.dg-cap.atual{background:rgba(139,195,74,.14)}
+.dg-cap{min-height:52px}
+.apostila-drawer,.dgpdf{background:#0a1a10!important}
+
+/* Questões, Revisão e Aulas */
+.dg-q .fonte{color:var(--green2)}
+.dg-alt{background:rgba(243,239,227,.05);border-color:var(--line)}
+.dg-alt:hover{border-color:rgba(165,221,126,.55)}
+.dg-alt .letra{background:rgba(243,239,227,.10);border-color:var(--line)}
+.dg-alt.certa{border-color:var(--dg-sprout);background:rgba(139,195,74,.17)}
+.dg-alt.certa .letra{background:var(--dg-sprout);color:#0d2412}
+.dg-feedback{border-left-color:var(--amber);background:rgba(232,179,75,.10);color:var(--muted)}
+.dg-qbar{height:8px;border-radius:999px;background:rgba(243,239,227,.14);overflow:hidden;margin:14px 0 4px}
+.dg-qbar i{display:block;height:100%;border-radius:999px;
+ background:linear-gradient(90deg,var(--dg-leaf),var(--dg-sprout));transition:width .45s ease}
+.dg-face{background:
+ repeating-radial-gradient(circle at 112% -30%,transparent 0 24px,rgba(243,239,227,.06) 24px 25px,transparent 25px 50px),
+ linear-gradient(150deg,#1d4a2e,#0e2417 64%);border-color:rgba(165,221,126,.32)}
+.dg-face.verso{background:
+ repeating-radial-gradient(circle at -12% 130%,transparent 0 24px,rgba(243,239,227,.06) 24px 25px,transparent 25px 50px),
+ linear-gradient(150deg,#5a3d22,#241708 64%);border-color:rgba(220,185,141,.4)}
+.dg-face .rotulo{color:var(--green2)} .dg-face.verso .rotulo{color:var(--sand)}
+.dg-aula-card{background:
+ repeating-radial-gradient(circle at 108% -36%,transparent 0 26px,rgba(243,239,227,.07) 26px 27px,transparent 27px 54px),
+ linear-gradient(145deg,#3d2c18,#14251a 66%);border:1px solid rgba(220,185,141,.45)}
+.dg-aula-card p{color:var(--muted)}
+.dg-etapas{display:grid;gap:10px;margin-top:14px}
+.dg-etapa{display:flex;gap:12px;align-items:flex-start;background:rgba(0,0,0,.24);
+ border:1px solid var(--line);border-radius:16px;padding:13px 15px;line-height:1.55;color:var(--muted)}
+.dg-etapa .n{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+ font-weight:900;background:rgba(139,195,74,.18);color:var(--green2)}
+.dg-etapa b{color:var(--text);display:block}
+.dg-doc{border-left-color:var(--dg-sprout);background:rgba(139,195,74,.09);color:var(--muted)}
+.dg-doc b{color:var(--green2)}
+.dg-continue-extra{border-top:1px solid rgba(243,239,227,.14);padding-top:12px}
+
+/* Carregando e vazio sem tela branca: espaço reservado enquanto o JS monta */
+#continueBox:empty,#homeCards:empty,#audioCards:empty,#bookCards:empty,#examCards:empty{
+ min-height:180px;border-radius:22px;border:1px dashed rgba(220,185,141,.4);
+ background:linear-gradient(100deg,rgba(243,239,227,.04) 40%,rgba(243,239,227,.10) 50%,rgba(243,239,227,.04) 60%);
+ background-size:220% 100%;animation:dgLoad 1.5s ease infinite}
+@keyframes dgLoad{from{background-position:120% 0}to{background-position:-120% 0}}
+
+/* Tablet: respiro e duas colunas sem apertar o player */
+@media(min-width:640px) and (max-width:979px){
+ .main{padding:24px 28px calc(var(--nav-h) + 40px + env(safe-area-inset-bottom))}
+ .grid{gap:16px}.continue{padding:28px}
+ .bottomnav button,.bottomnav a{font-size:12px}
+ .wrap{padding:22px 28px 10px}
+}
+/* Celular: player em duas linhas previsíveis, sem sobrepor o conteúdo */
+@media(max-width:759px){
+ .topbar{gap:10px}.brand{font-size:16.5px}.brand small{font-size:9.5px}
+ .search{padding:8px 12px}
+ .continue .row{align-items:flex-start}.cont-cover{width:72px;height:72px;border-radius:16px}
+ .continue h3{font-size:19px}
+ .card .cover{min-height:132px}
+ .player{padding:10px 14px 12px;border-radius:20px 20px 0 0}
+ .controls{display:grid;grid-template-columns:46px 46px 56px 46px 46px;justify-content:space-between;
+  align-items:center;gap:7px}
+ .ctrl.main{width:56px;height:56px}
+ .controls .time{display:none}
+ .controls input[type=range]{grid-column:1/-1;order:6;width:100%;min-width:0;margin:0}
+ .speeds{grid-column:1/-1;order:7;width:100%;padding-bottom:2px}
+ .ep{grid-template-columns:30px 52px 1fr auto;gap:10px;padding:14px 10px}
+ .thumb{width:52px;height:52px}
+ .exam-head{gap:11px}.countdown{padding:8px 10px}.countdown b{font-size:19px}
+ .dg-extra-actions .btn{flex:1 1 140px}
+ body:has(.player){padding-bottom:calc(224px + var(--nav-h) + 30px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){
+ #continueBox:empty,#homeCards:empty,#audioCards:empty,#bookCards:empty,#examCards:empty{animation:none}
+ .dg-qbar i,.dg-skip{transition:none}
+}
+
+/* Ajustes finos da auditoria: topo no celular, toque e etapas em duas colunas */
+@media(max-width:639px){
+ .topbar .dg-mark{width:36px;height:36px;border-radius:11px}
+ .topbar .brand{max-width:134px;font-size:15.5px}
+ .search{min-width:118px}
+}
+@media(min-width:980px){.topbar .dg-mark{display:none}}
+.speed{min-height:44px}
+body .dgpdf-head a,body .dgpdf-head button{min-height:44px}
+body .dgpdf-head button:focus-visible,body .dgpdf-head a:focus-visible{
+ outline:3px solid var(--green2);outline-offset:2px}
+@media(min-width:760px){.dg-etapas{grid-template-columns:1fr 1fr}}

@@ -24,3 +24,11 @@ da plataforma continua sendo o próprio, só refinado.
   escala leve, `aria-label`/`aria-pressed` sincronizados com o áudio.
 - Estados vazios, progresso e animações leves mantidos; filtros continuam só
   em Áudios e Apostilas; apostila de ladinho (pdf-viewer.js) sem alteração.
+
+## Identidade DG (22/12/2026, tarde)
+O padrão de streaming serviu de referência de estrutura (player fixo,
+navegação inferior, capas grandes), mas a cara passou a ser da DG: cores e
+curvas de nível tiradas da própria logo, símbolo do broto desenhado em SVG,
+capas com padrão CSS por órgão e títulos com serifa de sistema. Nenhuma
+fonte, arte ou código de terceiros foi usado. Detalhe da auditoria e dos
+testes em `auditoria-ux/AUDITORIA-UX-2026-12-22.md` (local).
