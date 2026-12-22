@@ -87,8 +87,16 @@
     zOut.onclick = function () { setZoom(zoom / 1.25); };
     zIn.onclick = function () { setZoom(zoom * 1.25); };
     zFit.onclick = function () { setZoom(1); };
+    var zFull = el("button", null, "⛶"); zFull.type = "button";
+    zFull.setAttribute("aria-label", "Tela cheia");
+    zFull.title = "Tela cheia";
+    zFull.onclick = function () {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (root.requestFullscreen) root.requestFullscreen();
+    };
     zoomBox.appendChild(zOut); zoomBox.appendChild(zoomEl);
     zoomBox.appendChild(zIn); zoomBox.appendChild(zFit);
+    zoomBox.appendChild(zFull);
 
     openTabEl = el("a", null, "Abrir em nova aba");
     openTabEl.target = "_blank"; openTabEl.rel = "noopener";

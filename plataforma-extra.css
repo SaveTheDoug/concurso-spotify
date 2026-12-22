@@ -1103,3 +1103,32 @@ body.dg-mini-on .main{padding-bottom:calc(var(--nav-h,68px) + 132px + env(safe-a
 @media(max-width:979px) and (prefers-reduced-motion:reduce){
  .bottomnav button,.bottomnav a,.bottomnav button::before,.bottomnav a::before{transition:none}
 }
+
+/* Barra de evolução grande: tocar vai ao ponto, arrastar acompanha,
+   soltar busca. Área de toque alta (48px), trilha grossa, bolinha. */
+.dg-seekwrap{display:flex;align-items:center;gap:10px;padding:4px 2px 2px}
+.dg-seek-time{flex:none;min-width:46px;text-align:center;font-size:13px;
+ font-weight:700;color:var(--muted,#b8c4b2);font-variant-numeric:tabular-nums}
+.dg-seekbar{flex:1;min-width:0;position:relative;height:48px;margin:0 10px;
+ cursor:pointer;touch-action:none;outline:none;border-radius:12px;
+ -webkit-tap-highlight-color:transparent}
+.dg-seek-track{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);
+ height:8px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden}
+.dg-seek-fill{display:block;height:100%;width:0;border-radius:999px;
+ background:linear-gradient(90deg,var(--dg-leaf,#2e7d46),var(--dg-sprout,#8bc34a))}
+.dg-seek-knob{position:absolute;top:50%;left:0;width:20px;height:20px;border-radius:50%;
+ background:#fff;border:3px solid var(--dg-sprout,#8bc34a);
+ box-shadow:0 2px 10px rgba(0,0,0,.55);transform:translate(-50%,-50%);
+ pointer-events:none;transition:transform .15s ease}
+.dg-seekbar:hover .dg-seek-knob{transform:translate(-50%,-50%) scale(1.15)}
+.dg-seekbar.dg-seek-drag .dg-seek-knob{transform:translate(-50%,-50%) scale(1.35)}
+.dg-seekbar.dg-seek-drag .dg-seek-track{height:10px}
+.dg-seekwrap:has(.dg-seek-drag) .dg-seek-time:first-child{color:var(--dg-sprout,#8bc34a)}
+.dg-seekbar:focus-visible{box-shadow:0 0 0 2px rgba(165,221,126,.65)}
+/* Anterior/próxima, dormir e compartilhar nos controles expandidos */
+.dg-nav-btn{display:inline-grid;place-items:center;width:42px;padding:0!important}
+.dg-nav-btn svg{width:20px;height:20px;fill:currentColor}
+.dg-nav-btn:disabled{opacity:.35;cursor:default}
+.dg-sleep-on{color:var(--dg-sprout,#8bc34a)!important;
+ border-color:rgba(139,195,74,.55)!important}
+@media(prefers-reduced-motion:reduce){.dg-seek-knob{transition:none}}

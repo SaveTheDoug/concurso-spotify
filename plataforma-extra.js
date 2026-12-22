@@ -22,14 +22,147 @@ function wireSlim(box,btn){
  if(!box||!btn)return;
  btn.addEventListener("click",()=>setSlimExpanded(box,btn,!box.classList.contains("dg-expanded")));
 }
-function wireSlimProgress(el,onRatio,onDelta){
- if(!el)return;
- el.addEventListener("click",e=>{
-  const r=el.getBoundingClientRect?el.getBoundingClientRect():null;
-  if(!r||!r.width)return;
-  const x=(e.clientX!==undefined?e.clientX:r.left+r.width/2);
-  onRatio(Math.min(1,Math.max(0,(x-r.left)/r.width)));
+/* dg-seek-inicio */
+/* Barra de evolução grande (painel expandido dos 3 players): tocar num
+   ponto vai para aquele ponto, arrastar acompanha com prévia do tempo e
+   soltar busca. Área de toque alta, bolinha na posição, tempos nas pontas. */
+const fmtTempoGeral=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),
+ m=Math.floor(s%3600/60),x=String(s%60).padStart(2,"0");
+ return h?h+":"+String(m).padStart(2,"0")+":"+x:m+":"+x};
+const clamp01=v=>Math.min(1,Math.max(0,v));
+function seekRatioFromEvent(el,e){
+ const r=el.getBoundingClientRect?el.getBoundingClientRect():null;
+ if(!r||!r.width)return null;
+ const x=(e.clientX!==undefined?e.clientX:r.left+r.width/2);
+ return clamp01((x-r.left)/r.width);
+}
+function seekBarHTML(id,label){
+ return `<div class="dg-seekwrap"><span class="dg-seek-time" id="${id}Cur">0:00</span>
+  <div class="dg-seekbar" id="${id}" role="slider" tabindex="0" aria-label="${label}"
+   aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0:00 de 0:00">
+   <span class="dg-seek-track"><i class="dg-seek-fill"></i></span>
+   <span class="dg-seek-knob" aria-hidden="true"></span></div>
+  <span class="dg-seek-time" id="${id}Tot">0:00</span></div>`;
+}
+function wireSeekBar(el,opts){
+ if(!el)return null;
+ const fill=el.querySelector(".dg-seek-fill"),knob=el.querySelector(".dg-seek-knob");
+ let dragging=false,ratio=0;
+ const paint=(r,pos,dur)=>{
+  ratio=clamp01(r);
+  if(fill)fill.style.width=(ratio*100)+"%";
+  if(knob)knob.style.left=(ratio*100)+"%";
+  el.setAttribute("aria-valuenow",String(Math.round(ratio*100)));
+  el.setAttribute("aria-valuetext",fmtTempoGeral(pos)+" de "+fmtTempoGeral(dur));
+  if(opts.curEl)opts.curEl.textContent=fmtTempoGeral(pos);
+  if(opts.totEl)opts.totEl.textContent=fmtTempoGeral(dur);
+ };
+ const preview=e=>{
+  const r=seekRatioFromEvent(el,e);if(r===null)return;
+  const dur=opts.getDur()||0;
+  paint(r,r*dur,dur);
+ };
+ el.addEventListener("pointerdown",e=>{
+  if(e.button!==undefined&&e.button>0)return;
+  dragging=true;el.classList.add("dg-seek-drag");
+  try{el.setPointerCapture(e.pointerId)}catch(err){}
+  preview(e);e.preventDefault();
  });
+ el.addEventListener("pointermove",e=>{if(dragging){preview(e);e.preventDefault()}});
+ const finish=(e,buscar)=>{
+  if(!dragging)return;
+  dragging=false;el.classList.remove("dg-seek-drag");
+  if(buscar){preview(e);opts.onSeek(ratio)}
+  else if(opts.onCancel)opts.onCancel();
+ };
+ el.addEventListener("pointerup",e=>finish(e,true));
+ el.addEventListener("pointercancel",e=>finish(e,false));
+ el.addEventListener("keydown",e=>{
+  if(e.key==="ArrowRight"){e.preventDefault();opts.onDelta(15)}
+  else if(e.key==="ArrowLeft"){e.preventDefault();opts.onDelta(-15)}
+  else if(e.key==="PageUp"){e.preventDefault();opts.onDelta(60)}
+  else if(e.key==="PageDown"){e.preventDefault();opts.onDelta(-60)}
+  else if(e.key==="Home"){e.preventDefault();opts.onSeek(0)}
+  else if(e.key==="End"){e.preventDefault();opts.onSeek(1)}
+ });
+ return {
+  isDragging:()=>dragging,
+  /* Reafirma o tempo da prévia (o script da página pode sobrescrever) */
+  previewText:()=>{const dur=opts.getDur()||0;paint(ratio,ratio*dur,dur)},
+  sync:(pos,dur)=>{if(!dragging)paint(dur?pos/dur:0,pos||0,dur||0)}
+ };
+}
+/* Busca por proporção mesmo antes dos metadados: guarda e aplica ao carregar */
+function seekAudioRatio(audio,r,aoAplicar){
+ if(!audio)return;
+ const aplicar=()=>{if(audio.duration)audio.currentTime=clamp01(r)*audio.duration;
+  if(aoAplicar)aoAplicar()};
+ if(audio.duration)aplicar();
+ else audio.addEventListener("loadedmetadata",aplicar,{once:true});
+}
+/* Timer de dormir: toca no botão e alterna desligado/15/30/45/60 min.
+   Ao vencer, pausa o áudio que estiver tocando. */
+function makeSleepTimer(getAudios){
+ const OPCOES=[0,15,30,45,60];let idx=0,timer=null;const btns=[];
+ const rotulo=()=>OPCOES[idx]?"🌙 "+OPCOES[idx]+" min":"🌙 Dormir";
+ const sync=()=>btns.forEach(b=>{b.textContent=rotulo();
+  b.classList.toggle("dg-sleep-on",!!OPCOES[idx]);
+  b.setAttribute("aria-pressed",OPCOES[idx]?"true":"false");
+  b.title=OPCOES[idx]?"Pausa em "+OPCOES[idx]+" min. Toque para mudar.":
+   "Timer de dormir: pausa sozinho depois do tempo escolhido"});
+ return {
+  register(btn){if(!btn)return;btns.push(btn);sync();
+   btn.addEventListener("click",()=>{
+    idx=(idx+1)%OPCOES.length;
+    if(timer){clearTimeout(timer);timer=null}
+    if(OPCOES[idx])timer=setTimeout(()=>{
+     getAudios().forEach(a=>{if(a&&!a.paused)a.pause()});
+     idx=0;timer=null;sync();
+    },OPCOES[idx]*60000);
+    sync();
+   });}
+ };
+}
+/* Compartilhar: folha nativa do celular; sem ela, copia o link */
+async function compartilharLink(titulo,url,btn){
+ const original=btn?btn.textContent:"";
+ try{
+  if(navigator.share){await navigator.share({title:titulo,url});return}
+  throw new Error("sem share");
+ }catch(e){
+  if(e&&e.name==="AbortError")return;
+  try{await navigator.clipboard.writeText(url);
+   if(btn){btn.textContent="✓ Link copiado";
+    setTimeout(()=>{btn.textContent=original},2200)}}
+  catch(err){if(btn)btn.textContent=url}
+ }
+}
+const ICO_PREV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5v14L9.5 12z"/></svg>';
+const ICO_NEXT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5H18v14h-2.5zM5 5v14l9.5-7z"/></svg>';
+/* dg-seek-fim */
+function wireSlimProgress(el,onRatio,onDelta,onPreview){
+ if(!el)return;
+ let dragging=false;
+ el.addEventListener("pointerdown",e=>{
+  if(e.button!==undefined&&e.button>0)return;
+  dragging=true;
+  try{el.setPointerCapture(e.pointerId)}catch(err){}
+  const r=seekRatioFromEvent(el,e);
+  if(r!==null&&onPreview)onPreview(r);
+  e.preventDefault();
+ });
+ el.addEventListener("pointermove",e=>{
+  if(!dragging)return;
+  const r=seekRatioFromEvent(el,e);
+  if(r!==null&&onPreview)onPreview(r);
+  e.preventDefault();
+ });
+ el.addEventListener("pointerup",e=>{
+  if(!dragging)return;dragging=false;
+  const r=seekRatioFromEvent(el,e);
+  if(r!==null)onRatio(r);
+ });
+ el.addEventListener("pointercancel",()=>{dragging=false});
  el.addEventListener("keydown",e=>{
   if(e.key==="ArrowRight"){e.preventDefault();onDelta(15)}
   else if(e.key==="ArrowLeft"){e.preventDefault();onDelta(-15)}
@@ -117,9 +250,40 @@ if(audio&&$("#list")){
  const syncProg=()=>syncSlimProgress(progEl,progFill,audio.currentTime||0,audio.duration||0);
  ["timeupdate","loadedmetadata","play","pause","ended"].forEach(ev=>audio.addEventListener(ev,syncProg));
  wireSlimProgress(progEl,
-  r=>{if(audio.duration){audio.currentTime=r*audio.duration;syncProg()}},
-  d=>{audio.currentTime=Math.min(audio.duration||0,Math.max(0,audio.currentTime+d));syncProg()});
+  r=>{seekAudioRatio(audio,r,syncProg)},
+  d=>{audio.currentTime=Math.min(audio.duration||0,Math.max(0,audio.currentTime+d));syncProg()},
+  r=>syncSlimProgress(progEl,progFill,r*100,100));
  syncProg();
+ /* Barra de evolução grande no painel: substitui o range fininho,
+    mantendo os tempos #cur/#tot que o script da página já atualiza */
+ const rangeEl=$("#seek"),seekWrapEl=rangeEl?rangeEl.closest(".dg-slim-seek"):null;
+ if(rangeEl&&seekWrapEl){
+  seekWrapEl.classList.add("dg-seekwrap");
+  const bar=document.createElement("div");
+  bar.className="dg-seekbar";bar.id="seekBar";
+  bar.setAttribute("role","slider");bar.setAttribute("tabindex","0");
+  bar.setAttribute("aria-label","Posição do episódio");
+  bar.setAttribute("aria-valuemin","0");bar.setAttribute("aria-valuemax","100");
+  bar.setAttribute("aria-valuenow","0");
+  bar.innerHTML='<span class="dg-seek-track"><i class="dg-seek-fill"></i></span>'+
+   '<span class="dg-seek-knob" aria-hidden="true"></span>';
+  if(rangeEl.replaceWith)rangeEl.replaceWith(bar);
+  else if(rangeEl.parentNode)rangeEl.parentNode.replaceChild(bar,rangeEl);
+  const curEl=$("#cur"),totEl=$("#tot");
+  if(curEl)curEl.classList.add("dg-seek-time");
+  if(totEl)totEl.classList.add("dg-seek-time");
+  const podcastSeek=wireSeekBar(bar,{curEl,totEl,
+   getDur:()=>audio.duration||0,
+   onSeek:r=>seekAudioRatio(audio,r,syncProg),
+   onDelta:d=>{audio.currentTime=Math.min(audio.duration||0,Math.max(0,audio.currentTime+d));syncProg()},
+   onCancel:()=>podcastSeek.sync(audio.currentTime||0,audio.duration||0)});
+  const syncSeekBar=()=>{
+   if(podcastSeek.isDragging())podcastSeek.previewText();
+   else podcastSeek.sync(audio.currentTime||0,audio.duration||0)};
+  ["timeupdate","loadedmetadata","play","pause","ended","seeked"]
+   .forEach(ev=>audio.addEventListener(ev,syncSeekBar));
+  syncSeekBar();
+ }
  const closeBtn=$("#playerClose");
  if(closeBtn)closeBtn.onclick=()=>{
   setSlimExpanded(playerEl,expandBtn,false);
@@ -154,6 +318,8 @@ if(audio&&$("#list")){
     <a class="btn" href="index.html#questoes">Questões reais</a>
     <a class="btn" href="index.html#revisao">Revisão</a>
     <a class="btn" href="index.html#aulas">Série Aulas</a>
+    <button type="button" class="btn" id="dgSleep">🌙 Dormir</button>
+    <button type="button" class="btn" id="dgShare">Compartilhar episódio</button>
    </div>`;
   const extras=$("#playerExtras");
   if(extras)extras.appendChild(box);else head.before(box);
@@ -186,6 +352,10 @@ if(audio&&$("#list")){
    $("#dgMark").textContent=cur.done?"✓ Ouvido — toque para desmarcar":"✓ Marcar episódio atual como ouvido";
    const st=$("#status");if(st)st.textContent=cur.done?"Episódio marcado como ouvido. Recarregue para ver o progresso atualizado na lista.":"Marca de ouvido retirada.";
   };
+  makeSleepTimer(()=>[audio]).register($("#dgSleep"));
+  $("#dgShare").onclick=e=>{
+   const t=($("#nowTitle")||{}).textContent||document.title;
+   compartilharLink(t,location.origin+location.pathname,e.currentTarget)};
   $("#dgDlAll").onclick=()=>{setSlimExpanded(playerEl,expandBtn,true);
    const links=$$("#list .ep .dl").map(a=>a.getAttribute("href"));
    links.forEach((href,i)=>setTimeout(()=>{
@@ -244,13 +414,17 @@ const aulasSec=addSection("aulas",`
   </div>
   <div class="dg-slim-panel" id="aulasPanel" aria-hidden="true"><div class="dg-slim-panel-in">
    <audio id="aulasAudio" preload="metadata"></audio>
-   <div class="dg-slim-seek"><input type="range" id="aulasSeek" min="0" max="1000" value="0" aria-label="Posição da aula"></div>
+   ${seekBarHTML("aulasSeek","Posição da aula")}
    <div class="dg-aulas-controls">
+    <button type="button" class="btn soft dg-nav-btn" id="aulasPrev" aria-label="Aula anterior" title="Aula anterior">${ICO_PREV}</button>
     <button type="button" class="btn soft" id="aulasBack" aria-label="Voltar 15 segundos">−15</button>
     <button type="button" class="btn soft" id="aulasFwd" aria-label="Avançar 15 segundos">+15</button>
+    <button type="button" class="btn soft dg-nav-btn" id="aulasNext" aria-label="Próxima aula" title="Próxima aula">${ICO_NEXT}</button>
     <button type="button" class="btn soft" id="aulasSpeed" aria-label="Velocidade da aula">1×</button>
     <button type="button" class="btn soft" id="aulasMark">✓ Marcar ouvido</button>
     <a class="btn soft" id="aulasDl" href="#" download>⬇ Baixar MP3</a>
+    <button type="button" class="btn soft" id="aulasSleep">🌙 Dormir</button>
+    <button type="button" class="btn soft" id="aulasShare">Compartilhar</button>
     <button type="button" class="btn soft" id="aulasClose" aria-label="Fechar player">✕ Fechar</button>
    </div>
    <div class="dg-aulas-caps" id="aulasCaps"></div>
@@ -261,7 +435,7 @@ const aulasSec=addSection("aulas",`
 let aulasProg={};
 try{aulasProg=JSON.parse(store.get("dg:aulas-progress")||"{}")}catch(e){}
 const aulasSave=()=>store.set("dg:aulas-progress",JSON.stringify(aulasProg));
-let aulasFiltro="",aulasBusca="",aulasAtual=null;
+let aulasFiltro="",aulasBusca="",aulasAtual=null,aulasSeekBar=null;
 const fmtTempo=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 const AULA_META={"sp-aguas":{data:"31/01",glifo:"≋",icone:'<path d="M12 3c3.2 4.2 6 7.4 6 10.6A6 6 0 0 1 6 13.6C6 10.4 8.8 7.2 12 3z"/>'},
 "camara":{data:"17/01",glifo:"§",icone:'<path d="M4 21h16M6 21V10M10 21V10M14 21V10M18 21V10M3 10l9-6 9 6z"/>'},
@@ -348,9 +522,10 @@ function aulasSavePos(){
  if(p.dur&&p.pos>=p.dur-5)p.done=true;
  aulasProg[aulasAtual.id]=p;aulasSave();
 }
-function aulasPlay(id){
+function aulasPlay(id,autoplay=true){
  const a=AULAS_FLAT.find(x=>x.id===id);if(!a||!aulasAudio)return;
  if(aulasAtual&&aulasAtual.id===id&&aulasAudio.src){
+  if(!autoplay){$("#aulasPlayer").hidden=false;return}
   if(aulasAudio.paused)aulasAudio.play();else aulasAudio.pause();return;
  }
  aulasSavePos();
@@ -367,6 +542,7 @@ function aulasPlay(id){
  athumb.style.background=SLIM_CORES[a.slug]||SLIM_CORES["sp-aguas"];
  athumb.innerHTML=`<img src="assets/logos/${a.slug}.png" alt="">`;athumb.classList.add("org-thumb");
  syncSlimProgress($("#aulasProgress"),$("#aulasProgressFill"),p.pos||0,p.dur||a.duracaoSeg||0);
+ if(aulasSeekBar)aulasSeekBar.sync(p.pos||0,p.dur||a.duracaoSeg||0);
  $("#aulasPlayerTitulo").textContent=`${a.concurso} · Aula ${String(a.numero).padStart(2,"0")} — ${a.titulo}`;
  $("#aulasPlayerRotulo").textContent=p.pos&&!p.done?"Continuando de onde parou":"Tocando agora";
  $("#aulasDl").href=a.mp3;
@@ -379,9 +555,33 @@ function aulasPlay(id){
    <span style="flex:1">${esc(c.titulo)}</span><span>${esc(c.tempo||"")}</span></button>`}).join(""):"";
  $$("#aulasCaps [data-aulas-cap]").forEach(b=>b.onclick=()=>{
   if(b.dataset.aulasCap!==""){aulasAudio.currentTime=+b.dataset.aulasCap;aulasAudio.play()}});
- aulasAudio.play();
+ if(autoplay)aulasAudio.play();
+ syncAulaNav();
  aulasRender();
 }
+/* Anterior/próxima dentro do mesmo concurso, na ordem da série */
+function aulaVizinha(atual,delta){
+ if(!atual)return null;
+ const g=AULAS_DADOS.grupos.find(x=>x.slug===atual.slug);
+ if(!g)return null;
+ const i=g.aulas.findIndex(a=>a.id===atual.id);
+ const alvo=g.aulas[i+delta];
+ return alvo?{...alvo,concurso:g.nome,slug:g.slug}:null;
+}
+function syncAulaNav(){
+ const base=aulasAtual||miniTrack;
+ const temPrev=!!aulaVizinha(base,-1),temNext=!!aulaVizinha(base,1);
+ [["#aulasPrev",temPrev],["#aulasNext",temNext],
+  ["#dgMiniPrev",temPrev],["#dgMiniNext",temNext]].forEach(([sel,tem])=>{
+   const b=$(sel);if(b)b.disabled=!tem});
+}
+function aulasGo(delta){
+ const alvo=aulaVizinha(aulasAtual||miniTrack,delta);
+ if(alvo){aulasPlay(alvo.id);return true}
+ return false;
+}
+const aulaShareUrl=a=>location.origin+location.pathname+
+ "?aula="+encodeURIComponent(a.id)+"#aulas";
 if(aulasAudio){
  aulasSec.addEventListener("click",e=>{
   const play=e.target.closest("[data-aulas-play]");
@@ -400,6 +600,11 @@ if(aulasAudio){
   aulasRender()});
  $("#aulasBusca").addEventListener("input",e=>{aulasBusca=e.target.value;aulasRender()});
  $("#aulasPlay").onclick=e=>{if(aulasAtual)aulasPlay(aulasAtual.id);if(e.detail>0)e.currentTarget.blur()};
+ $("#aulasPrev").onclick=()=>aulasGo(-1);
+ $("#aulasNext").onclick=()=>aulasGo(1);
+ $("#aulasShare").onclick=e=>{if(aulasAtual)
+  compartilharLink(`${aulasAtual.concurso} · Aula ${String(aulasAtual.numero).padStart(2,"0")} — ${aulasAtual.titulo}`,
+   aulaShareUrl(aulasAtual),e.currentTarget)};
  $("#aulasBack").onclick=()=>{aulasAudio.currentTime=Math.max(0,aulasAudio.currentTime-15)};
  $("#aulasFwd").onclick=()=>{aulasAudio.currentTime=Math.min(aulasAudio.duration||0,aulasAudio.currentTime+15)};
  const speeds=[1,1.25,1.5,1.75,2,0.75];let speedIdx=0;
@@ -411,23 +616,30 @@ if(aulasAudio){
   if(p.done)p.pos=aulasAudio.duration||p.pos||0;
   aulasProg[aulasAtual.id]=p;aulasSave();
   $("#aulasMark").textContent=p.done?"✓ Ouvido — desmarcar":"✓ Marcar ouvido";aulasRender()};
- const seek=$("#aulasSeek");let seeking=false;
+ aulasSeekBar=wireSeekBar($("#aulasSeek"),{
+  curEl:$("#aulasSeekCur"),totEl:$("#aulasSeekTot"),
+  getDur:()=>aulasAudio.duration||(aulasAtual||{}).duracaoSeg||0,
+  onSeek:r=>seekAudioRatio(aulasAudio,r,()=>{aulasSavePos();
+   $("#aulasPlayerTempo").textContent=fmtTempo(aulasAudio.currentTime)+" de "+
+    fmtTempo(aulasAudio.duration||(aulasAtual||{}).duracaoSeg)}),
+  onDelta:d=>{aulasAudio.currentTime=Math.min(aulasAudio.duration||0,Math.max(0,aulasAudio.currentTime+d))},
+  onCancel:()=>aulasSeekBar.sync(aulasAudio.currentTime,aulasAudio.duration||(aulasAtual||{}).duracaoSeg||0)});
  wireSlimProgress($("#aulasProgress"),
-  r=>{if(aulasAudio.duration){aulasAudio.currentTime=r*aulasAudio.duration;aulasSavePos()}},
-  d=>{aulasAudio.currentTime=Math.min(aulasAudio.duration||0,Math.max(0,aulasAudio.currentTime+d))});
- seek.addEventListener("input",()=>{seeking=true;
-  if(aulasAudio.duration)$("#aulasPlayerTempo").textContent=
-   fmtTempo(seek.value/1000*aulasAudio.duration)+" de "+fmtTempo(aulasAudio.duration)});
- seek.addEventListener("change",()=>{if(aulasAudio.duration)
-  aulasAudio.currentTime=seek.value/1000*aulasAudio.duration;seeking=false;aulasSavePos()});
+  r=>seekAudioRatio(aulasAudio,r,aulasSavePos),
+  d=>{aulasAudio.currentTime=Math.min(aulasAudio.duration||0,Math.max(0,aulasAudio.currentTime+d))},
+  r=>syncSlimProgress($("#aulasProgress"),$("#aulasProgressFill"),r*100,100));
  let lastSave=0;
  aulasAudio.addEventListener("timeupdate",()=>{
-  if(!seeking&&aulasAudio.duration)seek.value=Math.round(aulasAudio.currentTime/aulasAudio.duration*1000);
-  $("#aulasPlayerTempo").textContent=fmtTempo(aulasAudio.currentTime)+" de "+fmtTempo(aulasAudio.duration|| (aulasAtual||{}).duracaoSeg);
+  if(aulasSeekBar&&!aulasSeekBar.isDragging())
+   aulasSeekBar.sync(aulasAudio.currentTime,aulasAudio.duration||(aulasAtual||{}).duracaoSeg||0);
+  if(!aulasSeekBar||!aulasSeekBar.isDragging())
+   $("#aulasPlayerTempo").textContent=fmtTempo(aulasAudio.currentTime)+" de "+fmtTempo(aulasAudio.duration|| (aulasAtual||{}).duracaoSeg);
   syncSlimProgress($("#aulasProgress"),$("#aulasProgressFill"),aulasAudio.currentTime,aulasAudio.duration||(aulasAtual||{}).duracaoSeg||0);
   if(Date.now()-lastSave>5000){lastSave=Date.now();aulasSavePos()}});
  ["play","pause","ended"].forEach(ev=>aulasAudio.addEventListener(ev,()=>{
-  aulasSyncPlay();aulasSavePos();if(ev!=="play")aulasRender()}));
+  aulasSyncPlay();aulasSavePos();if(ev!=="play")aulasRender();
+  /* Fila da série: terminou, entra a próxima aula do concurso */
+  if(ev==="ended")aulasGo(1)}));
  aulasSyncPlay();
  aulasRender();
 }
@@ -439,7 +651,7 @@ if(aulasAudio){
    Sincroniza com o player da aba Aulas sem duplicar áudio: um pausa o outro
    e, se for a mesma aula, o mini comanda o próprio aulasAudio. */
 const MINI_CORES=SLIM_CORES;
-let miniTrack=null,miniDismissed=false,miniCapsTrackId=null,miniSpeedIdx=0;
+let miniTrack=null,miniDismissed=false,miniCapsTrackId=null,miniSpeedIdx=0,miniSeekBar=null;
 const MINI_SPEEDS=[1,1.25,1.5,1.75,2,0.75];
 try{miniDismissed=sessionStorage.getItem("dg:mini-dismissed")==="1"}catch(e){}
 const miniEl=document.createElement("div");
@@ -459,11 +671,16 @@ miniEl.innerHTML=`
   </button>
  </div>
  <div class="dg-slim-panel" id="dgMiniPanel" aria-hidden="true"><div class="dg-slim-panel-in">
+  ${seekBarHTML("dgMiniSeek","Posição da aula")}
   <div class="dg-mini-controls">
+   <button type="button" class="btn soft dg-nav-btn" id="dgMiniPrev" aria-label="Aula anterior" title="Aula anterior">${ICO_PREV}</button>
    <button type="button" class="btn soft" id="dgMiniBack" aria-label="Voltar 15 segundos">−15</button>
    <button type="button" class="btn soft" id="dgMiniFwd" aria-label="Avançar 15 segundos">+15</button>
+   <button type="button" class="btn soft dg-nav-btn" id="dgMiniNext" aria-label="Próxima aula" title="Próxima aula">${ICO_NEXT}</button>
    <button type="button" class="btn soft" id="dgMiniSpeed" aria-label="Velocidade da aula">1×</button>
    <button type="button" class="btn soft" id="dgMiniMark">✓ Marcar ouvido</button>
+   <button type="button" class="btn soft" id="dgMiniSleep">🌙 Dormir</button>
+   <button type="button" class="btn soft" id="dgMiniShare">Compartilhar</button>
    <button type="button" class="btn soft" id="dgMiniOpen">Abrir em Aulas</button>
    <button type="button" class="btn soft" id="dgMiniX" aria-label="Esconder mini-player">✕ Fechar</button>
   </div>
@@ -502,6 +719,8 @@ function miniRender(){
  $("#dgMiniSub").textContent=`${a.concurso} · Aula ${String(a.numero).padStart(2,"0")}`+
   (pos>5&&dur?` · ${fmtTempo(pos)} de ${fmtTempo(dur)}`:` · ${a.duracao}`);
  syncSlimProgress($("#dgMiniProgress"),$("#dgMiniBar"),pos,dur);
+ if(miniSeekBar&&!miniSeekBar.isDragging())miniSeekBar.sync(pos,dur);
+ syncAulaNav();
  const mk=$("#dgMiniMark");
  if(mk)mk.textContent=p.done?"✓ Ouvido — desmarcar":"✓ Marcar ouvido";
  if(miniCapsTrackId!==a.id){miniCapsTrackId=a.id;miniRenderCaps(a)}
@@ -586,7 +805,35 @@ $("#dgMiniPlay").addEventListener("click",e=>{
  miniToggle();if(e.detail>0)e.currentTarget.blur();
 });
 wireSlim(miniEl,$("#dgMiniMain"));
-wireSlimProgress($("#dgMiniProgress"),miniSeekRatio,miniSeekBy);
+wireSlimProgress($("#dgMiniProgress"),miniSeekRatio,miniSeekBy,
+ r=>syncSlimProgress($("#dgMiniProgress"),$("#dgMiniBar"),r*100,100));
+miniSeekBar=wireSeekBar($("#dgMiniSeek"),{
+ curEl:$("#dgMiniSeekCur"),totEl:$("#dgMiniSeekTot"),
+ getDur:()=>miniAudioAtivo().duration||(miniTrack||{}).duracaoSeg||0,
+ onSeek:r=>miniSeekRatio(r),
+ onDelta:d=>miniSeekBy(d),
+ onCancel:()=>miniRender()});
+function miniGo(delta){
+ if(!miniTrack)miniTrack=miniPick();if(!miniTrack)return false;
+ /* Se a aula está no player grande, troca lá para não duplicar áudio */
+ if(aulasAtual&&aulasAtual.id===miniTrack.id&&aulasAudio.src)return aulasGo(delta);
+ const alvo=aulaVizinha(miniTrack,delta);
+ if(!alvo)return false;
+ miniSave();miniTrack=alvo;miniCapsTrackId=null;
+ const au=miniEnsureAudio();if(au)au.play();
+ miniRender();aulasRender();
+ return true;
+}
+$("#dgMiniPrev").addEventListener("click",()=>miniGo(-1));
+$("#dgMiniNext").addEventListener("click",()=>miniGo(1));
+$("#dgMiniShare").addEventListener("click",e=>{
+ if(!miniTrack)miniTrack=miniPick();if(!miniTrack)return;
+ compartilharLink(`${miniTrack.concurso} · Aula ${String(miniTrack.numero).padStart(2,"0")} — ${miniTrack.titulo}`,
+  aulaShareUrl(miniTrack),e.currentTarget)});
+/* Um timer só para aulas e mini: pausa o áudio que estiver tocando */
+const sleepAulas=makeSleepTimer(()=>[aulasAudio,miniAudio]);
+sleepAulas.register($("#aulasSleep"));
+sleepAulas.register($("#dgMiniSleep"));
 $("#dgMiniBack").addEventListener("click",()=>miniSeekBy(-15));
 $("#dgMiniFwd").addEventListener("click",()=>miniSeekBy(15));
 $("#dgMiniSpeed").addEventListener("click",e=>{
@@ -613,6 +860,7 @@ let miniLastSave=0;
   if(ev==="timeupdate"&&Date.now()-miniLastSave<5000){miniRender();return}
   miniLastSave=Date.now();miniSave();miniRender();
   if(ev==="ended"||ev==="pause")aulasRender();
+  if(ev==="ended")miniGo(1);
  }));
 if(aulasAudio){
  aulasAudio.addEventListener("play",()=>{
@@ -630,6 +878,17 @@ const miniObs=new MutationObserver(miniRender);
 miniObs.observe(aulasSec,{attributes:true,attributeFilter:["class"]});
 miniObs.observe($("#aulasPlayer"),{attributes:true,attributeFilter:["hidden"]});
 miniRender();
+try{
+ const aulaParam=new URLSearchParams(location.search).get("aula");
+ const aulaLink=aulaParam&&AULAS_FLAT.find(a=>a.id===aulaParam);
+ if(aulaLink){
+  showTab("aulas");
+  miniTrack=aulaLink;
+  aulasPlay(aulaLink.id,false);
+  setSlimExpanded($("#aulasPlayer"),$("#aulasExpand"),true);
+  miniRender();
+ }
+}catch(e){}
 
 /* Questões reais */
 const QS=window.DG_QUESTOES||[];
