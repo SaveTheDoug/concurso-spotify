@@ -1218,13 +1218,15 @@ body.dg-mini-on .main{padding-bottom:calc(var(--nav-h,68px) + 132px + env(safe-a
  .section.on .card,.section.on .exam,.section.on .dg-aula-item{animation:none}
  .dg-aula-tile:hover{transform:none}
 }
-/* Mini quadradinho sobre os slides/PDF: canto inferior direito, por cima
-   do visualizador (z 80), pequeno para não cobrir a leitura. */
+/* Mini quadradinho sobre os slides/PDF: canto inferior direito, acima do
+   rodapé do visualizador, pequeno para não cobrir a leitura. Ele mora
+   DENTRO do .dgpdf (pdf-viewer.js acopla ao abrir): fora dele, some em
+   tela cheia, pois o navegador só desenha a subárvore do fullscreen. */
 .dg-pdf-mini{display:none}
 body.dg-pdf-open .dg-mini{display:none!important}
-body.dg-pdf-open .dg-pdf-mini{
- position:fixed;right:10px;z-index:90;
- bottom:calc(10px + env(safe-area-inset-bottom));
+body.dg-pdf-open .dg-pdf-mini,.dgpdf:fullscreen .dg-pdf-mini{
+ position:fixed;right:10px;z-index:999;
+ bottom:calc(56px + env(safe-area-inset-bottom));
  display:grid;grid-template-columns:auto auto;align-items:center;
  column-gap:8px;row-gap:6px;padding:8px 10px;border-radius:14px;
  background:linear-gradient(140deg,rgba(29,74,46,.94),rgba(10,24,15,.96));

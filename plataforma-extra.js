@@ -723,7 +723,9 @@ document.body.appendChild(miniEl);
 /* Mini quadradinho sobre os slides/PDF aberto: canto inferior direito,
    bem pequeno para não cobrir a leitura. Play/pause verde, barra de
    evolução e tempo atual/total, atualizando enquanto toca. O mini
-   grande some enquanto o PDF está aberto (CSS body.dg-pdf-open). */
+   grande some enquanto o PDF está aberto (CSS body.dg-pdf-open).
+   Nasce no body, mas o pdf-viewer.js move ele para dentro do
+   visualizador ao abrir: fora dele, some em tela cheia. */
 const pdfMiniEl=document.createElement("div");
 pdfMiniEl.className="dg-pdf-mini";pdfMiniEl.id="dgPdfMini";
 pdfMiniEl.setAttribute("role","region");

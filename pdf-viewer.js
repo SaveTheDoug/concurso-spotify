@@ -68,6 +68,18 @@
     return e;
   }
 
+  /* Mini quadradinho do player (criado pelo plataforma-extra.js no body)
+     precisa morar DENTRO do visualizador: em tela cheia o navegador só
+     desenha a subárvore do elemento fullscreen, então um popup fora dele
+     some atrás dos slides, por maior que seja o z-index. Dentro do root
+     ele aparece com e sem tela cheia. Ao fechar, fica guardado aqui
+     dentro (root oculto) e reaparece na próxima abertura. */
+  function dockMini() {
+    if (!root) return;
+    var mini = document.getElementById("dgPdfMini");
+    if (mini && mini.parentNode !== root) root.appendChild(mini);
+  }
+
   function build() {
     if (root) return;
     var style = el("style"); style.textContent = CSS;
@@ -100,6 +112,7 @@
     zFull.setAttribute("aria-label", "Tela cheia");
     zFull.title = "Tela cheia";
     zFull.onclick = function () {
+      dockMini(); /* garante o popup dentro antes de entrar em tela cheia */
       if (document.fullscreenElement) document.exitFullscreen();
       else if (root.requestFullscreen) root.requestFullscreen();
     };
@@ -378,6 +391,7 @@
 
   function open(url, title) {
     build();
+    dockMini();
     titleEl.textContent = title || "Apostila";
     openTabEl.href = url;
     footOpenEl.href = url;
