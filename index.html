@@ -209,7 +209,7 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
  .grid{grid-template-columns:repeat(3,1fr)} .cals{grid-template-columns:repeat(4,1fr)}
 }
 </style>
-<link rel="stylesheet" href="plataforma-extra.css?v=20261222d">
+<link rel="stylesheet" href="plataforma-extra.css?v=20261222e">
 </head>
 <body>
 
@@ -217,7 +217,7 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
  <img src="assets/logo-dg.png" alt="DG Engenharia e Soluções Ambientais" onerror="this.style.display='none'">
  <div class="brand">Plataforma DG Concursos<small>DG Engenharia e Soluções Ambientais</small></div>
  <nav id="sideNav" aria-label="Navegação principal"></nav>
- <p class="foot">Áudios por bloco, apostilas e o painel dos seus concursos num lugar só. O progresso fica salvo neste navegador.</p>
+ <p class="foot">Progresso salvo neste navegador.</p>
 </aside>
 
 <div class="main">
@@ -233,22 +233,20 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
  <section class="section" data-s="inicio">
   <p class="eyebrow" id="todayLine">Painel de estudos</p>
   <h1>Qual prova você vai estudar hoje?</h1>
-  <p class="lead">Um episódio para cada bloco da apostila, com teoria, lei seca e pegadinhas da banca. Aperte o play e continue de onde parou.</p>
+  <p class="lead">Aperte o play e continue de onde parou.</p>
   <div id="continueBox"></div>
   <div class="stats" id="stats"></div>
   <h2>Suas playlists</h2>
-  <p class="hint">Material pronto primeiro, o que está em preparação logo depois, na ordem das provas.</p>
-  <div class="grid" id="homeCards"></div>
+    <div class="grid" id="homeCards"></div>
   <h2>Próximas provas</h2>
-  <p class="hint">Contagem calculada pela data do seu aparelho. Toque num card para ver o painel completo.</p>
-  <div class="strip" id="homeStrip"></div>
+    <div class="strip" id="homeStrip"></div>
  </section>
 
  <!-- ÁUDIOS -->
  <section class="section" data-s="audios">
   <p class="eyebrow">Podcasts de estudo</p>
   <h1>Áudios</h1>
-  <p class="lead">Playlists por concurso, um episódio para cada bloco da apostila, na ordem sugerida de audição.</p>
+  <p class="lead">Um episódio por bloco da apostila.</p>
   <div class="chips" data-chips role="group" aria-label="Filtrar áudios"></div>
   <div class="grid" id="audioCards"></div>
  </section>
@@ -257,22 +255,21 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
  <section class="section" data-s="concursos">
   <p class="eyebrow">Painel de estudos</p>
   <h1>Concursos 2027</h1>
-  <p class="lead">Inscritos e não inscritos, contagem de dias, calendário, pesos, mínimos e onde o estudo rende mais, tudo aqui dentro da plataforma.</p>
+  <p class="lead">Datas, contagem e o que cai em cada prova.</p>
   <div class="strip" id="examStrip"></div>
   <h2>Lembretes e endereços de prova</h2>
   <div class="milestones" id="milestones"></div>
   <h2>Provas</h2>
-  <p class="hint">Bolinha cheia e fundo verde: inscrito. Bolinha vazia e fundo areia tracejado: ainda não inscrito, para você decidir.</p>
+  <p class="hint">○ tracejado = ainda não inscrito.</p>
   <div id="examCards"></div>
   <h2>Onde o estudo rende mais</h2>
-  <p class="hint">Matérias que aparecem em várias provas ao mesmo tempo valem o dobro do tempo.</p>
-  <div class="matrix-wrap"><table class="matrix" id="matrix" aria-label="Matérias por concurso"></table></div>
+    <div class="matrix-wrap"><table class="matrix" id="matrix" aria-label="Matérias por concurso"></table></div>
   <h2>Calendário</h2>
   <div class="cals" id="cals"></div>
   <div class="legend" id="legend"></div>
   <details class="links" id="videoLinks">
    <summary>Videoaulas gratuitas — clique para abrir as playlists</summary>
-   <p class="hint">Playlists e séries longas para estudar sem pagar curso caro. Até a Câmara, em 17/01/2027, o caminho mais curto é Português + Fernando Mesquita + Linguística. Depois, Matemática e Raciocínio Lógico servem para Jandira, CETESB e TJ-SP de uma vez.</p>
+   <p class="hint">Até a Câmara: Português + Linguística. Depois, Matemática e Lógica servem para Jandira, CETESB e TJ-SP.</p>
    <h4>Português, base de todos</h4>
    <a href="https://www.youtube.com/watch?v=NZNHkq9q6Wg" target="_blank" rel="noopener">Português do Zero para Concursos + Questões, Professor Alê</a>
    <a href="https://loja.escoladeconcursados.com.br/produto/aulas-portugues.html" target="_blank" rel="noopener">Escola de Concursados, Português do Zero</a>
@@ -295,13 +292,12 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
  <section class="section" data-s="apostilas">
   <p class="eyebrow">Material DG Engenharia</p>
   <h1>Apostilas</h1>
-  <p class="lead">Teoria por bloco, lei seca em caixa separada, pegadinhas da banca e questões reais com gabarito no fim de cada capítulo.</p>
+  <p class="lead">Teoria, lei seca e questões reais por bloco.</p>
   <div class="chips" data-chips role="group" aria-label="Filtrar apostilas"></div>
   <div class="grid" id="bookCards"></div>
  </section>
 
- <footer>Material confeccionado pela <strong>DG Engenharia e Soluções Ambientais</strong>.<br>
- O player lembra onde você parou em cada episódio neste navegador. Datas e contagens são calculadas no seu aparelho.</footer>
+ <footer>Material da <strong>DG Engenharia e Soluções Ambientais</strong>.</footer>
 </div>
 
 <nav class="bottomnav" id="bottomNav" aria-label="Navegação principal"></nav>
@@ -533,7 +529,7 @@ function examCard(e){
    ${e.inscricao?`<div class="fact"><b>Inscrição</b>${esc(e.inscricao)}</div>`:""}
    ${prog&&prog.pct>0?`<div class="fact"><b>Seu progresso no áudio</b>${prog.pct}% ouvido · ${prog.doneMin} de ${prog.totalMin} min</div>`:""}
   </div>
-  ${e.note?`<div class="note"><b>${esc(e.note[0])}</b>${esc(e.note[1])}</div>`:""}
+  ${e.note?`<details class="note"><summary>${esc(e.note[0])}</summary><p>${esc(e.note[1])}</p></details>`:""}
   ${weights}
   <div class="actions">
    ${e.audio?`<a class="btn" href="${e.audio}">${icon("play","fill")} ${prog&&prog.pct>0?"Continuar áudio":"Ouvir playlist"}</a>`:""}
@@ -581,9 +577,9 @@ function renderConcursos(){
    const n=daysTo(m[0]);
    return `<div class="mile ${m[3]?"":"nao"} ${n<0?"past":""}">
     <span class="dot ${m[3]?"":"empty"}" style="${m[3]?"background:"+m[2]:"color:"+m[2]}"></span>
-    <span class="when">${fmtDM(m[0])}</span><span class="what">${esc(m[1])}</span>
+    <span class="when">${fmtDM(m[0])}</span><span class="what">${esc(m[1].replace(" (não inscrito)",""))}</span>
     <span class="in">${dayLab(n)}</span></div>`}).join("")
-   +`<div class="mile"><span class="what" style="color:var(--muted);font-size:13px">IPA-SP, Jandira e TJ-SP: sem data prevista. Na Vunesp, a convocação costuma sair 1 a 2 semanas antes da prova.</span></div>`;
+   +`<div class="mile mile-note"><span class="what">IPA-SP, Jandira e TJ-SP: convocação Vunesp 1–2 semanas antes.</span></div>`;
  $("examCards").innerHTML=list.length?list.map(examCard).join("")
    :`<div class="empty-msg">Nenhum concurso encontrado.<br>Limpe a busca para ver todos.</div>`;
  $("matrix").innerHTML=`<tr><th>Matéria</th>${MATRIX_COLS.map(c=>`<th>${c}</th>`).join("")}</tr>`
@@ -645,6 +641,6 @@ go((TABS.some(t=>t[0]===start)||["questoes","revisao","aulas"].includes(start))?
 </script>
 <script src="dados-questoes.js?v=20261222d"></script>
 <script src="dados-aulas.js?v=20261222d"></script>
-<script src="plataforma-extra.js?v=20261222d"></script>
+<script src="plataforma-extra.js?v=20261222e"></script>
 </body>
 </html>

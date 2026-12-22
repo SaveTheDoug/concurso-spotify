@@ -413,3 +413,63 @@ body .dgpdf-head button:focus-visible,body .dgpdf-head a:focus-visible{
 @media(max-width:639px){.dg-aula-item{padding:15px;gap:11px}.dg-aula-num{width:38px;height:38px}
  .dg-aula-acoes .btn{flex:1 1 42%}.dg-aulas-controls .btn{flex:1 1 30%}
  .dg-aulas-play{flex:2 1 44%}.dg-aulas-player{bottom:calc(var(--nav-h,64px) + 6px);padding:15px}}
+
+/* ===== Enxugamento mobile 22/12/2026 (pedido do Douglas) =====
+   Caixas "Mudou e importa"/"Documento e dia da prova" e lei seca viram
+   linha curta recolhida (details fechado, toque para abrir). Lembretes
+   compactos com bolinha pequena de verdade. Menos texto, mesmo conteúdo. */
+details.note,details.dg-doc,details.dg-lei{margin-top:10px;border-left:3px solid var(--amber);
+ background:rgba(232,179,75,.08);border-radius:0 12px 12px 0;padding:0 13px}
+details.dg-doc{border-left-color:var(--dg-sprout);background:rgba(139,195,74,.07)}
+details.dg-lei{border:1px solid var(--line);border-left:3px solid var(--dg-sprout);
+ background:rgba(243,239,227,.04);border-radius:12px;margin-top:9px}
+details.note summary,details.dg-doc summary,details.dg-lei summary{cursor:pointer;list-style:none;
+ min-height:40px;display:flex;align-items:center;gap:8px;padding:6px 0;
+ font-size:12px;font-weight:850;letter-spacing:.07em;text-transform:uppercase;color:var(--amber)}
+details.dg-doc summary{color:var(--green2)}
+details.dg-lei summary{color:var(--text);font-size:14px;letter-spacing:0;text-transform:none}
+details.note summary::-webkit-details-marker,details.dg-doc summary::-webkit-details-marker,
+details.dg-lei summary::-webkit-details-marker{display:none}
+details.note summary::after,details.dg-doc summary::after,details.dg-lei summary::after{
+ content:"＋";margin-left:auto;font-size:15px;opacity:.8}
+details.note[open] summary::after,details.dg-doc[open] summary::after,
+details.dg-lei[open] summary::after{content:"－"}
+details.note p,details.dg-doc p,details.dg-lei p{margin:0 0 12px;color:var(--muted);
+ font-size:13.5px;line-height:1.55}
+details.dg-lei p b{color:var(--text)}
+
+/* Lembretes: linha fina, bolinha pequena (cheia ou vazia), nada de quadradão */
+.milestones{padding:2px 13px;border-radius:16px}
+.mile{gap:9px;padding:7px 0;font-size:13px;line-height:1.35}
+.mile .dot{width:9px!important;height:9px!important;min-width:9px;max-width:9px;
+ min-height:9px;max-height:9px;border-radius:50%!important;flex:0 0 9px;align-self:center}
+.mile .dot.empty{width:9px!important;height:9px!important;border-width:2px;background:transparent}
+.mile .when{width:42px;font-size:12.5px}
+.mile .what{min-width:0}
+.mile .in{font-size:11px;padding:2px 8px;white-space:nowrap}
+.mile-note{color:var(--muted2);font-size:12px}
+.dot.empty{border-radius:50%}
+.strip-card .dot,.legend .dot,.pill .dot{width:9px;height:9px;vertical-align:-1px}
+.strip-card .dot.empty,.legend .dot.empty,.pill .dot.empty{width:9px;height:9px;border-width:2px}
+
+/* Cards de concurso e intros mais leves no celular */
+@media(max-width:759px){
+ h1{font-size:clamp(27px,7vw,34px);margin:6px 0 6px}
+ h2{font-size:21px;margin:20px 0 2px}
+ .lead{font-size:14.5px;line-height:1.45}
+ .hint{font-size:13px}
+ .exam{padding:14px;border-radius:20px}
+ .exam h3{font-size:20px}
+ .exam-ico{width:46px;height:46px;border-radius:14px}
+ .exam-ico svg{width:25px;height:25px}
+ .facts{gap:6px;margin-top:11px}
+ .fact{padding:8px 11px;font-size:13px;line-height:1.45}
+ .meta{gap:5px;margin-top:9px}
+ .pill{font-size:11.5px;padding:4px 8px}
+ .continue{padding:16px;border-radius:20px}
+ .stats{gap:8px}.stat{padding:11px}.stat b{font-size:21px}
+ .card .cover{min-height:112px}
+ .dg-flash-in{min-height:230px}
+ .dg-lei{padding:0 13px}
+ footer{margin-top:26px}
+}

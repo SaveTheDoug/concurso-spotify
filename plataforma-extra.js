@@ -90,8 +90,7 @@ if(audio&&$("#list")){
  if(head){
   const box=document.createElement("div");box.className="dg-capitulos";
   box.innerHTML=`<h2>Capítulos desta playlist</h2>
-   <p>Cada bloco da apostila é um capítulo. Os episódios atuais não têm marcação interna de tempo,
-   então o capítulo abre o episódio do bloco e retoma de onde você parou nele.</p>
+   <p>Toque num bloco para abrir o episódio dele.</p>
    <div id="dgCaps"></div>
    <div class="dg-extra-actions">
     <button type="button" class="btn" id="dgMark">✓ Marcar episódio atual como ouvido</button>
@@ -161,10 +160,7 @@ const AULAS_FLAT=AULAS_DADOS.grupos.flatMap(g=>g.aulas.map(a=>({...a,concurso:g.
 const aulasSec=addSection("aulas",`
  <p class="eyebrow">Aula longa de professor · série separada dos podcasts</p>
  <h1>Aulas</h1>
- <p class="lead">${AULAS_DADOS.totalAulas} aulas construídas, uma por bloco do edital, com começo, meio e fim:
- introdução, explicação em ordem, exemplo da área, questão real comentada e fechamento ligando com a próxima.
- Cada aula tem o PDF de acompanhamento em paisagem para seguir junto e o roteiro completo.
- Os podcasts por bloco continuam onde estão, sem nada apagado.</p>
+ <p class="lead">${AULAS_DADOS.totalAulas} aulas longas, uma por bloco, com PDF para acompanhar.</p>
  <div class="dg-aulas-tools">
   <input type="search" id="aulasBusca" class="dg-aulas-busca" placeholder="Buscar aula por tema…"
    aria-label="Buscar aula por tema">
@@ -340,8 +336,7 @@ const QS=window.DG_QUESTOES||[];
 addSection("questoes",`
  <p class="eyebrow">Questões reais das apostilas DG</p>
  <h1>Questões</h1>
- <p class="lead">${QS.length} questões reais extraídas das seis apostilas, com a fonte de cada uma.
- Responda primeiro: o gabarito comentado só aparece depois da sua resposta. Questão discursiva continua na apostila.</p>
+ <p class="lead">${QS.length} questões reais. Gabarito só depois de responder.</p>
  <div class="dg-tools">
   <select class="dg-select" id="qConcurso" aria-label="Filtrar por concurso">
    <option value="">Todos os concursos</option>
@@ -380,8 +375,7 @@ function qRender(){
   <div class="fonte">${esc(q.concurso)} · Questão real · ${esc(q.fonte)}</div>
   <p class="stem">${esc(q.stem)}</p>
   ${(!q.alts||!q.alts.length)&&q.ans!=="Certo"&&q.ans!=="Errado"
-    ?`<p class="hint" style="margin:-6px 0 12px">As alternativas completas estão na apostila, neste capítulo.
-      Leia lá e responda aqui pela letra.</p>`:""}
+    ?`<p class="hint" style="margin:-6px 0 12px">Alternativas completas na apostila.</p>`:""}
   <div id="qAlts">${opts.map(o=>`<button type="button" class="dg-alt" data-ans="${esc(o[0])}">
     <span class="letra">${esc(o[0]==="Certo"?"C":o[0]==="Errado"?"E":o[0])}</span><span>${esc(o[1])}</span></button>`).join("")}</div>
   <div id="qFeed" aria-live="polite"></div>
@@ -436,8 +430,7 @@ const CARDS=[
 addSection("revisao",`
  <p class="eyebrow">Flashcards e lei seca</p>
  <h1>Revisão</h1>
- <p class="lead">Cartões montados a partir dos dados reais do painel e das apostilas. Toque no cartão para virar,
- marque se sabia ou não e avance. O placar fica salvo neste navegador.</p>
+ <p class="lead">Toque no cartão para virar e marque se sabia.</p>
  <div class="dg-tools">
   <select class="dg-select" id="rFiltro" aria-label="Filtrar cartões">
    <option value="">Todos os temas</option>
@@ -453,17 +446,17 @@ addSection("revisao",`
   <button type="button" class="btn soft" id="rNext">Próximo →</button>
  </div>
  <h2>Lei seca e pontos que caem</h2>
- <div class="dg-lei"><h3>Águas · Lei nº 9.433/1997</h3>
+ <details class="dg-lei"><summary>Águas · Lei nº 9.433/1997</summary><p>
   <b>Art. 1º</b> — água é bem de domínio público, recurso limitado e com valor econômico; prioridade em escassez
   para consumo humano e dessedentação. <b>Instrumentos</b> — planos de recursos hídricos, enquadramento, outorga,
-  cobrança pelo uso e sistema de informações. <b>Unidade de planejamento</b> — a bacia hidrográfica.</div>
- <div class="dg-lei"><h3>Meio ambiente · CF, art. 225</h3>
+  cobrança pelo uso e sistema de informações. <b>Unidade de planejamento</b> — a bacia hidrográfica.</p></details>
+ <details class="dg-lei"><summary>Meio ambiente · CF, art. 225</summary><p>
   Todos têm direito ao meio ambiente ecologicamente equilibrado. Condutas lesivas sujeitam infratores, pessoas
   físicas ou jurídicas, a sanções penais e administrativas, independentemente da obrigação de reparar o dano.
-  Quem explora recursos minerais deve recuperar a área degradada conforme solução exigida pelo órgão público.</div>
- <div class="dg-lei"><h3>Onde está a lei seca completa</h3>
+  Quem explora recursos minerais deve recuperar a área degradada conforme solução exigida pelo órgão público.</p></details>
+ <details class="dg-lei"><summary>Onde está a lei seca completa</summary><p>
   Cada apostila traz a lei seca em caixa separada por capítulo, sem comentário misturado, para você reler o texto
-  literal antes da prova. Abra a apostila ao lado do áudio e use a busca de página do visualizador.</div>`);
+  literal antes da prova. Abra a apostila ao lado do áudio e use a busca de página do visualizador.</p></details>`);
 let rList=CARDS.slice(),rIdx=0,rState={};
 try{rState=JSON.parse(store.get("dg:revisao")||"{}")}catch(e){}
 function rRender(){
@@ -555,8 +548,7 @@ function enrichContinue(){
   const page=store.get("dg-pdf-page:"+(BOOKS[best.slug]||""));
   if(page&&+page>1)lines.push(`<span>Apostila: você parou na <b>página ${esc(page)}</b> e ela reabre ali.</span>`);
  }else{
-  lines.push(`<span>Quando você ouvir um episódio ou abrir uma apostila, esta área mostra o último áudio,
-   a página onde parou e o próximo tema sugerido.</span>`);
+  lines.push(`<span>Seu último áudio e a página da apostila aparecem aqui.</span>`);
  }
  const div=document.createElement("div");div.className="dg-continue-extra";
  div.innerHTML=lines.join("");box.appendChild(div);
@@ -580,8 +572,8 @@ function addDocs(){
   if(card.querySelector(".dg-doc"))return;
   const nome=(card.querySelector("h3")||{}).textContent||"";
   const txt=DOCS[nome.trim()];if(!txt)return;
-  const div=document.createElement("div");div.className="dg-doc";
-  div.innerHTML=`<b>Documento e dia da prova</b>${esc(txt)}`;
+  const div=document.createElement("details");div.className="dg-doc";
+  div.innerHTML=`<summary>Documento e dia da prova</summary><p>${esc(txt)}</p>`;
   const actions=card.querySelector(".actions");
   if(actions)actions.before(div);else card.appendChild(div);
  });
