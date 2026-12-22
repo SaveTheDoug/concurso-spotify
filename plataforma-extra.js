@@ -281,7 +281,7 @@ function aulasRender(){
    if(!rows.length)return "";
    const ouvidas=g.aulas.filter(a=>aulasProg[a.id]&&aulasProg[a.id].done).length;
    const gm=AULA_META[g.slug]||{data:"",glifo:"DG",icone:""};
-   return `<div class="dg-aulas-grupo"><h2>${esc(g.nome)}</h2>
+   return `<div class="dg-aulas-grupo"><img class="grupo-logo" src="assets/logos/${esc(g.slug)}.png" alt="Logo ${esc(g.nome)}" loading="lazy"><h2>${esc(g.nome)}</h2>
      <span class="pill count">${g.aulas.length} aulas</span>
      <span class="pill">${ouvidas} ouvida${ouvidas===1?"":"s"}</span>
      ${gm.data?`<span class="pill">Prova ${gm.data}</span>`:""}</div>
@@ -290,7 +290,7 @@ function aulasRender(){
      const pct=p.done?100:(p.dur&&p.pos?Math.min(100,Math.round(p.pos/p.dur*100)):0);
      return `<article class="dg-aula-item dg-aula-tile ${aulasAtual&&aulasAtual.id===a.id?"atual":""} ${p.done?"ouvida":""}" data-aula="${esc(a.id)}">
       <div class="dg-aula-cover dg-capa-${esc(g.slug)}" style="background:${SLIM_CORES[g.slug]||""}" data-art="${esc(gm.glifo)}">
-       <span class="dg-aula-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24">${gm.icone}</svg></span>
+       <span class="org-logo dg-aula-logo"><img src="assets/logos/${esc(g.slug)}.png" alt="Logo ${esc(g.nome)}" loading="lazy"></span>
        <span class="dg-aula-cover-txt"><small>Aula ${String(a.numero).padStart(2,"0")}</small><b>${esc(g.nome)}</b></span>
        ${p.done?'<span class="dg-aula-check" aria-label="Ouvida">✓</span>':""}
       </div>
@@ -365,7 +365,7 @@ function aulasPlay(id){
  document.body.classList.add("dg-aulas-tocando");
  const athumb=$("#aulasThumb");
  athumb.style.background=SLIM_CORES[a.slug]||SLIM_CORES["sp-aguas"];
- athumb.textContent=ART[a.concurso]||"DG";
+ athumb.innerHTML=`<img src="assets/logos/${a.slug}.png" alt="">`;athumb.classList.add("org-thumb");
  syncSlimProgress($("#aulasProgress"),$("#aulasProgressFill"),p.pos||0,p.dur||a.duracaoSeg||0);
  $("#aulasPlayerTitulo").textContent=`${a.concurso} · Aula ${String(a.numero).padStart(2,"0")} — ${a.titulo}`;
  $("#aulasPlayerRotulo").textContent=p.pos&&!p.done?"Continuando de onde parou":"Tocando agora";
@@ -497,7 +497,7 @@ function miniRender(){
  const dur=au.duration||p.dur||a.duracaoSeg||0;
  const playing=au&&!au.paused&&!au.ended;
  $("#dgMiniThumb").style.background=MINI_CORES[a.slug]||MINI_CORES["sp-aguas"];
- $("#dgMiniThumb").textContent=ART[a.concurso]||"DG";
+ $("#dgMiniThumb").innerHTML=`<img src="assets/logos/${a.slug}.png" alt="">`;$("#dgMiniThumb").classList.add("org-thumb");
  $("#dgMiniTitulo").textContent=a.titulo;
  $("#dgMiniSub").textContent=`${a.concurso} · Aula ${String(a.numero).padStart(2,"0")}`+
   (pos>5&&dur?` · ${fmtTempo(pos)} de ${fmtTempo(dur)}`:` · ${a.duracao}`);

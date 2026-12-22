@@ -81,3 +81,29 @@ aberta não está na versão atual, recarregam uma única vez com
 Limite: o CDN do GitHub Pages pode levar alguns minutos para servir a
 versão nova depois do commit; depois que ele atualiza, o navegador não
 fica preso numa versão antiga.
+
+## Logos dos órgãos (assets/logos/)
+
+Logos/brasões oficiais usados só para identificar cada concurso nos cards,
+com fundo branco removido para transparente e placa clara translúcida no
+CSS quando o logo é escuro. Fontes conferidas em 22/12/2026:
+
+- Câmara dos Deputados — símbolo oficial via Wikimedia Commons
+  (`Símbolo da Câmara dos Deputados do Brasil.svg`, domínio público).
+- SP Águas — logotipo oficial via Wikimedia Commons
+  (`Logotipo da SP Águas.png`); órgão: spaguas.sp.gov.br.
+- IPA-SP — logo Instituto de Pesquisas Ambientais (arquivo público da
+  identidade do IPA, infraestruturameioambiente.sp.gov.br/ipa).
+- Jandira — brasão oficial do município via Wikimedia Commons
+  (`Brasao-oficial-jandira-sp.svg`).
+- CETESB — logotipo via Wikimedia Commons (`CETESB.png`); órgão:
+  cetesb.sp.gov.br.
+- TJ-SP — logomarca oficial (bandeira/símbolo, Resolução TJSP 552/2011;
+  tjsp.jus.br/Imprensa/Imprensa/MaterialDivulgacao).
+- Receita Federal — logo via Wikimedia Commons
+  (`Logo Receita Federal do Brasil.svg`, Ministério da Fazenda/Secretaria
+  da Receita Federal, domínio público).
+- ANPD — logo via Wikimedia Commons
+  (`Agência Nacional de Proteção de Dados - Logo.png`); órgão: gov.br/anpd.
+- Extrema/MG — brasão do município via Wikimedia Commons
+  (`Brasao extrema.png`, domínio público).

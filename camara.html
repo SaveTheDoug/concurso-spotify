@@ -177,19 +177,18 @@ input[type=range]{flex:1;accent-color:var(--green);cursor:pointer;min-width:70px
 }
 @media(max-width:759px){.speeds{order:5;width:100%}.topbar img{display:none}}
 </style>
-<link rel="stylesheet" href="plataforma-extra.css?v=20261222141608">
+<link rel="stylesheet" href="plataforma-extra.css?v=20261222172213">
 </head>
 <body>
 <div class="wrap">
  <div class="topbar">
   <a class="back" href="index.html#audios">← Todas as playlists</a>
   <span class="pill">Concurso · Câmara dos Deputados</span>
-  <img src="assets/logo-dg.png" alt="DG Engenharia e Soluções Ambientais" onerror="this.style.display='none'">
  </div>
 
  <section class="hero">
   <div class="cover" aria-hidden="true">
-   <div class="badge" id="coverIco"></div><div></div>
+   <span class="org-logo org-logo-hero"><img src="assets/logos/camara.png" alt="Logo do órgão"></span><div></div>
    <div><small>Podcast de estudo</small><strong>Câmara dos Deputados</strong>
    <span>Analista Legislativo · Registro e Redação</span></div>
   </div>
@@ -227,8 +226,8 @@ input[type=range]{flex:1;accent-color:var(--green);cursor:pointer;min-width:70px
 <div class="player dg-slim" id="podcastPlayer" role="region" aria-label="Player do episódio"><div class="player-inner">
  <div class="dg-slim-row">
   <button type="button" class="dg-slim-main" id="playerExpand" aria-expanded="false" aria-controls="playerPanel" aria-label="Expandir controles do episódio">
-   <span class="dg-slim-thumb" id="nowThumb" aria-hidden="true"></span>
-   <span class="dg-slim-txt"><strong id="nowTitle">Escolha um episódio</strong><span id="nowMeta">Câmara dos Deputados · DG Engenharia</span></span>
+   <span class="dg-slim-thumb org-thumb" id="nowThumb" aria-hidden="true"><img src="assets/logos/camara.png" alt=""></span>
+   <span class="dg-slim-txt"><strong id="nowTitle">Escolha um episódio</strong><span id="nowMeta">Câmara dos Deputados</span></span>
    <span class="dg-slim-chev" aria-hidden="true">⌃</span>
   </button>
   <button class="ctrl main dg-slim-play" id="play" aria-label="Ouvir ou pausar"></button>
@@ -254,7 +253,7 @@ input[type=range]{flex:1;accent-color:var(--green);cursor:pointer;min-width:70px
 <nav class="bottomnav" id="bottomNav" aria-label="Navegação principal"></nav>
 <audio id="audio" preload="metadata" playsinline></audio>
 
-<script src="pdf-viewer.js?v=20261222141608"></script>
+<script src="pdf-viewer.js?v=20261222172213"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -440,7 +439,7 @@ document.addEventListener("keydown",e=>{
 $("apostilaBtn").innerHTML=icon("book")+" Apostila ao lado";
 $("apostilaBtn").onclick=()=>DGPdf.open(CONFIG.book,"Apostila · Registro e Redação");
 
-$("coverIco").innerHTML=icon("building");
+
 $("searchIco").innerHTML=icon("search");
 $("bottomNav").innerHTML=[["inicio","home","Início"],["audios","headphones","Áudios"],
  ["concursos","calendar","Concursos"],["apostilas","book","Apostilas"]]
@@ -450,6 +449,6 @@ $("bottomNav").innerHTML=[["inicio","home","Início"],["audios","headphones","Á
 const resumeIdx=prog.last?EPISODES.findIndex(e=>e.block===prog.last.block):0;
 load(resumeIdx>=0?resumeIdx:0,false);
 </script>
-<script src="plataforma-extra.js?v=20261222141608"></script>
+<script src="plataforma-extra.js?v=20261222172213"></script>
 </body>
 </html>

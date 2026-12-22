@@ -240,21 +240,19 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
  .grid{grid-template-columns:repeat(3,1fr)} .cals{grid-template-columns:repeat(4,1fr)}
 }
 </style>
-<link rel="stylesheet" href="plataforma-extra.css?v=20261222141608">
+<link rel="stylesheet" href="plataforma-extra.css?v=20261222172213">
 </head>
 <body>
 
 <aside class="side">
- <img src="assets/logo-dg.png" alt="DG Engenharia e Soluções Ambientais" onerror="this.style.display='none'">
- <div class="brand">Plataforma DG Concursos<small>DG Engenharia e Soluções Ambientais</small></div>
+ <div class="brand">DG Concursos</div>
  <nav id="sideNav" aria-label="Navegação principal"></nav>
  <p class="foot">Progresso salvo neste navegador.</p>
 </aside>
 
 <div class="main">
  <header class="topbar">
-  <img src="assets/logo-dg.png" alt="DG Engenharia e Soluções Ambientais" onerror="this.style.display='none'">
-  <div class="brand">Plataforma DG Concursos<small>DG Engenharia e Soluções Ambientais</small></div>
+  <div class="brand">DG Concursos</div>
   <label class="search"><span id="searchIco"></span>
    <input id="q" type="search" placeholder="Buscar concurso, órgão, cargo…" aria-label="Buscar concurso, órgão ou cargo">
   </label>
@@ -319,7 +317,7 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
 
  <!-- APOSTILAS -->
  <section class="section" data-s="apostilas">
-  <p class="eyebrow">Material DG Engenharia</p>
+  <p class="eyebrow">Apostilas</p>
   <h1>Apostilas</h1>
   <p class="lead">Teoria, lei seca e questões reais por bloco.</p>
   <div class="chips" data-chips role="group" aria-label="Filtrar apostilas"></div>
@@ -331,7 +329,7 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
 
 <nav class="bottomnav" id="bottomNav" aria-label="Navegação principal"></nav>
 
-<script src="pdf-viewer.js?v=20261222141608"></script>
+<script src="pdf-viewer.js?v=20261222172213"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -498,7 +496,7 @@ function card(e,kind){
  const n=daysTo(e.date);
  return `<article class="card ${e.inscrito?"":"nao"}">
   <div class="cover" style="background:${e.bg}">
-   <div class="badge">${icon(kind==="book"?"book":e.icon)}</div><div></div>
+   <span class="org-logo"><img src="assets/logos/${e.slug}.png" alt="Logo ${esc(e.n)}" loading="lazy"></span><div></div>
    <div><small>${kind==="book"?"Apostila":"Podcast"}</small><b>${esc(e.n)}</b></div>
   </div>
   <div class="org"><span class="dot ${e.inscrito?"":"empty"}" style="${e.inscrito?"background:"+e.color:"color:"+e.color}" title="${e.inscrito?"Inscrito":"Não inscrito"}"></span>${esc(e.org)}</div>
@@ -522,7 +520,7 @@ function gridInto(id,list,kind){
 function stripCard(e){
  const n=daysTo(e.date);
  return `<button class="strip-card ${e.inscrito?"":"nao"} ${n>=0&&n<=7&&e.inscrito?"urgent":""}" data-exam="${e.slug}" aria-label="Ver ${esc(e.n)} no painel">
-  <span class="nm"><span class="dot ${e.inscrito?"":"empty"}" style="${e.inscrito?"background:"+e.color:"color:"+e.color}"></span>${esc(e.n)}</span>
+  <span class="nm"><img class="strip-logo" src="assets/logos/${e.slug}.png" alt="" loading="lazy"><span class="dot ${e.inscrito?"":"empty"}" style="${e.inscrito?"background:"+e.color:"color:"+e.color}"></span>${esc(e.n)}</span>
   <span class="days">${n>=0?n:"—"}</span>
   <span class="dt">${n>=0?(n===1?"dia · amanhã":n===0?"é hoje":"dias"):"já foi"} · prova ${fmtDM(e.date)}</span>
  </button>`;
@@ -539,7 +537,7 @@ function examCard(e){
    <p class="detail-txt"><b>Específicos.</b> ${esc(e.caiE)}</p></details>`:"";
  return `<article class="exam ${e.inscrito?"":"nao"}" id="exam-${e.slug}">
   <div class="exam-head">
-   <div class="exam-ico" style="background:${e.bg}">${icon(e.icon)}</div>
+   <div class="exam-ico org-logo-box"><img src="assets/logos/${e.slug}.png" alt="Logo ${esc(e.n)}" loading="lazy"></div>
    <div style="min-width:0">
     <div class="org" style="margin:0">${esc(e.org)}</div>
     <h3>${esc(e.n)}</h3><p class="cargo">${esc(e.cargo)} · ${esc(e.when)}</p>
@@ -572,7 +570,7 @@ function renderContinue(){
  const p=progressOf(e);
  const next=EXAMS.filter(x=>x.inscrito&&daysTo(x.date)>=0).sort(byDate)[0];
  $("continueBox").innerHTML=`<div class="continue">
-  <div class="row"><div class="cont-cover">${icon(e.icon)}</div>
+  <div class="row"><div class="cont-cover org-logo-box"><img src="assets/logos/${e.slug}.png" alt="Logo ${esc(e.n)}"></div>
    <div><p class="eyebrow">${p.pct>0?"Continue estudando":"Comece por aqui"}</p>
    <h3>${esc(e.n)} · ${esc(e.cargo.split("·").pop().trim())}</h3>
    <p>${esc(e.org)}<br>${esc(e.audioMeta)} · prova em ${fmtFull(e.date)} (${dayLab(daysTo(e.date))})${p.last&&p.last.title?`<br>Você parou em: <strong>${esc(p.last.title)}</strong>`:""}</p></div>
@@ -666,8 +664,8 @@ render();
 const start=location.hash.slice(1);
 go((TABS.some(t=>t[0]===start)||["questoes","revisao","aulas"].includes(start))?start:"inicio");
 </script>
-<script src="dados-questoes.js?v=20261222141608"></script>
-<script src="dados-aulas.js?v=20261222141608"></script>
-<script src="plataforma-extra.js?v=20261222141608"></script>
+<script src="dados-questoes.js?v=20261222172213"></script>
+<script src="dados-aulas.js?v=20261222172213"></script>
+<script src="plataforma-extra.js?v=20261222172213"></script>
 </body>
 </html>
