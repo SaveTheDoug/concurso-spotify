@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#041b1b">
+<meta name="theme-color" content="#000000">
 <title>Plataforma DG Concursos — Painel de estudos | DG Engenharia e Soluções Ambientais</title>
 <meta name="description" content="Áudios por bloco, apostilas e painel de concursos num lugar só. Material confeccionado pela DG Engenharia e Soluções Ambientais.">
 <style>
@@ -209,6 +209,7 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
  .grid{grid-template-columns:repeat(3,1fr)} .cals{grid-template-columns:repeat(4,1fr)}
 }
 </style>
+<link rel="stylesheet" href="plataforma-extra.css?v=20261222b">
 </head>
 <body>
 
@@ -640,7 +641,9 @@ document.addEventListener("click",e=>{
 $("q").addEventListener("input",e=>{query=e.target.value.trim();render()});
 render();
 const start=location.hash.slice(1);
-go(TABS.some(t=>t[0]===start)?start:"inicio");
+go((TABS.some(t=>t[0]===start)||["questoes","revisao","aulas"].includes(start))?start:"inicio");
 </script>
+<script src="dados-questoes.js?v=20261222b"></script>
+<script src="plataforma-extra.js?v=20261222b"></script>
 </body>
 </html>

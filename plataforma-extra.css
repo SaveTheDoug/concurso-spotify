@@ -1,0 +1,121 @@
+/* Plataforma DG Concursos — camada extra 22/12/2026: capas, Questões, Revisão, Aulas, capítulos */
+:root{--dg-card:rgba(255,255,255,.055)}
+body{font-size:16.5px}
+.card .cover,.cover{position:relative;overflow:hidden}
+.card .cover::after,.hero .cover::after{content:"";position:absolute;inset:auto -30px -46px auto;width:170px;height:170px;border-radius:50%;
+ background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.34),rgba(255,255,255,.05) 62%,transparent 72%);pointer-events:none}
+.card .cover::before,.hero .cover::before{content:attr(data-art);position:absolute;right:8px;top:2px;font-size:88px;font-weight:900;
+ color:rgba(255,255,255,.14);letter-spacing:-.06em;pointer-events:none;line-height:1}
+.card .cover>* ,.hero .cover>*{position:relative;z-index:1}
+.section{animation:dgFade .34s ease}
+@keyframes dgFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.bottomnav{overflow-x:auto;scrollbar-width:none}.bottomnav::-webkit-scrollbar{display:none}
+.bottomnav button,.bottomnav a{min-width:62px}
+.dg-tools{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 6px;align-items:center}
+.dg-select{background:rgba(255,255,255,.07);color:var(--text,#f2fdf9);border:1px solid var(--line,rgba(167,243,208,.16));
+ border-radius:999px;padding:11px 15px;font:inherit;font-weight:750;min-height:46px;max-width:100%}
+.dg-select option{color:#052e2b}
+.dg-q{background:linear-gradient(165deg,rgba(255,255,255,.075),rgba(255,255,255,.03));border:1px solid var(--line,rgba(167,243,208,.16));
+ border-radius:22px;padding:20px;margin-top:16px;box-shadow:0 18px 44px rgba(0,0,0,.30)}
+.dg-q .fonte{color:var(--green2,#4ade80);font-size:12.5px;font-weight:850;letter-spacing:.05em;text-transform:uppercase;line-height:1.5}
+.dg-q .stem{font-size:17.5px;line-height:1.65;margin:12px 0 16px;white-space:pre-wrap}
+.dg-alt{display:flex;gap:12px;width:100%;text-align:left;align-items:flex-start;background:rgba(255,255,255,.05);
+ border:1px solid var(--line,rgba(167,243,208,.16));color:inherit;border-radius:16px;padding:14px 16px;margin-top:9px;
+ font:inherit;line-height:1.55;min-height:52px;transition:transform .15s ease,border-color .15s ease}
+.dg-alt:hover{transform:translateY(-1px);border-color:rgba(74,222,128,.55)}
+.dg-alt .letra{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;
+ background:rgba(255,255,255,.1);border:1px solid var(--line,rgba(167,243,208,.2))}
+.dg-alt.certa{border-color:#22c55e;background:rgba(34,197,94,.16)} .dg-alt.certa .letra{background:#22c55e;color:#052e16}
+.dg-alt.errada{border-color:#f87171;background:rgba(248,113,113,.13)} .dg-alt.errada .letra{background:#f87171;color:#450a0a}
+.dg-alt:disabled{cursor:default;opacity:.92}
+.dg-feedback{margin-top:16px;border-left:3px solid var(--amber,#fbbf24);background:rgba(251,191,36,.09);
+ border-radius:0 16px 16px 0;padding:14px 16px;line-height:1.65;color:var(--muted,#a9d6cb)}
+.dg-feedback b{color:var(--text,#f2fdf9)}
+.dg-score{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.dg-score .stat{flex:1 1 130px}
+.dg-flash{perspective:1200px;margin-top:16px}
+.dg-flash-in{position:relative;transition:transform .55s ease;transform-style:preserve-3d;min-height:300px}
+.dg-flash.virado .dg-flash-in{transform:rotateY(180deg)}
+.dg-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;
+ padding:26px;border:1px solid var(--line,rgba(167,243,208,.16));display:flex;flex-direction:column;overflow:auto;
+ background:linear-gradient(150deg,rgba(20,184,166,.30),rgba(10,46,44,.95) 62%)}
+.dg-face.verso{transform:rotateY(180deg);background:linear-gradient(150deg,rgba(180,83,9,.34),rgba(10,46,44,.95) 62%)}
+.dg-face .rotulo{color:var(--green2,#4ade80);font-size:12px;font-weight:850;letter-spacing:.15em;text-transform:uppercase}
+.dg-face .texto{font-size:clamp(20px,4.6vw,28px);line-height:1.45;font-weight:750;margin:auto 0}
+.dg-face .texto.pequeno{font-size:17.5px;font-weight:600;line-height:1.65}
+.dg-face .dica{color:var(--muted,#a9d6cb);font-size:13.5px}
+.dg-lei{border:1px solid var(--line,rgba(167,243,208,.16));border-radius:20px;padding:18px;margin-top:14px;
+ background:rgba(255,255,255,.045);line-height:1.65;color:var(--muted,#a9d6cb)}
+.dg-lei b{color:var(--text,#f2fdf9)} .dg-lei h3{color:var(--text,#f2fdf9);margin:0 0 8px;font-size:19px}
+.dg-aula-card{border-radius:26px;padding:24px;margin-top:18px;border:1px solid rgba(251,191,36,.45);
+ background:linear-gradient(145deg,rgba(180,83,9,.42),rgba(6,38,38,.95) 62%);box-shadow:0 18px 44px rgba(0,0,0,.35)}
+.dg-aula-card h3{font-size:clamp(24px,5vw,36px);margin:8px 0;line-height:1.12}
+.dg-aula-card p{color:var(--muted,#a9d6cb);line-height:1.65;max-width:760px}
+.dg-capitulos{border:1px solid var(--line,rgba(167,243,208,.16));border-radius:20px;padding:16px 18px;margin:18px 0 6px;
+ background:rgba(255,255,255,.045)}
+.dg-capitulos h2{font-size:21px;margin:0 0 4px}.dg-capitulos p{color:var(--muted,#a9d6cb);margin:0 0 12px;line-height:1.55;font-size:14px}
+.dg-cap{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line,rgba(167,243,208,.14));
+ color:inherit;font:inherit;padding:12px 4px;min-height:50px;line-height:1.45}
+.dg-cap .n{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;
+ background:rgba(34,197,94,.16);color:var(--green2,#4ade80)}
+.dg-cap.atual{background:rgba(20,184,166,.14);border-radius:12px}
+.dg-extra-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.dg-doc{margin-top:12px;border-left:3px solid var(--teal,#14b8a6);background:rgba(20,184,166,.09);
+ border-radius:0 14px 14px 0;padding:11px 14px;color:var(--muted,#a9d6cb);font-size:14px;line-height:1.6}
+.dg-doc b{color:var(--green2,#4ade80);display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px}
+.dg-continue-extra{margin-top:14px;display:grid;gap:8px;color:var(--muted,#a9d6cb);line-height:1.55;font-size:14.5px}
+.dg-continue-extra b{color:var(--text,#f2fdf9)}
+@media(min-width:760px){.dg-flash-in{min-height:340px}.dg-q{padding:26px}}
+@media(max-width:639px){.dg-face{padding:20px}.dg-q{padding:17px}.dg-q .stem{font-size:16.5px}}
+@media(prefers-reduced-motion:reduce){.dg-flash-in,.section{transition:none;animation:none}}
+
+
+/* ===== Refinamento 22/12/2026: fundo preto estilo Spotify + pause limpo =====
+   Padrões de referência (só ideias, nada copiado): canvas quase preto #121212,
+   superfícies #181818/#282828, verde único de ação #1ed760, botão circular de
+   play, navegação inferior escura com blur, mini-player acima da navegação.
+   Ver REFERENCIAS-UX.md. */
+:root{--bg:#000;--bg2:#121212;--surface:#181818;--surface2:#282828;
+ --line:rgba(255,255,255,.12);--text:#fff;--muted:#b3b3b3;--muted2:#a7a7a7;
+ --green:#1ed760;--green2:#1ed760;--teal:#1ed760}
+body{background:linear-gradient(180deg,#1a1a1a 0,#121212 240px,#000 720px) fixed,#000;
+ -webkit-tap-highlight-color:transparent}
+.card,.exam,.continue,.dg-q,.dg-capitulos,.dg-lei{background-color:#181818;
+ border-color:rgba(255,255,255,.09);transition:background-color .2s ease,transform .2s ease}
+.card:hover,.exam:hover{background-color:#282828}
+.bottomnav{background:rgba(0,0,0,.92);border-top:1px solid rgba(255,255,255,.1)}
+.bottomnav button.on,.bottomnav a.on{color:#fff;background:rgba(255,255,255,.1)}
+.player{background:rgba(24,24,24,.97);border-top:1px solid rgba(255,255,255,.1)}
+.apostila-drawer{background:#121212}
+.chip.on,.speed.on{background:#fff;color:#000;border-color:#fff}
+.btn{background:var(--green);color:#000}
+.btn:hover{background:#1fdf64}
+.btn.soft,.btn.ghost{background:rgba(255,255,255,.09);color:#fff}
+.progress i,.ep .bar i{background:var(--green)}
+input[type=range]{accent-color:var(--green)}
+.ep:hover{background:rgba(255,255,255,.07)}
+.ep.active{background:rgba(30,215,96,.13)}
+.empty,.empty-msg{border:1px dashed rgba(255,255,255,.22);border-radius:18px;
+ padding:26px;text-align:center;color:var(--muted);line-height:1.55;background:#181818}
+
+/* Botão play/pause: círculo verde inteiro nos dois estados.
+   Corrige o "quadradinho amarelo atrás" ao pausar: sem aparência padrão do
+   navegador, sem outline quadrado de foco (o :focus-visible global usa
+   border-radius:8px e desenhava um quadrado ao redor do círculo), ícone
+   preto legível sobre o verde, tocando ou pausado. */
+.play-main,.ctrl.main{-webkit-appearance:none;appearance:none;border:0;border-radius:50%;
+ background:var(--green);color:#000;display:grid;place-items:center;flex:none;
+ box-shadow:0 8px 24px rgba(0,0,0,.5);outline:none;
+ transition:transform .15s ease,background-color .15s ease}
+.play-main svg,.ctrl.main svg{fill:#000;stroke:none;display:block}
+.play-main:hover,.ctrl.main:hover{background:#1fdf64;transform:scale(1.05)}
+.play-main:active,.ctrl.main:active{transform:scale(.96);background:var(--green)}
+.play-main:focus-visible,.ctrl.main:focus-visible{outline:none;border-radius:50%;
+ box-shadow:0 0 0 3px #000,0 0 0 6px var(--green)}
+.play-main.is-playing,.ctrl.main.is-playing{background:var(--green);color:#000}
+.play-main.is-paused,.ctrl.main.is-paused{background:var(--green);color:#000}
+.ctrl{-webkit-appearance:none;appearance:none;outline:none}
+.ctrl:focus-visible,.chip:focus-visible,.speed:focus-visible,.dg-cap:focus-visible{
+ outline:none;box-shadow:0 0 0 2px #000,0 0 0 4px var(--green)}
+@media(max-width:759px){.player{border-radius:18px 18px 0 0}}
+@media(prefers-reduced-motion:reduce){.play-main,.ctrl.main,.card,.exam{transition:none}}

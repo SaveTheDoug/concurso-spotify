@@ -1,0 +1,382 @@
+/* Plataforma DG Concursos — camada extra (22/12/2026).
+   Questões reais (dados-questoes.js), Revisão, série Aulas, capas ilustradas,
+   continuar de onde parou, documentos do dia da prova e capítulos nos players.
+   Não apaga nem substitui áudios/apostilas atuais. Filtros seguem só em Áudios/Apostilas. */
+"use strict";
+(function(){
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+ set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const ART={"Câmara dos Deputados":"§","SP Águas":"≋","IPA-SP":"❦","Jandira":"♣","CETESB":"⚙","TJ-SP":"⚖",
+ "Receita Federal":"%","Extrema/MG":"△","ANPD":"🔒"};
+function decorateCovers(){
+ $$(".card .cover,.hero .cover").forEach(c=>{
+  if(c.dataset.art)return;
+  const t=(c.querySelector("b,strong")||{}).textContent||"";
+  c.dataset.art=ART[t.trim()]||"DG";
+ });
+}
+new MutationObserver(decorateCovers).observe(document.body,{childList:true,subtree:true});
+decorateCovers();
+
+/* ---------- Players: capítulos por bloco, marcar ouvido, baixar, ±15s ---------- */
+const audio=$("#audio");
+if(audio&&$("#list")){
+ /* Estado play/pause limpo e acessível: círculo verde inteiro nos dois
+    estados, aria-label/aria-pressed certos e sem foco quadrado residual
+    depois do toque (clique com mouse/dedo tira o foco; teclado mantém). */
+ const playBtns=[$("#play"),$("#heroPlay")].filter(Boolean);
+ const syncPlayState=()=>{
+  const playing=!audio.paused&&!audio.ended;
+  playBtns.forEach(b=>{
+   b.classList.toggle("is-playing",playing);
+   b.classList.toggle("is-paused",!playing);
+   b.setAttribute("aria-pressed",playing?"true":"false");
+   b.setAttribute("aria-label",playing?"Pausar episódio":"Ouvir episódio");
+   b.title=playing?"Pausar":"Ouvir";
+  });
+  document.body.classList.toggle("dg-playing",playing);
+ };
+ ["play","pause","ended","emptied"].forEach(ev=>audio.addEventListener(ev,syncPlayState));
+ playBtns.forEach(b=>b.addEventListener("click",e=>{if(e.detail>0)b.blur()}));
+ syncPlayState();
+ const fwd=$("#fwd30");
+ if(fwd){fwd.textContent="+15";fwd.setAttribute("aria-label","Avançar 15 segundos");
+  fwd.onclick=()=>{audio.currentTime=Math.min(audio.duration||0,audio.currentTime+15)};}
+ const slug=(document.title||"").toLowerCase().includes("sp águas")?"sp-aguas":
+   location.pathname.split("/").pop().replace(".html","");
+ const head=$(".section-head");
+ if(head){
+  const box=document.createElement("div");box.className="dg-capitulos";
+  box.innerHTML=`<h2>Capítulos desta playlist</h2>
+   <p>Cada bloco da apostila é um capítulo. Os episódios atuais não têm marcação interna de tempo,
+   então o capítulo abre o episódio do bloco e retoma de onde você parou nele.</p>
+   <div id="dgCaps"></div>
+   <div class="dg-extra-actions">
+    <button type="button" class="btn" id="dgMark">✓ Marcar episódio atual como ouvido</button>
+    <a class="btn" id="dgDl" href="#" download>⬇ Baixar episódio atual (offline)</a>
+    <button type="button" class="btn" id="dgDlAll">⬇ Baixar playlist inteira</button>
+    <a class="btn" href="index.html#questoes">Questões reais</a>
+    <a class="btn" href="index.html#revisao">Revisão</a>
+    <a class="btn" href="index.html#aulas">Série Aulas</a>
+   </div>`;
+  head.before(box);
+  const renderCaps=()=>{
+   const rows=$$("#list .ep");
+   $("#dgCaps").innerHTML=rows.map((r,i)=>{
+    const t=(r.querySelector("h3")||{}).textContent||("Bloco "+(i+1));
+    const d=(r.querySelector(".dur")||{}).textContent||"";
+    return `<button type="button" class="dg-cap ${r.classList.contains("active")?"atual":""}" data-cap="${i}">
+     <span class="n">${i+1}</span><span style="flex:1">${esc(t.replace(/comece aqui|✓ concluído/g,"").trim())}</span>
+     <span>${esc(d)}</span></button>`}).join("");
+   $$("#dgCaps [data-cap]").forEach(b=>b.onclick=()=>{
+    const r=$$("#list .ep")[+b.dataset.cap];if(r){r.click();window.scrollTo({top:0,behavior:"smooth"})}});
+   const dl=$("#dgDl");const cur=$("#list .ep.active .dl")||$("#list .ep .dl");
+   if(cur)dl.href=cur.getAttribute("href");
+  };
+  new MutationObserver(renderCaps).observe($("#list"),{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+  renderCaps();
+  $("#dgMark").onclick=()=>{
+   let p={eps:{},last:null};
+   try{p=JSON.parse(store.get("cs:progress:"+slug)||JSON.stringify(p))}catch(e){}
+   const active=$("#list .ep.active")||$("#list .ep");
+   const title=active?(active.querySelector("h3")||{}).textContent:"";
+   const m=/Bloco\s+(\d+)/.exec(title||"");const block=m?+m[1]:1;
+   const cur=p.eps[block]||{pos:0,dur:audio.duration||0,done:false};
+   cur.done=!cur.done;if(cur.done)cur.pos=cur.dur||audio.duration||cur.pos;
+   p.eps[block]=cur;store.set("cs:progress:"+slug,JSON.stringify(p));
+   $("#dgMark").textContent=cur.done?"✓ Ouvido — toque para desmarcar":"✓ Marcar episódio atual como ouvido";
+   const st=$("#status");if(st)st.textContent=cur.done?"Episódio marcado como ouvido. Recarregue para ver o progresso atualizado na lista.":"Marca de ouvido retirada.";
+  };
+  $("#dgDlAll").onclick=()=>{
+   const links=$$("#list .ep .dl").map(a=>a.getAttribute("href"));
+   links.forEach((href,i)=>setTimeout(()=>{
+    const a=document.createElement("a");a.href=href;a.download="";document.body.appendChild(a);a.click();a.remove();
+   },i*900));
+   const st=$("#status");if(st)st.textContent="Baixando "+links.length+" episódios, um de cada vez. Se o navegador pedir permissão para vários downloads, aceite.";
+  };
+ }
+ return; /* páginas de player param aqui */
+}
+
+/* ---------- Página inicial / abas ---------- */
+if(!$(".main"))return;
+const ICON={questoes:'<path d="M9 9a3 3 0 1 1 4.6 2.3c-.9.5-1.6 1-1.6 2.2"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/><circle cx="12" cy="12" r="9"/>',
+ revisao:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13M9 7h6M9 11h4"/>',
+ aulas:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l5 2.5-5 2.5zM8 21h8"/>'};
+const icon=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+const main=$(".main"),footer=main.querySelector("footer");
+function addSection(id,html){
+ const s=document.createElement("section");s.className="section";s.dataset.s=id;s.innerHTML=html;
+ main.insertBefore(s,footer);return s;
+}
+/* Série Aulas: piloto entra aqui quando o MP3 estiver publicado.
+   Para publicar: suba o MP3 e acrescente o episódio em DG_AULAS abaixo. */
+const DG_AULAS=[
+ // {titulo:"SP Águas · Aula 1 — ...",src:"audio-aulas/sp-aguas-aula-01.mp3",dur:"",desc:""}
+];
+addSection("aulas",`
+ <p class="eyebrow">Nova série · aula longa de professor</p>
+ <h1>Aulas</h1>
+ <p class="lead">Série separada dos podcasts atuais, que continuam onde estão. Aqui cada episódio é uma aula
+ construída, com começo, meio e fim: introdução do tema, aprofundamento em ordem, exemplos, questão real
+ comentada, revisão e fechamento ligando com a próxima aula. Fontes de universidade pública, Embrapa, lei e
+ material de concurso.</p>
+ <div class="dg-aula-card">
+  <p class="eyebrow">Piloto · SP Águas</p>
+  <h3>Aula piloto da SP Águas em produção</h3>
+  <p>Gestão Ambiental e Recursos Hídricos, a prova mais importante da sua lista. O episódio piloto já foi gravado; quando o arquivo
+  estiver publicado, ele aparece aqui para você ouvir e julgar o formato antes de replicar para o resto.</p>
+  ${DG_AULAS.length?DG_AULAS.map(a=>`<div class="dg-lei"><b>${esc(a.titulo)}</b> ${esc(a.dur||"")}
+    <p>${esc(a.desc||"")}</p><audio controls preload="metadata" src="${esc(a.src)}" style="width:100%"></audio>
+    <p><a href="${esc(a.src)}" download>⬇ Baixar para ouvir offline</a></p></div>`).join("")
+   :`<p><strong>Status:</strong> piloto gravado, aguardando a publicação do arquivo de áudio. Nada dos podcasts atuais foi apagado.</p>`}
+ </div>
+ <h2>Como a aula é montada</h2>
+ <div class="dg-lei"><h3>Estrutura fixa de cada aula</h3>
+  Abertura com o tema e por que cai na prova · mapa do que será visto · explicação do simples para o difícil ·
+  exemplo concreto da área · questão real comentada com fonte · revisão do que importa · fechamento e ponte
+  para a próxima aula.</div>`);
+
+/* Questões reais */
+const QS=window.DG_QUESTOES||[];
+addSection("questoes",`
+ <p class="eyebrow">Questões reais das apostilas DG</p>
+ <h1>Questões</h1>
+ <p class="lead">${QS.length} questões reais extraídas das seis apostilas, com a fonte de cada uma.
+ Responda primeiro: o gabarito comentado só aparece depois da sua resposta. Questão discursiva continua na apostila.</p>
+ <div class="dg-tools">
+  <select class="dg-select" id="qConcurso" aria-label="Filtrar por concurso">
+   <option value="">Todos os concursos</option>
+   ${[...new Set(QS.map(q=>q.concurso))].map(c=>`<option>${esc(c)}</option>`).join("")}
+  </select>
+  <button type="button" class="chip" id="qShuffle">Embaralhar</button>
+  <button type="button" class="chip" id="qReset">Zerar placar</button>
+ </div>
+ <div class="dg-score" id="qScore"></div>
+ <div id="qBox"></div>`);
+let qList=QS.slice(),qIdx=0,qAnswered={};
+try{qAnswered=JSON.parse(store.get("dg:questoes")||"{}")}catch(e){}
+function qSave(){store.set("dg:questoes",JSON.stringify(qAnswered))}
+function qRender(){
+ const box=$("#qBox");if(!box)return;
+ const done=Object.keys(qAnswered).length,certas=Object.values(qAnswered).filter(Boolean).length;
+ $("#qScore").innerHTML=`
+  <div class="stat"><b>${done}</b><span>respondidas</span></div>
+  <div class="stat"><b>${certas}</b><span>acertos</span></div>
+  <div class="stat"><b>${done?Math.round(certas/done*100):0}%</b><span>de aproveitamento</span></div>
+  <div class="stat"><b>${qList.length}</b><span>questões neste filtro</span></div>`;
+ if(!qList.length){box.innerHTML=`<div class="empty-msg">Nenhuma questão neste filtro.</div>`;return}
+ if(qIdx>=qList.length)qIdx=0;
+ const q=qList[qIdx],key=q.slug+"|"+q.fonte+"|"+q.stem.slice(0,60);
+ const opts=q.alts&&q.alts.length?q.alts.map((a,i)=>[String.fromCharCode(65+i),a])
+   :(q.ans==="Certo"||q.ans==="Errado"?[["Certo","Certo"],["Errado","Errado"]]
+   :["A","B","C","D","E"].map(l=>[l,"Alternativa "+l+" (texto completo na apostila)"]));
+ box.innerHTML=`<article class="dg-q">
+  <div class="fonte">${esc(q.concurso)} · Questão real · ${esc(q.fonte)}</div>
+  <p class="stem">${esc(q.stem)}</p>
+  <div id="qAlts">${opts.map(o=>`<button type="button" class="dg-alt" data-ans="${esc(o[0])}">
+    <span class="letra">${esc(o[0]==="Certo"?"C":o[0]==="Errado"?"E":o[0])}</span><span>${esc(o[1])}</span></button>`).join("")}</div>
+  <div id="qFeed"></div>
+  <div class="dg-extra-actions">
+   <button type="button" class="btn soft" id="qPrev">← Anterior</button>
+   <span class="pill" style="align-self:center">Questão ${qIdx+1} de ${qList.length}</span>
+   <button type="button" class="btn" id="qNext">Próxima →</button>
+  </div></article>`;
+ $$("#qAlts .dg-alt").forEach(b=>b.onclick=()=>{
+  const acertou=b.dataset.ans===q.ans;
+  qAnswered[key]=acertou;qSave();
+  $$("#qAlts .dg-alt").forEach(x=>{x.disabled=true;
+   if(x.dataset.ans===q.ans)x.classList.add("certa");
+   else if(x===b)x.classList.add("errada")});
+  $("#qFeed").innerHTML=`<div class="dg-feedback"><b>${acertou?"Você acertou.":"Você errou."} Gabarito: ${esc(q.ans)}.</b><br>
+   ${esc(q.comment||"Comentário completo no gabarito do capítulo, na apostila.")}</div>`;
+  const done2=Object.keys(qAnswered).length,certas2=Object.values(qAnswered).filter(Boolean).length;
+  $("#qScore").children[0].querySelector("b").textContent=done2;
+  $("#qScore").children[1].querySelector("b").textContent=certas2;
+  $("#qScore").children[2].querySelector("b").textContent=(done2?Math.round(certas2/done2*100):0)+"%";
+ });
+ $("#qPrev").onclick=()=>{qIdx=(qIdx-1+qList.length)%qList.length;qRender()};
+ $("#qNext").onclick=()=>{qIdx=(qIdx+1)%qList.length;qRender()};
+}
+const qSel=$("#qConcurso");
+if(qSel){
+ qSel.onchange=()=>{qList=qSel.value?QS.filter(q=>q.concurso===qSel.value):QS.slice();qIdx=0;qRender()};
+ $("#qShuffle").onclick=()=>{qList=qList.slice().sort(()=>Math.random()-.5);qIdx=0;qRender()};
+ $("#qReset").onclick=()=>{qAnswered={};qSave();qRender()};
+ qRender();
+}
+
+/* Revisão: flashcards + lei seca a partir dos dados reais do painel/apostilas */
+const CARDS=[
+["SP Águas","Quais são os mínimos da prova objetiva e da discursiva?","8 de 20 nas gerais, 20 de 50 nas específicas e 10 pontos em cada discursiva. A discursiva é corrigida só até o 236º da ênfase."],
+["SP Águas · Lei seca","Lei nº 9.433/1997, art. 1º: como a água é tratada?","Bem de domínio público, recurso natural limitado e dotado de valor econômico. Em escassez, o uso prioritário é o consumo humano e a dessedentação de animais."],
+["SP Águas · Lei seca","Lei nº 9.433/1997: qual é a unidade territorial de planejamento?","A bacia hidrográfica. É ela que organiza comitês, planos de bacia, outorga e cobrança."],
+["SP Águas","Retificação de 17/12/2026: o que mudou?","Inscrições até 21/12/2026 às 18h e pagamento até 22/12/2026. O conteúdo mudou só na ênfase Direito e Regulação Econômica; Gestão Ambiental e Recursos Hídricos ficou igual e a prova segue em 31/01/2027."],
+["Câmara","Como funciona a pontuação da objetiva Cebraspe?","180 itens certo ou errado: uma errada anula uma certa e item em branco vale zero. Mínimos de 18 nos básicos, 27 nos específicos e 54 no total."],
+["Câmara","Como é a discursiva e qual o mínimo?","2 questões de até 20 linhas valendo 15 pontos cada e peça técnica de até 50 linhas valendo 30. Mínimo de 30 pontos, com correção só até o 62º de cada lista."],
+["IPA-SP","Quais os mínimos da objetiva e da dissertativa?","195 pontos na objetiva, de 390, e 155 na dissertativa, de 310. Títulos valem até 300 e são classificatórios."],
+["IPA-SP","Qual a ressalva do cargo de Pesquisador?","40 horas com dedicação exclusiva, o que pode conflitar com a DG Engenharia. São 5 vagas no Jardim Botânico e 5 no Horto Florestal."],
+["Jandira","Qual o formato da prova?","50 questões em 3 horas, todas com o mesmo valor, sem discursiva. Mínimo de 50 pontos, ou seja, 25 acertos."],
+["CETESB","O que a retificação trocou no conteúdo?","Saem as NBR 7229/93 e 13969/97 e entra a NBR 17076/2024. A prova foi remarcada para 07/03/2027, à tarde."],
+["CETESB","Como a nota é montada?","Básicos com peso 1, específicos com peso 2 e redação de 20 a 30 linhas valendo metade da nota final. Mínimos de 5 nas objetivas e 5 na redação."],
+["TJ-SP","Quais os mínimos do Escrevente?","50% em Português, 50% em Direito, nota 5 no total e 24 pontos na redação. Caneta permitida: preta ou azul-escura."],
+["TJ-SP · Lei seca","Onde ficam os artigos que caem em Direito?","No edital, artigo por artigo: Penal, Processo Penal, Processo Civil, Constitucional, Administrativo e normas do TJ-SP. A apostila separa a lei seca em caixa própria por capítulo."],
+["Revisão geral","Quais matérias rendem em várias provas ao mesmo tempo?","Português e Informática aparecem nas seis. Administração Pública e Direito Administrativo aparecem em cinco. Raciocínio e Matemática, em quatro."],
+["Não inscritos","Qual o conflito de 18/04/2027?","ANPD e Extrema/MG têm prova no mesmo dia. Se entrar nos dois, terá que escolher um. ANPD inscreve de 28/12/2026 a 25/01/2027; Extrema, de 10/02 a 11/03/2027."],
+["Não inscritos","Receita Federal: qual cargo é mais realista?","Analista-Tributário, com 116 vagas e R$ 12.735,99. Auditor paga R$ 22.921,71, mas são 30 vagas e conteúdo específico mais pesado. Inscrições até 04/02/2027 às 16h."]
+];
+addSection("revisao",`
+ <p class="eyebrow">Flashcards e lei seca</p>
+ <h1>Revisão</h1>
+ <p class="lead">Cartões montados a partir dos dados reais do painel e das apostilas. Toque no cartão para virar,
+ marque se sabia ou não e avance. O placar fica salvo neste navegador.</p>
+ <div class="dg-tools">
+  <select class="dg-select" id="rFiltro" aria-label="Filtrar cartões">
+   <option value="">Todos os temas</option>
+   ${[...new Set(CARDS.map(c=>c[0].split(" ·")[0]))].map(c=>`<option>${esc(c)}</option>`).join("")}
+  </select>
+  <button type="button" class="chip" id="rShuffle">Embaralhar</button>
+ </div>
+ <div class="dg-score" id="rScore"></div>
+ <div class="dg-flash" id="rFlash" role="button" tabindex="0" aria-label="Cartão de revisão, toque para virar"></div>
+ <div class="dg-extra-actions">
+  <button type="button" class="btn soft" id="rNao">Não sabia</button>
+  <button type="button" class="btn" id="rSim">Sabia ✓</button>
+  <button type="button" class="btn soft" id="rNext">Próximo →</button>
+ </div>
+ <h2>Lei seca e pontos que caem</h2>
+ <div class="dg-lei"><h3>Águas · Lei nº 9.433/1997</h3>
+  <b>Art. 1º</b> — água é bem de domínio público, recurso limitado e com valor econômico; prioridade em escassez
+  para consumo humano e dessedentação. <b>Instrumentos</b> — planos de recursos hídricos, enquadramento, outorga,
+  cobrança pelo uso e sistema de informações. <b>Unidade de planejamento</b> — a bacia hidrográfica.</div>
+ <div class="dg-lei"><h3>Meio ambiente · CF, art. 225</h3>
+  Todos têm direito ao meio ambiente ecologicamente equilibrado. Condutas lesivas sujeitam infratores, pessoas
+  físicas ou jurídicas, a sanções penais e administrativas, independentemente da obrigação de reparar o dano.
+  Quem explora recursos minerais deve recuperar a área degradada conforme solução exigida pelo órgão público.</div>
+ <div class="dg-lei"><h3>Onde está a lei seca completa</h3>
+  Cada apostila traz a lei seca em caixa separada por capítulo, sem comentário misturado, para você reler o texto
+  literal antes da prova. Abra a apostila ao lado do áudio e use a busca de página do visualizador.</div>`);
+let rList=CARDS.slice(),rIdx=0,rState={};
+try{rState=JSON.parse(store.get("dg:revisao")||"{}")}catch(e){}
+function rRender(){
+ const el=$("#rFlash");if(!el||!rList.length)return;
+ if(rIdx>=rList.length)rIdx=0;
+ const c=rList[rIdx];
+ const sab=Object.values(rState).filter(Boolean).length,tot=Object.keys(rState).length;
+ $("#rScore").innerHTML=`
+  <div class="stat"><b>${rIdx+1} de ${rList.length}</b><span>cartão atual</span></div>
+  <div class="stat"><b>${sab}</b><span>marcados como sabia</span></div>
+  <div class="stat"><b>${tot-sab}</b><span>para revisar de novo</span></div>`;
+ el.classList.remove("virado");
+ el.innerHTML=`<div class="dg-flash-in">
+  <div class="dg-face"><span class="rotulo">${esc(c[0])}</span>
+   <p class="texto">${esc(c[1])}</p><span class="dica">Toque para ver a resposta</span></div>
+  <div class="dg-face verso"><span class="rotulo">Resposta · ${esc(c[0])}</span>
+   <p class="texto pequeno">${esc(c[2])}</p><span class="dica">Toque para voltar à pergunta</span></div></div>`;
+}
+const rFlash=$("#rFlash");
+if(rFlash){
+ const virar=()=>rFlash.classList.toggle("virado");
+ rFlash.onclick=virar;
+ rFlash.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();virar()}};
+ const marcar=v=>{rState[rList[rIdx][1]]=v;store.set("dg:revisao",JSON.stringify(rState));
+  rIdx=(rIdx+1)%rList.length;rRender()};
+ $("#rSim").onclick=()=>marcar(true);
+ $("#rNao").onclick=()=>marcar(false);
+ $("#rNext").onclick=()=>{rIdx=(rIdx+1)%rList.length;rRender()};
+ $("#rShuffle").onclick=()=>{rList=rList.slice().sort(()=>Math.random()-.5);rIdx=0;rRender()};
+ $("#rFiltro").onchange=e=>{const v=e.target.value;
+  rList=v?CARDS.filter(c=>c[0].startsWith(v)):CARDS.slice();rIdx=0;rRender()};
+ rRender();
+}
+
+/* Navegação com as abas novas (mantém as quatro originais e a ordem) */
+const EXTRA_TABS=[["questoes","Questões"],["revisao","Revisão"],["aulas","Aulas"]];
+function rebuildNav(){
+ $$("#bottomNav,#sideNav").forEach(nav=>{
+  EXTRA_TABS.forEach(([id,label])=>{
+   if(nav.querySelector(`[data-tab="${id}"]`))return;
+   const b=document.createElement("button");b.dataset.tab=id;
+   b.innerHTML=icon(id)+`<span>${label}</span>`;
+   const apo=nav.querySelector('[data-tab="apostilas"]');
+   if(apo)apo.before(b);else nav.appendChild(b);
+  });
+ });
+}
+rebuildNav();
+function showTab(id){
+ $$(".section").forEach(s=>s.classList.toggle("on",s.dataset.s===id));
+ $$("[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));
+ history.replaceState(null,"","#"+id);
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+document.addEventListener("click",e=>{
+ const t=e.target.closest("[data-tab]");
+ if(t&&EXTRA_TABS.some(x=>x[0]===t.dataset.tab)){showTab(t.dataset.tab)}
+});
+const startHash=location.hash.slice(1);
+if(EXTRA_TABS.some(x=>x[0]===startHash))showTab(startHash);
+
+/* Continuar de onde parou: último áudio + página da apostila + próximo tema */
+const EP_TITLES={
+ "camara":["Língua Portuguesa","Inglês, TI e Dados","Direito Administrativo","Constitucional e Regimento","Linguística","Fala, Transcrição e IA","Processo Legislativo e Ciência Política","Discursiva e Estratégia"],
+ "sp-aguas":["Política e Governança Ambiental","Águas, Ecossistemas e Bacias","Geoprocessamento e Sensoriamento Remoto","Qualidade, Poluição e Infrações","Hidrologia e Mudanças Climáticas","Discursivas e Revisão Final"],
+ "ipa-sp":["Vegetação de São Paulo e Degradação","Legislação Ambiental da Restauração","Teorias Ecológicas e Serviços Ecossistêmicos","Conceitos, Metas e Indicadores","Técnicas e Escolha de Espécies","Gerais e Dissertativa"],
+ "jandira":["Português","Matemática","Informática","Ecologia, Solos e Geotecnologias","Plantios, Arborização e Recuperação","Legislação e Licenciamento em SP"],
+ "cetesb":["Básicos","Licenciamento, AIA e Legislação","Biodiversidade, Vegetação, APP, RL e CAR","Resíduos, Água, Efluentes e NBR 17076","Emissões, Clima, Risco e Solos","Planejamento, SIG e Geoprocessamento","Redação e Revisão Final"],
+ "tj-sp":["Português","Direito Penal e Processual Penal","Direito Processual Civil","Constitucional, Administrativo e Legislação TJ-SP","Atualidades e Matemática","Informática","Raciocínio Lógico e Redação"]};
+const BOOKS={"camara":"apostila-camara.pdf","sp-aguas":"apostila.pdf","ipa-sp":"apostila-ipa-sp.pdf",
+ "jandira":"apostila-jandira.pdf","cetesb":"apostila-cetesb.pdf","tj-sp":"apostila-tj-sp.pdf"};
+function enrichContinue(){
+ const box=$("#continueBox .continue");if(!box||box.querySelector(".dg-continue-extra"))return;
+ let best=null;
+ Object.keys(EP_TITLES).forEach(slug=>{
+  try{const p=JSON.parse(store.get("cs:progress:"+slug)||"null");
+   if(p&&p.last&&(!best||(p.last.at||0)>(best.at||0)))best={slug,...p.last,eps:p.eps||{}}}catch(e){}
+ });
+ const lines=[];
+ if(best){
+  const nome=best.title||("Bloco "+best.block);
+  lines.push(`<span>Último áudio: <b>${esc(nome)}</b>${best.pos?` · parou em ${Math.floor(best.pos/60)} min`:""}</span>`);
+  const titles=EP_TITLES[best.slug]||[];
+  const nextIdx=titles.findIndex((t,i)=>!(best.eps[i+1]&&best.eps[i+1].done));
+  if(nextIdx>=0)lines.push(`<span>Próximo tema sugerido: <b>Bloco ${nextIdx+1} — ${esc(titles[nextIdx])}</b></span>`);
+  const page=store.get("dg-pdf-page:"+(BOOKS[best.slug]||""));
+  if(page&&+page>1)lines.push(`<span>Apostila: você parou na <b>página ${esc(page)}</b> e ela reabre ali.</span>`);
+ }else{
+  lines.push(`<span>Quando você ouvir um episódio ou abrir uma apostila, esta área mostra o último áudio,
+   a página onde parou e o próximo tema sugerido.</span>`);
+ }
+ const div=document.createElement("div");div.className="dg-continue-extra";
+ div.innerHTML=lines.join("");box.appendChild(div);
+}
+new MutationObserver(enrichContinue).observe(document.body,{childList:true,subtree:true});
+enrichContinue();
+
+/* Painel: documento e dia da prova em cada card de concurso */
+const DOCS={
+ "Câmara dos Deputados":"Documento oficial com foto e caneta esferográfica de tinta preta. Endereço e horário exatos na consulta do Cebraspe prevista para 22/12/2026. Chegue cedo: são dois turnos no mesmo dia.",
+ "SP Águas":"Identidade original com foto, física ou digital em aplicativo oficial (RG, CNH, CREA, passaporte brasileiro ou carteira de trabalho). Não vale cópia, print, PDF, CPF ou título sem foto. Leve documento físico de reserva e caneta azul ou preta transparente. Endereço previsto para 25/01/2027.",
+ "IPA-SP":"Documento oficial com foto e caneta azul ou preta. Endereço na convocação da Vunesp. Objetiva e dissertativa no mesmo período, até 5 horas.",
+ "Jandira":"Documento oficial com foto e caneta azul ou preta. Endereço na convocação; prova em Jandira/SP ou cidade vizinha.",
+ "CETESB":"Documento oficial com foto e caneta azul ou preta. Endereço previsto para 05/02/2027. Prova remarcada para 07/03/2027, à tarde, com redação.",
+ "TJ-SP":"Documento oficial com foto e caneta preta ou azul-escura. Prova em Campinas/SP, endereço na convocação da Vunesp.",
+ "Receita Federal":"Ainda não inscrito. Se entrar: inscrições até 04/02/2027 às 16h na FGV, prova em capital, São Paulo/SP para você.",
+ "Extrema/MG":"Ainda não inscrito. Inscrições de 10/02/2027 às 16h a 11/03/2027 às 16h. Prova em Extrema/MG, de manhã, no mesmo dia da ANPD.",
+ "ANPD":"Ainda não inscrito. Inscrições de 28/12/2026 a 25/01/2027 no Cebraspe. Prova em capital, São Paulo/SP para você, no mesmo dia de Extrema/MG."};
+function addDocs(){
+ $$(".exam").forEach(card=>{
+  if(card.querySelector(".dg-doc"))return;
+  const nome=(card.querySelector("h3")||{}).textContent||"";
+  const txt=DOCS[nome.trim()];if(!txt)return;
+  const div=document.createElement("div");div.className="dg-doc";
+  div.innerHTML=`<b>Documento e dia da prova</b>${esc(txt)}`;
+  const actions=card.querySelector(".actions");
+  if(actions)actions.before(div);else card.appendChild(div);
+ });
+}
+new MutationObserver(addDocs).observe(document.body,{childList:true,subtree:true});
+addDocs();
+})();
