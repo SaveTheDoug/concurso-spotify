@@ -843,6 +843,14 @@ function rebuildNav(){
    const apo=nav.querySelector('[data-tab="apostilas"]');
    if(apo)apo.before(b);else nav.appendChild(b);
   });
+  if(nav.id==="sideNav"&&!nav.querySelector(".side-sec")){
+   const grupos=[["Estudar",["inicio","audios","aulas","apostilas"]],
+    ["Treinar",["questoes","revisao"]],["Acompanhar",["concursos"]]];
+   grupos.forEach(([nome,ids])=>{
+    const h=document.createElement("p");h.className="side-sec";h.textContent=nome;nav.appendChild(h);
+    ids.forEach(id=>{const b=nav.querySelector(`[data-tab="${id}"]`);if(b)nav.appendChild(b)});
+   });
+  }
  });
 }
 rebuildNav();
