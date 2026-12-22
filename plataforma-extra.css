@@ -977,3 +977,5 @@ body.dg-aulas-tocando .main{padding-bottom:calc(var(--nav-h,68px) + 96px + env(s
 /* Respiro final: nada fica atrás do mini-player */
 body.dg-mini-on .main{padding-bottom:calc(var(--nav-h,68px) + 132px + env(safe-area-inset-bottom))}
 @media(min-width:980px){body.dg-mini-on .main{padding-bottom:190px}.dg-mini{bottom:34px}}
+/* PC: só coluna lateral, sem barra inferior duplicada */
+@media(min-width:980px){.bottomnav{display:none!important}.dg-mini{bottom:16px}body.dg-mini-on .main{padding-bottom:120px}}
