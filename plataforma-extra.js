@@ -23,6 +23,19 @@ function setSlimExpanded(box,btn,open){
 function wireSlim(box,btn){
  if(!box||!btn)return;
  btn.addEventListener("click",()=>setSlimExpanded(box,btn,!box.classList.contains("dg-expanded")));
+ /* Clicar/tocar fora do painel expandido minimiza sem pausar.
+    pointerdown (antes do clique) para o toque num card/nav já
+    recolher o painel e a ação do alvo seguir normal. */
+ document.addEventListener("pointerdown",e=>{
+  if(!box.classList.contains("dg-expanded"))return;
+  let n=e.target;
+  while(n){if(n===box)return;n=n.parentNode||n.parent}
+  setSlimExpanded(box,btn,false);
+ });
+ document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&box.classList.contains("dg-expanded"))
+   setSlimExpanded(box,btn,false);
+ });
 }
 /* dg-seek-inicio */
 /* Barra de evolução grande (painel expandido dos 3 players): tocar num
@@ -420,7 +433,7 @@ const aulasSec=addSection("aulas",`
     <span class="dg-slim-thumb" id="aulasThumb" aria-hidden="true"></span>
     <span class="dg-slim-txt"><b id="aulasPlayerTitulo"></b>
      <span class="dg-slim-sub"><span id="aulasPlayerRotulo">Tocando agora</span> · <span id="aulasPlayerTempo"></span></span></span>
-    <span class="dg-slim-chev" aria-hidden="true">⌃</span>
+    <span class="dg-slim-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6.5l7.5 9h-15z"/></svg></span>
    </button>
    <button type="button" class="dg-slim-play" id="aulasPlay" aria-pressed="false" aria-label="Ouvir aula"></button>
   </div>
@@ -861,7 +874,7 @@ miniEl.innerHTML=`
    aria-controls="dgMiniPanel" aria-label="Expandir controles da aula">
    <span class="dg-mini-thumb dg-slim-thumb" id="dgMiniThumb" aria-hidden="true"></span>
    <span class="dg-mini-txt dg-slim-txt"><b id="dgMiniTitulo"></b><span id="dgMiniSub"></span></span>
-   <span class="dg-slim-chev" aria-hidden="true">⌃</span>
+   <span class="dg-slim-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6.5l7.5 9h-15z"/></svg></span>
   </button>
   <button type="button" class="dg-mini-play dg-slim-play" id="dgMiniPlay" aria-pressed="false" aria-label="Ouvir aula">
    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="dg-mini-ico-play" d="M8 5v14l11-7z"/>
