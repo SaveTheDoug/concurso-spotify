@@ -263,6 +263,12 @@ try{aulasProg=JSON.parse(store.get("dg:aulas-progress")||"{}")}catch(e){}
 const aulasSave=()=>store.set("dg:aulas-progress",JSON.stringify(aulasProg));
 let aulasFiltro="",aulasBusca="",aulasAtual=null;
 const fmtTempo=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const AULA_META={"sp-aguas":{data:"31/01",glifo:"≋",icone:'<path d="M12 3c3.2 4.2 6 7.4 6 10.6A6 6 0 0 1 6 13.6C6 10.4 8.8 7.2 12 3z"/>'},
+"camara":{data:"17/01",glifo:"§",icone:'<path d="M4 21h16M6 21V10M10 21V10M14 21V10M18 21V10M3 10l9-6 9 6z"/>'},
+"ipa-sp":{data:"14/02",glifo:"❦",icone:'<path d="M5 19C5 10 12 4 20 4c0 8-5 15-14 15"/><path d="M5 19c3-6 7-9 11-11"/>'},
+"jandira":{data:"21/02",glifo:"♣",icone:'<path d="M12 3l5 7h-3l4 6H6l4-6H7z"/><path d="M12 16v5"/>'},
+"cetesb":{data:"07/03",glifo:"⚙",icone:'<path d="M4 21V10l6 4v-4l6 4V6h4v15z"/><path d="M4 21h16"/>'},
+"tj-sp":{data:"14/03",glifo:"⚖",icone:'<path d="M12 4v16M7 20h10M12 6H5m7 0h7"/><path d="M5 6l-2.5 6a3.5 3.5 0 0 0 5 0zM19 6l-2.5 6a3.5 3.5 0 0 0 5 0z"/>'}};
 function aulasRender(){
  const lista=$("#aulasLista");if(!lista)return;
  const q=aulasBusca.trim().toLowerCase();
@@ -274,20 +280,32 @@ function aulasRender(){
    visiveis+=rows.length;
    if(!rows.length)return "";
    const ouvidas=g.aulas.filter(a=>aulasProg[a.id]&&aulasProg[a.id].done).length;
-   return `<h2 class="dg-aulas-grupo">${esc(g.nome)}
-     <span>${g.aulas.length} aulas · ${ouvidas} ouvida${ouvidas===1?"":"s"}</span></h2>
+   const gm=AULA_META[g.slug]||{data:"",glifo:"DG",icone:""};
+   return `<div class="dg-aulas-grupo"><h2>${esc(g.nome)}</h2>
+     <span class="pill count">${g.aulas.length} aulas</span>
+     <span class="pill">${ouvidas} ouvida${ouvidas===1?"":"s"}</span>
+     ${gm.data?`<span class="pill">Prova ${gm.data}</span>`:""}</div>
     <div class="dg-aulas-grid">${rows.map(a=>{
      const p=aulasProg[a.id]||{};
      const pct=p.done?100:(p.dur&&p.pos?Math.min(100,Math.round(p.pos/p.dur*100)):0);
-     return `<article class="dg-aula-item ${aulasAtual&&aulasAtual.id===a.id?"atual":""}" data-aula="${esc(a.id)}">
-      <div class="dg-aula-num" aria-hidden="true">${String(a.numero).padStart(2,"0")}</div>
+     return `<article class="dg-aula-item dg-aula-tile ${aulasAtual&&aulasAtual.id===a.id?"atual":""} ${p.done?"ouvida":""}" data-aula="${esc(a.id)}">
+      <div class="dg-aula-cover dg-capa-${esc(g.slug)}" style="background:${SLIM_CORES[g.slug]||""}" data-art="${esc(gm.glifo)}">
+       <span class="dg-aula-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24">${gm.icone}</svg></span>
+       <span class="dg-aula-cover-txt"><small>Aula ${String(a.numero).padStart(2,"0")}</small><b>${esc(g.nome)}</b></span>
+       ${p.done?'<span class="dg-aula-check" aria-label="Ouvida">✓</span>':""}
+      </div>
       <div class="dg-aula-corpo">
+       <div class="org">${esc(g.nome)} · Aula ${String(a.numero).padStart(2,"0")}</div>
        <h3>${esc(a.titulo)}</h3>
        ${a.tema?`<p>${esc(a.tema)}</p>`:""}
-       <span class="dg-aula-meta">${esc(a.duracao)}${p.done?" · ✓ ouvido":pct?` · parou em ${fmtTempo(p.pos)} (${pct}%)`:""}</span>
-       <span class="dg-aula-barra" aria-hidden="true"><i style="width:${pct}%"></i></span>
+       <div class="meta dg-aula-pills">
+        <span class="pill ready">${esc(a.duracao)}</span>
+        ${gm.data?`<span class="pill count">Prova ${gm.data}</span>`:""}
+        <span class="pill">${p.done?"✓ ouvido":pct?pct+"% ouvido":"Nova"}</span>
+       </div>
+       <span class="dg-aula-barra" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso da aula"><i style="width:${pct}%"></i></span>
        <div class="dg-aula-acoes">
-        <button type="button" class="btn" data-aulas-play="${esc(a.id)}">▶ ${pct&&!p.done?"Continuar":"Ouvir"}</button>
+        <button type="button" class="btn dg-aula-ouvir" data-aulas-play="${esc(a.id)}">▶ ${pct&&!p.done?"Continuar":"Ouvir"}</button>
         <button type="button" class="btn soft" data-pdf="${esc(a.acompanhamento)}"
          data-pdf-title="Acompanhamento · ${esc(g.nome)} · Aula ${a.numero}">Slides</button>
         <button type="button" class="btn soft" data-pdf="${esc(a.roteiro)}"
