@@ -728,17 +728,56 @@ addSection("revisao",`
   <button type="button" class="btn soft" id="rNext">Próximo →</button>
  </div>
  <h2>Lei seca e pontos que caem</h2>
- <details class="dg-lei"><summary>Águas · Lei nº 9.433/1997</summary><p>
-  <b>Art. 1º</b> — água é bem de domínio público, recurso limitado e com valor econômico; prioridade em escassez
-  para consumo humano e dessedentação. <b>Instrumentos</b> — planos de recursos hídricos, enquadramento, outorga,
-  cobrança pelo uso e sistema de informações. <b>Unidade de planejamento</b> — a bacia hidrográfica.</p></details>
- <details class="dg-lei"><summary>Meio ambiente · CF, art. 225</summary><p>
-  Todos têm direito ao meio ambiente ecologicamente equilibrado. Condutas lesivas sujeitam infratores, pessoas
-  físicas ou jurídicas, a sanções penais e administrativas, independentemente da obrigação de reparar o dano.
-  Quem explora recursos minerais deve recuperar a área degradada conforme solução exigida pelo órgão público.</p></details>
- <details class="dg-lei"><summary>Onde está a lei seca completa</summary><p>
-  Cada apostila traz a lei seca em caixa separada por capítulo, sem comentário misturado, para você reler o texto
-  literal antes da prova. Abra a apostila ao lado do áudio e use a busca de página do visualizador.</p></details>`);
+ <div id="rLei"></div>`);
+
+const LEI_SECA={
+"SP Águas":[
+["Águas · Lei nº 9.433/1997","<b>Art. 1º</b> — água é bem de domínio público, recurso limitado e com valor econômico; prioridade em escassez para consumo humano e dessedentação. <b>Instrumentos</b> — planos de recursos hídricos, enquadramento, outorga, cobrança pelo uso e sistema de informações. <b>Unidade de planejamento</b> — a bacia hidrográfica."],
+["São Paulo · Leis nº 7.663/1991 e 12.183/2005","A política estadual organiza a gestão por bacias e o sistema paulista de recursos hídricos. A Lei nº 12.183/2005 trata da <b>cobrança pela utilização dos recursos hídricos</b> de domínio do Estado, ligada a comitês, planos de bacia e aplicação dos recursos."],
+["Qualidade · CONAMA 357/2005 e 430/2011","A Resolução 357 classifica corpos de água e fixa padrões de qualidade conforme a classe e os usos. A 430 trata das <b>condições e padrões de lançamento de efluentes</b>. Banca gosta de trocar classe, uso e padrão."],
+["Meio ambiente · CF, art. 225","Todos têm direito ao meio ambiente ecologicamente equilibrado. Condutas lesivas sujeitam infratores, pessoas físicas ou jurídicas, a sanções penais e administrativas, independentemente da obrigação de reparar o dano."]],
+"Câmara":[
+["Processo legislativo · CF, arts. 59 a 69","Espécies do art. 59: emendas à Constituição, leis complementares, leis ordinárias, leis delegadas, medidas provisórias, decretos legislativos e resoluções. <b>MP</b> exige relevância e urgência e tem vedações materiais no art. 62, §1º, como direito processual penal e civil."],
+["Comissões e Plenário · Regimento Interno","Revise competência das comissões, relatoria, votação, urgência, ordem do dia e papel da Mesa. Pegadinha clássica: acrescentar exigência que o Regimento não impõe, como condicionar voto de desempate do presidente da comissão a ele ser relator."],
+["Administração · CF, art. 37 e Lei nº 9.784/1999","Princípios expressos: legalidade, impessoalidade, moralidade, publicidade e eficiência. No processo administrativo federal, decore direitos do administrado, deveres, competência, impedimento, suspeição, prazos e anulação/revogação."],
+["Controle e direitos · CF, arts. 5º e 70 a 75","Art. 5º concentra direitos e garantias fundamentais. Fiscalização contábil, financeira, orçamentária, operacional e patrimonial é exercida pelo Congresso com auxílio do TCU, nos termos dos arts. 70 a 75."]],
+"IPA-SP":[
+["Vegetação nativa · Lei nº 12.651/2012","APP protege faixas marginais, encostas, topos de morro e outras áreas sensíveis. Reserva Legal é área no imóvel rural com função de assegurar uso econômico sustentável, conservação e reabilitação de processos ecológicos. Não confunda os dois institutos."],
+["Mata Atlântica · Lei nº 11.428/2006","Regula proteção, uso e supressão da vegetação nativa do Bioma Mata Atlântica, com regras por estágio de regeneração. Em restauração, estágio sucessional e espécies indicadoras mudam a leitura da área."],
+["Unidades de conservação · Lei nº 9.985/2000","SNUC separa <b>proteção integral</b>, de uso indireto dos recursos, e <b>uso sustentável</b>, que compatibiliza conservação com uso de parcela dos recursos. Decore categorias e objetivo de cada grupo."],
+["Política ambiental · Lei nº 6.938/1981","PNMA traz princípios, objetivos, instrumentos e o SISNAMA. Licenciamento, avaliação de impactos, padrões de qualidade e zoneamento ambiental são instrumentos centrais."]],
+"Jandira":[
+["Vegetação e APP · Lei nº 12.651/2012","Para Engenheiro Florestal municipal, domine APP, Reserva Legal, supressão de vegetação, recomposição e CAR. A largura da APP marginal varia conforme a largura do curso d'água."],
+["Licenciamento · Lei nº 6.938/1981 e CONAMA 237/1997","Licença prévia aprova localização e concepção, licença de instalação autoriza implantar e licença de operação autoriza funcionar. A competência acompanha impacto, localização e porte do empreendimento."],
+["Crimes e sanções · Lei nº 9.605/1998","Responsabilidade penal da pessoa jurídica convive com sanções administrativas e reparação civil. Em flora, atenção a corte, supressão, transporte e comercialização sem autorização."],
+["Meio ambiente urbano · CF, art. 225","Município atua na proteção ambiental e no ordenamento do solo. Arborização, áreas verdes, drenagem e ocupação de APP pedem leitura conjunta de plano diretor, lei de uso do solo e normas ambientais."]],
+"CETESB":[
+["Licenciamento · Lei nº 6.938/1981 e CONAMA 237/1997","LP, LI e LO têm objetos diferentes: viabilidade e localização, instalação e operação. Estudo ambiental exigido acompanha potencial de degradação; EIA/RIMA é para empreendimento de significativo impacto."],
+["Resíduos sólidos · Lei nº 12.305/2010","Ordem de prioridade: não geração, redução, reutilização, reciclagem, tratamento e disposição final ambientalmente adequada dos rejeitos. Logística reversa e responsabilidade compartilhada pelo ciclo de vida são pontos fortes."],
+["Saneamento · NBR 17076/2024","A retificação trocou as antigas NBR 7229/93 e 13969/97 pela <b>NBR 17076/2024</b>, de sistemas de tratamento de esgoto de menor porte. Não responda pela norma antiga."],
+["Flora, APP e Reserva Legal · Lei nº 12.651/2012","APP e Reserva Legal têm funções e regimes diferentes. CAR é registro eletrônico das informações ambientais do imóvel rural e não substitui autorização quando ela é exigida."],
+["Infrações · Lei nº 9.605/1998","Sanção penal, administrativa e reparação do dano são esferas distintas. Na fiscalização, fato, enquadramento, nexo e prova precisam estar amarrados no auto."]],
+"TJ-SP":[
+["Direitos fundamentais · CF, art. 5º","Igualdade, legalidade, devido processo, contraditório, ampla defesa, juiz natural e duração razoável do processo aparecem em literalidade. Troca de palavra muda a alternativa."],
+["Processo Civil · Lei nº 13.105/2015","Revise atos processuais, prazos em dias úteis, citações, intimações, tutela provisória, sentença e recursos conforme os artigos do edital. Escrevente cobra rotina cartorária e prazo."],
+["Penal e Processo Penal","Crime, pena, prescrição, inquérito, ação penal, prisão, liberdade provisória e nulidades entram nos artigos listados no edital. Leia o texto literal antes de decorar resumo."],
+["Administração e TJ-SP · CF, art. 37","Legalidade, impessoalidade, moralidade, publicidade e eficiência regem a atuação do servidor. Some normas internas do TJ-SP e estatuto aplicável conforme o edital."]],
+"Revisão geral":[
+["Administração pública · CF, art. 37","Legalidade, impessoalidade, moralidade, publicidade e eficiência. É o ponto que mais se repete entre as provas, junto de atos administrativos, poderes e responsabilidade do Estado."],
+["Meio ambiente · CF, art. 225","Direito ao meio ambiente ecologicamente equilibrado, dever do poder público e da coletividade, sanções e reparação. Base para SP Águas, IPA-SP, Jandira e CETESB."],
+["Português e Informática","Aparecem nas seis provas. Interpretação, concordância, regência, crase, segurança da informação, pacote de escritório e internet rendem em todo o calendário."]],
+"Não inscritos":[
+["ANPD · Lei nº 13.709/2018 (LGPD)","Dados pessoais, dados sensíveis, bases legais, direitos do titular, controlador, operador, encarregado e sanções. A ANPD é a autoridade nacional de proteção de dados."],
+["Receita Federal · CF e CTN","Sistema tributário nacional, princípios, imunidades, competência tributária, obrigação, crédito, lançamento, prescrição e decadência formam a base de Direito Tributário."],
+["Extrema/MG · Lei nº 12.651/2012","Engenheiro Florestal municipal: APP, Reserva Legal, CAR, supressão e recomposição de vegetação nativa. Prova em 18/04/2027, mesmo dia da ANPD."]]
+};
+function rLeiRender(v){
+ const el=$("#rLei");if(!el)return;
+ if(!v){el.innerHTML=`<p class="lead">Escolha um concurso no filtro acima para ver a lei seca dele.</p>`;return}
+ const itens=LEI_SECA[v]||[];
+ el.innerHTML=itens.length?itens.map(([t,p])=>`<details class="dg-lei"><summary>${esc(t)}</summary><p>${p}</p></details>`).join("")
+  :`<p class="lead">Sem lei seca cadastrada para este tema.</p>`;
+}
 let rList=CARDS.slice(),rIdx=0,rState={};
 try{rState=JSON.parse(store.get("dg:revisao")||"{}")}catch(e){}
 function rRender(){
@@ -771,8 +810,8 @@ if(rFlash){
  $("#rNext").onclick=()=>{rIdx=(rIdx+1)%rList.length;rRender()};
  $("#rShuffle").onclick=()=>{rList=rList.slice().sort(()=>Math.random()-.5);rIdx=0;rRender()};
  $("#rFiltro").onchange=e=>{const v=e.target.value;
-  rList=v?CARDS.filter(c=>c[0].startsWith(v)):CARDS.slice();rIdx=0;rRender()};
- rRender();
+  rList=v?CARDS.filter(c=>c[0].startsWith(v)):CARDS.slice();rIdx=0;rRender();rLeiRender(v)};
+ rRender();rLeiRender($("#rFiltro").value);
 }
 
 /* Navegação com as abas novas (mantém as quatro originais e a ordem) */
