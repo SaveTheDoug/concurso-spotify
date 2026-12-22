@@ -177,7 +177,7 @@ input[type=range]{flex:1;accent-color:var(--green);cursor:pointer;min-width:70px
 }
 @media(max-width:759px){.speeds{order:5;width:100%}.topbar img{display:none}}
 </style>
-<link rel="stylesheet" href="plataforma-extra.css?v=20261222203840">
+<link rel="stylesheet" href="plataforma-extra.css?v=20261222204158">
 </head>
 <body>
 <div class="wrap">
@@ -237,12 +237,14 @@ input[type=range]{flex:1;accent-color:var(--green);cursor:pointer;min-width:70px
    <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Progresso do episódio">
    <span class="time" id="tot">0:00</span></div>
   <div class="controls dg-slim-controls">
-   <button class="ctrl" id="prev" aria-label="Episódio anterior"></button>
-   <button class="ctrl" id="back15" aria-label="Voltar 15 segundos">−15</button>
-   <button class="ctrl" id="fwd30" aria-label="Avançar 15 segundos">+15</button>
-   <button class="ctrl" id="next" aria-label="Próximo episódio"></button>
-   <div class="speeds" id="speeds" aria-label="Velocidade"></div>
-   <button type="button" class="btn soft dg-slim-close" id="playerClose">✕ Fechar</button>
+   <div class="dg-player-main">
+    <button class="ctrl dg-nav-btn" id="prev" aria-label="Episódio anterior" title="Episódio anterior"></button>
+    <button type="button" class="btn soft dg-speed-btn" id="speedBtn" aria-label="Velocidade do episódio">1×</button>
+    <button class="ctrl dg-nav-btn" id="next" aria-label="Próximo episódio" title="Próximo episódio"></button>
+   </div>
+   <div class="dg-player-sub" id="playerSub">
+    <button type="button" class="btn soft dg-close-btn dg-slim-close" id="playerClose">✕ Fechar</button>
+   </div>
   </div>
   <div class="status" id="status" role="status"></div>
   <div id="playerExtras"></div>
@@ -253,7 +255,7 @@ input[type=range]{flex:1;accent-color:var(--green);cursor:pointer;min-width:70px
 <nav class="bottomnav" id="bottomNav" aria-label="Navegação principal"></nav>
 <audio id="audio" preload="metadata" playsinline></audio>
 
-<script src="pdf-viewer.js?v=20261222203840"></script>
+<script src="pdf-viewer.js?v=20261222204158"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -385,8 +387,6 @@ function load(i,autoplay){
    navigator.mediaSession.setActionHandler("pause",()=>audio.pause());
    navigator.mediaSession.setActionHandler("nexttrack",()=>step(1));
    navigator.mediaSession.setActionHandler("previoustrack",()=>step(-1));
-   navigator.mediaSession.setActionHandler("seekbackward",()=>{audio.currentTime=Math.max(0,audio.currentTime-15)});
-   navigator.mediaSession.setActionHandler("seekforward",()=>{audio.currentTime=Math.min(audio.duration||0,audio.currentTime+30)});
  }catch(e){}}
  mark();if(autoplay)tryPlay();
 }
@@ -408,8 +408,6 @@ $("q").addEventListener("input",e=>{query=e.target.value.trim();renderList()});
 playBtn.onclick=toggle;heroPlay.onclick=toggle;
 $("next").innerHTML=icon("next","fill");$("prev").innerHTML=icon("prev","fill");
 $("next").onclick=()=>step(1);$("prev").onclick=()=>step(-1);
-$("back15").onclick=()=>audio.currentTime=Math.max(0,audio.currentTime-15);
-$("fwd30").onclick=()=>audio.currentTime=Math.min(audio.duration||0,audio.currentTime+30);
 audio.addEventListener("error",()=>{
  if(idx<0)return;
  if(!triedAlt){triedAlt=true;audio.src=srcAlt(EPISODES[idx]);audio.load();if(wantPlay)tryPlay()}
@@ -430,13 +428,10 @@ seek.addEventListener("input",()=>{seeking=true;
  if(audio.duration)cur.textContent=fmt(seek.value/1000*audio.duration)});
 seek.addEventListener("change",()=>{
  if(audio.duration)audio.currentTime=seek.value/1000*audio.duration;seeking=false;saveProgress()});
-[0.75,1,1.25,1.5,1.75,2].forEach(s=>{
- const b=document.createElement("button");b.type="button";
- b.className="speed"+(s===1?" on":"");b.textContent=String(s).replace(".",",")+"×";
- b.setAttribute("aria-label","Velocidade "+b.textContent);
- b.onclick=()=>{audio.playbackRate=s;
-   document.querySelectorAll(".speed").forEach(x=>x.classList.toggle("on",x===b))};
- $("speeds").appendChild(b);});
+const SPEEDS=[1,1.25,1.5,1.75,2,0.75];let speedIdx=0;
+$("speedBtn").onclick=e=>{speedIdx=(speedIdx+1)%SPEEDS.length;
+ audio.playbackRate=SPEEDS[speedIdx];
+ e.currentTarget.textContent=String(SPEEDS[speedIdx]).replace(".",",")+"×";};
 document.addEventListener("keydown",e=>{
  if(e.code==="Space"&&!/INPUT|BUTTON|A/.test(document.activeElement.tagName)){
    e.preventDefault();toggle()}});
@@ -456,6 +451,6 @@ $("bottomNav").innerHTML=[["inicio","home","Início"],["audios","headphones","Á
 const resumeIdx=prog.last?EPISODES.findIndex(e=>e.block===prog.last.block):0;
 load(resumeIdx>=0?resumeIdx:0,false);
 </script>
-<script src="plataforma-extra.js?v=20261222203840"></script>
+<script src="plataforma-extra.js?v=20261222204158"></script>
 </body>
 </html>

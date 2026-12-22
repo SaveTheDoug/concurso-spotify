@@ -17,6 +17,8 @@ function setSlimExpanded(box,btn,open){
  btn.setAttribute("aria-label",open?"Recolher controles":"Expandir controles");
  const panel=box.querySelector(".dg-slim-panel");
  if(panel)panel.setAttribute("aria-hidden",open?"false":"true");
+ if(open){const inner=box.querySelector(".dg-slim-panel-in");
+  if(inner)inner.scrollTop=0;}
 }
 function wireSlim(box,btn){
  if(!box||!btn)return;
@@ -37,12 +39,12 @@ function seekRatioFromEvent(el,e){
  return clamp01((x-r.left)/r.width);
 }
 function seekBarHTML(id,label){
- return `<div class="dg-seekwrap"><span class="dg-seek-time" id="${id}Cur">0:00</span>
+ return `<div class="dg-seekwrap"><span class="dg-seek-time dg-seek-cur" id="${id}Cur">0:00</span>
   <div class="dg-seekbar" id="${id}" role="slider" tabindex="0" aria-label="${label}"
    aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0:00 de 0:00">
    <span class="dg-seek-track"><i class="dg-seek-fill"></i></span>
    <span class="dg-seek-knob" aria-hidden="true"></span></div>
-  <span class="dg-seek-time" id="${id}Tot">0:00</span></div>`;
+  <span class="dg-seek-time dg-seek-tot" id="${id}Tot">0:00</span></div>`;
 }
 function wireSeekBar(el,opts){
  if(!el)return null;
@@ -99,43 +101,6 @@ function seekAudioRatio(audio,r,aoAplicar){
   if(aoAplicar)aoAplicar()};
  if(audio.duration)aplicar();
  else audio.addEventListener("loadedmetadata",aplicar,{once:true});
-}
-/* Timer de dormir: toca no botão e alterna desligado/15/30/45/60 min.
-   Ao vencer, pausa o áudio que estiver tocando. */
-function makeSleepTimer(getAudios){
- const OPCOES=[0,15,30,45,60];let idx=0,timer=null;const btns=[];
- const rotulo=()=>OPCOES[idx]?"🌙 "+OPCOES[idx]+" min":"🌙 Dormir";
- const sync=()=>btns.forEach(b=>{b.textContent=rotulo();
-  b.classList.toggle("dg-sleep-on",!!OPCOES[idx]);
-  b.setAttribute("aria-pressed",OPCOES[idx]?"true":"false");
-  b.title=OPCOES[idx]?"Pausa em "+OPCOES[idx]+" min. Toque para mudar.":
-   "Timer de dormir: pausa sozinho depois do tempo escolhido"});
- return {
-  register(btn){if(!btn)return;btns.push(btn);sync();
-   btn.addEventListener("click",()=>{
-    idx=(idx+1)%OPCOES.length;
-    if(timer){clearTimeout(timer);timer=null}
-    if(OPCOES[idx])timer=setTimeout(()=>{
-     getAudios().forEach(a=>{if(a&&!a.paused)a.pause()});
-     idx=0;timer=null;sync();
-    },OPCOES[idx]*60000);
-    sync();
-   });}
- };
-}
-/* Compartilhar: folha nativa do celular; sem ela, copia o link */
-async function compartilharLink(titulo,url,btn){
- const original=btn?btn.textContent:"";
- try{
-  if(navigator.share){await navigator.share({title:titulo,url});return}
-  throw new Error("sem share");
- }catch(e){
-  if(e&&e.name==="AbortError")return;
-  try{await navigator.clipboard.writeText(url);
-   if(btn){btn.textContent="✓ Link copiado";
-    setTimeout(()=>{btn.textContent=original},2200)}}
-  catch(err){if(btn)btn.textContent=url}
- }
 }
 const ICO_PREV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5v14L9.5 12z"/></svg>';
 const ICO_NEXT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5H18v14h-2.5zM5 5v14l9.5-7z"/></svg>';
@@ -220,7 +185,7 @@ if(qInput&&window.innerWidth&&window.innerWidth<640)qInput.placeholder="Buscar c
 new MutationObserver(decorateCovers).observe(document.body,{childList:true,subtree:true});
 decorateCovers();
 
-/* ---------- Players: capítulos por bloco, marcar ouvido, baixar, ±15s ---------- */
+/* ---------- Players limpos: barra, anterior/próxima, velocidade, capítulos, marcar, fechar ---------- */
 const audio=$("#audio");
 if(audio&&$("#list")){
  /* Estado play/pause limpo e acessível: círculo verde inteiro nos dois
@@ -241,9 +206,6 @@ if(audio&&$("#list")){
  ["play","pause","ended","emptied"].forEach(ev=>audio.addEventListener(ev,syncPlayState));
  playBtns.forEach(b=>b.addEventListener("click",e=>{if(e.detail>0)b.blur()}));
  syncPlayState();
- const fwd=$("#fwd30");
- if(fwd){fwd.textContent="+15";fwd.setAttribute("aria-label","Avançar 15 segundos");
-  fwd.onclick=()=>{audio.currentTime=Math.min(audio.duration||0,audio.currentTime+15)};}
  const playerEl=$("#podcastPlayer"),expandBtn=$("#playerExpand");
  wireSlim(playerEl,expandBtn);
  const progEl=$("#playerProgress"),progFill=$("#playerProgressFill");
@@ -270,8 +232,8 @@ if(audio&&$("#list")){
   if(rangeEl.replaceWith)rangeEl.replaceWith(bar);
   else if(rangeEl.parentNode)rangeEl.parentNode.replaceChild(bar,rangeEl);
   const curEl=$("#cur"),totEl=$("#tot");
-  if(curEl)curEl.classList.add("dg-seek-time");
-  if(totEl)totEl.classList.add("dg-seek-time");
+  if(curEl)curEl.classList.add("dg-seek-time","dg-seek-cur");
+  if(totEl)totEl.classList.add("dg-seek-time","dg-seek-tot");
   const podcastSeek=wireSeekBar(bar,{curEl,totEl,
    getDur:()=>audio.duration||0,
    onSeek:r=>seekAudioRatio(audio,r,syncProg),
@@ -309,18 +271,12 @@ if(audio&&$("#list")){
  const head=$(".section-head");
  if(head){
   const box=document.createElement("div");box.className="dg-capitulos";
-  box.innerHTML=`<h2>Capítulos e ações</h2>
-   <div id="dgCaps"></div>
-   <div class="dg-extra-actions">
-    <button type="button" class="btn" id="dgMark">✓ Marcar episódio atual como ouvido</button>
-    <a class="btn" id="dgDl" href="#" download>⬇ Baixar episódio atual (offline)</a>
-    <button type="button" class="btn" id="dgDlAll">⬇ Baixar playlist inteira</button>
-    <a class="btn" href="index.html#questoes">Questões reais</a>
-    <a class="btn" href="index.html#revisao">Revisão</a>
-    <a class="btn" href="index.html#aulas">Série Aulas</a>
-    <button type="button" class="btn" id="dgSleep">🌙 Dormir</button>
-    <button type="button" class="btn" id="dgShare">Compartilhar episódio</button>
-   </div>`;
+  box.innerHTML=`<h2>Capítulos</h2><div id="dgCaps"></div>`;
+  const markBtn=document.createElement("button");
+  markBtn.type="button";markBtn.className="btn soft dg-mark-btn";markBtn.id="dgMark";
+  markBtn.textContent="✓ Marcar ouvido";
+  const playerSub=$("#playerSub");
+  if(playerSub)playerSub.insertBefore(markBtn,$("#playerClose"));
   const extras=$("#playerExtras");
   if(extras)extras.appendChild(box);else head.before(box);
   const renderCaps=()=>{
@@ -335,8 +291,6 @@ if(audio&&$("#list")){
     const r=$$("#list .ep")[+b.dataset.cap];
     if(r){r.click();setSlimExpanded(playerEl,expandBtn,false);
      window.scrollTo({top:0,behavior:"smooth"})}});
-   const dl=$("#dgDl");const cur=$("#list .ep.active .dl")||$("#list .ep .dl");
-   if(cur)dl.href=cur.getAttribute("href");
   };
   new MutationObserver(renderCaps).observe($("#list"),{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
   renderCaps();
@@ -349,19 +303,8 @@ if(audio&&$("#list")){
    const cur=p.eps[block]||{pos:0,dur:audio.duration||0,done:false};
    cur.done=!cur.done;if(cur.done)cur.pos=cur.dur||audio.duration||cur.pos;
    p.eps[block]=cur;store.set("cs:progress:"+slug,JSON.stringify(p));
-   $("#dgMark").textContent=cur.done?"✓ Ouvido — toque para desmarcar":"✓ Marcar episódio atual como ouvido";
+   $("#dgMark").textContent=cur.done?"✓ Ouvido":"✓ Marcar ouvido";
    const st=$("#status");if(st)st.textContent=cur.done?"Episódio marcado como ouvido. Recarregue para ver o progresso atualizado na lista.":"Marca de ouvido retirada.";
-  };
-  makeSleepTimer(()=>[audio]).register($("#dgSleep"));
-  $("#dgShare").onclick=e=>{
-   const t=($("#nowTitle")||{}).textContent||document.title;
-   compartilharLink(t,location.origin+location.pathname,e.currentTarget)};
-  $("#dgDlAll").onclick=()=>{setSlimExpanded(playerEl,expandBtn,true);
-   const links=$$("#list .ep .dl").map(a=>a.getAttribute("href"));
-   links.forEach((href,i)=>setTimeout(()=>{
-    const a=document.createElement("a");a.href=href;a.download="";document.body.appendChild(a);a.click();a.remove();
-   },i*900));
-   const st=$("#status");if(st)st.textContent="Baixando "+links.length+" episódios, um de cada vez. Se o navegador pedir permissão para vários downloads, aceite.";
   };
  }
  return; /* páginas de player param aqui */
@@ -416,16 +359,15 @@ const aulasSec=addSection("aulas",`
    <audio id="aulasAudio" preload="metadata"></audio>
    ${seekBarHTML("aulasSeek","Posição da aula")}
    <div class="dg-aulas-controls">
-    <button type="button" class="btn soft dg-nav-btn" id="aulasPrev" aria-label="Aula anterior" title="Aula anterior">${ICO_PREV}</button>
-    <button type="button" class="btn soft" id="aulasBack" aria-label="Voltar 15 segundos">−15</button>
-    <button type="button" class="btn soft" id="aulasFwd" aria-label="Avançar 15 segundos">+15</button>
-    <button type="button" class="btn soft dg-nav-btn" id="aulasNext" aria-label="Próxima aula" title="Próxima aula">${ICO_NEXT}</button>
-    <button type="button" class="btn soft" id="aulasSpeed" aria-label="Velocidade da aula">1×</button>
-    <button type="button" class="btn soft" id="aulasMark">✓ Marcar ouvido</button>
-    <a class="btn soft" id="aulasDl" href="#" download>⬇ Baixar MP3</a>
-    <button type="button" class="btn soft" id="aulasSleep">🌙 Dormir</button>
-    <button type="button" class="btn soft" id="aulasShare">Compartilhar</button>
-    <button type="button" class="btn soft" id="aulasClose" aria-label="Fechar player">✕ Fechar</button>
+    <div class="dg-player-main">
+     <button type="button" class="btn soft dg-nav-btn" id="aulasPrev" aria-label="Aula anterior" title="Aula anterior">${ICO_PREV}</button>
+     <button type="button" class="btn soft dg-speed-btn" id="aulasSpeed" aria-label="Velocidade da aula">1×</button>
+     <button type="button" class="btn soft dg-nav-btn" id="aulasNext" aria-label="Próxima aula" title="Próxima aula">${ICO_NEXT}</button>
+    </div>
+    <div class="dg-player-sub">
+     <button type="button" class="btn soft dg-mark-btn" id="aulasMark">✓ Marcar ouvido</button>
+     <button type="button" class="btn soft dg-close-btn" id="aulasClose" aria-label="Fechar player">✕ Fechar</button>
+    </div>
    </div>
    <div class="dg-aulas-caps" id="aulasCaps"></div>
   </div></div>
@@ -545,8 +487,7 @@ function aulasPlay(id,autoplay=true){
  if(aulasSeekBar)aulasSeekBar.sync(p.pos||0,p.dur||a.duracaoSeg||0);
  $("#aulasPlayerTitulo").textContent=`${a.concurso} · Aula ${String(a.numero).padStart(2,"0")} — ${a.titulo}`;
  $("#aulasPlayerRotulo").textContent=p.pos&&!p.done?"Continuando de onde parou":"Tocando agora";
- $("#aulasDl").href=a.mp3;
- $("#aulasMark").textContent=p.done?"✓ Ouvido — desmarcar":"✓ Marcar ouvido";
+ $("#aulasMark").textContent=p.done?"✓ Ouvido":"✓ Marcar ouvido";
  const caps=(a.capitulos||[]).filter(c=>c.titulo);
  $("#aulasCaps").innerHTML=caps.length?`<h3>Capítulos da aula</h3>`+caps.map(c=>{
   const m=/(\d+):(\d{2})/.exec(c.tempo||"");
@@ -580,8 +521,6 @@ function aulasGo(delta){
  if(alvo){aulasPlay(alvo.id);return true}
  return false;
 }
-const aulaShareUrl=a=>location.origin+location.pathname+
- "?aula="+encodeURIComponent(a.id)+"#aulas";
 if(aulasAudio){
  aulasSec.addEventListener("click",e=>{
   const play=e.target.closest("[data-aulas-play]");
@@ -590,7 +529,7 @@ if(aulasAudio){
   if(mark){const id=mark.dataset.aulasMark;const p=aulasProg[id]||{};
    p.done=!p.done;if(p.done&&aulasAtual&&aulasAtual.id===id)p.pos=aulasAudio.duration||p.pos||0;
    aulasProg[id]=p;aulasSave();
-   if(aulasAtual&&aulasAtual.id===id)$("#aulasMark").textContent=p.done?"✓ Ouvido — desmarcar":"✓ Marcar ouvido";
+   if(aulasAtual&&aulasAtual.id===id)$("#aulasMark").textContent=p.done?"✓ Ouvido":"✓ Marcar ouvido";
    aulasRender()}
  });
  $$("[data-aulas-filtro]").forEach(b=>b.onclick=()=>{
@@ -602,11 +541,6 @@ if(aulasAudio){
  $("#aulasPlay").onclick=e=>{if(aulasAtual)aulasPlay(aulasAtual.id);if(e.detail>0)e.currentTarget.blur()};
  $("#aulasPrev").onclick=()=>aulasGo(-1);
  $("#aulasNext").onclick=()=>aulasGo(1);
- $("#aulasShare").onclick=e=>{if(aulasAtual)
-  compartilharLink(`${aulasAtual.concurso} · Aula ${String(aulasAtual.numero).padStart(2,"0")} — ${aulasAtual.titulo}`,
-   aulaShareUrl(aulasAtual),e.currentTarget)};
- $("#aulasBack").onclick=()=>{aulasAudio.currentTime=Math.max(0,aulasAudio.currentTime-15)};
- $("#aulasFwd").onclick=()=>{aulasAudio.currentTime=Math.min(aulasAudio.duration||0,aulasAudio.currentTime+15)};
  const speeds=[1,1.25,1.5,1.75,2,0.75];let speedIdx=0;
  $("#aulasSpeed").onclick=e=>{speedIdx=(speedIdx+1)%speeds.length;
   aulasAudio.playbackRate=speeds[speedIdx];
@@ -615,7 +549,7 @@ if(aulasAudio){
   const p=aulasProg[aulasAtual.id]||{};p.done=!p.done;
   if(p.done)p.pos=aulasAudio.duration||p.pos||0;
   aulasProg[aulasAtual.id]=p;aulasSave();
-  $("#aulasMark").textContent=p.done?"✓ Ouvido — desmarcar":"✓ Marcar ouvido";aulasRender()};
+  $("#aulasMark").textContent=p.done?"✓ Ouvido":"✓ Marcar ouvido";aulasRender()};
  aulasSeekBar=wireSeekBar($("#aulasSeek"),{
   curEl:$("#aulasSeekCur"),totEl:$("#aulasSeekTot"),
   getDur:()=>aulasAudio.duration||(aulasAtual||{}).duracaoSeg||0,
@@ -673,16 +607,15 @@ miniEl.innerHTML=`
  <div class="dg-slim-panel" id="dgMiniPanel" aria-hidden="true"><div class="dg-slim-panel-in">
   ${seekBarHTML("dgMiniSeek","Posição da aula")}
   <div class="dg-mini-controls">
-   <button type="button" class="btn soft dg-nav-btn" id="dgMiniPrev" aria-label="Aula anterior" title="Aula anterior">${ICO_PREV}</button>
-   <button type="button" class="btn soft" id="dgMiniBack" aria-label="Voltar 15 segundos">−15</button>
-   <button type="button" class="btn soft" id="dgMiniFwd" aria-label="Avançar 15 segundos">+15</button>
-   <button type="button" class="btn soft dg-nav-btn" id="dgMiniNext" aria-label="Próxima aula" title="Próxima aula">${ICO_NEXT}</button>
-   <button type="button" class="btn soft" id="dgMiniSpeed" aria-label="Velocidade da aula">1×</button>
-   <button type="button" class="btn soft" id="dgMiniMark">✓ Marcar ouvido</button>
-   <button type="button" class="btn soft" id="dgMiniSleep">🌙 Dormir</button>
-   <button type="button" class="btn soft" id="dgMiniShare">Compartilhar</button>
-   <button type="button" class="btn soft" id="dgMiniOpen">Abrir em Aulas</button>
-   <button type="button" class="btn soft" id="dgMiniX" aria-label="Esconder mini-player">✕ Fechar</button>
+   <div class="dg-player-main">
+    <button type="button" class="btn soft dg-nav-btn" id="dgMiniPrev" aria-label="Aula anterior" title="Aula anterior">${ICO_PREV}</button>
+    <button type="button" class="btn soft dg-speed-btn" id="dgMiniSpeed" aria-label="Velocidade da aula">1×</button>
+    <button type="button" class="btn soft dg-nav-btn" id="dgMiniNext" aria-label="Próxima aula" title="Próxima aula">${ICO_NEXT}</button>
+   </div>
+   <div class="dg-player-sub">
+    <button type="button" class="btn soft dg-mark-btn" id="dgMiniMark">✓ Marcar ouvido</button>
+    <button type="button" class="btn soft dg-close-btn" id="dgMiniX" aria-label="Esconder mini-player">✕ Fechar</button>
+   </div>
   </div>
   <div class="dg-mini-caps" id="dgMiniCaps"></div>
  </div></div>
@@ -722,7 +655,7 @@ function miniRender(){
  if(miniSeekBar&&!miniSeekBar.isDragging())miniSeekBar.sync(pos,dur);
  syncAulaNav();
  const mk=$("#dgMiniMark");
- if(mk)mk.textContent=p.done?"✓ Ouvido — desmarcar":"✓ Marcar ouvido";
+ if(mk)mk.textContent=p.done?"✓ Ouvido":"✓ Marcar ouvido";
  if(miniCapsTrackId!==a.id){miniCapsTrackId=a.id;miniRenderCaps(a)}
  const b=$("#dgMiniPlay");
  b.classList.toggle("is-playing",!!playing);
@@ -826,16 +759,6 @@ function miniGo(delta){
 }
 $("#dgMiniPrev").addEventListener("click",()=>miniGo(-1));
 $("#dgMiniNext").addEventListener("click",()=>miniGo(1));
-$("#dgMiniShare").addEventListener("click",e=>{
- if(!miniTrack)miniTrack=miniPick();if(!miniTrack)return;
- compartilharLink(`${miniTrack.concurso} · Aula ${String(miniTrack.numero).padStart(2,"0")} — ${miniTrack.titulo}`,
-  aulaShareUrl(miniTrack),e.currentTarget)});
-/* Um timer só para aulas e mini: pausa o áudio que estiver tocando */
-const sleepAulas=makeSleepTimer(()=>[aulasAudio,miniAudio]);
-sleepAulas.register($("#aulasSleep"));
-sleepAulas.register($("#dgMiniSleep"));
-$("#dgMiniBack").addEventListener("click",()=>miniSeekBy(-15));
-$("#dgMiniFwd").addEventListener("click",()=>miniSeekBy(15));
 $("#dgMiniSpeed").addEventListener("click",e=>{
  miniSpeedIdx=(miniSpeedIdx+1)%MINI_SPEEDS.length;
  const v=MINI_SPEEDS[miniSpeedIdx];
@@ -846,8 +769,6 @@ $("#dgMiniMark").addEventListener("click",()=>{
  const p=aulasProg[miniTrack.id]||{};p.done=!p.done;
  if(p.done)p.pos=miniAudioAtivo().duration||miniTrack.duracaoSeg||p.pos||0;
  aulasProg[miniTrack.id]=p;aulasSave();miniRender();aulasRender();});
-$("#dgMiniOpen").addEventListener("click",()=>{
- setSlimExpanded(miniEl,$("#dgMiniMain"),false);showTab("aulas")});
 $("#dgMiniX").addEventListener("click",()=>{
  setSlimExpanded(miniEl,$("#dgMiniMain"),false);
  miniDismissed=true;

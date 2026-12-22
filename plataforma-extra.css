@@ -660,7 +660,7 @@ body.dg-mini-on .main{padding-bottom:calc(var(--nav-h) + 104px + env(safe-area-i
 /* ===== Players finos + plataforma enxuta 22/12/2026 (pedido do Douglas) =====
    Referência: barra fina flutuante — thumb, título/subtítulo truncados,
    play à direita e progresso fino clicável na base. Todo o resto
-   (−15/+15, velocidade, capítulos, marcar, fechar) só no painel que
+   (velocidade, capítulos, marcar, fechar) só no painel que
    sobe ao tocar na barra. Bolinha de não inscrito: 9px em todo lugar. */
 
 /* --- Bolinha 9px em todo lugar (cards, calendário, lembretes, legenda) --- */
@@ -1125,10 +1125,61 @@ body.dg-mini-on .main{padding-bottom:calc(var(--nav-h,68px) + 132px + env(safe-a
 .dg-seekbar.dg-seek-drag .dg-seek-track{height:10px}
 .dg-seekwrap:has(.dg-seek-drag) .dg-seek-time:first-child{color:var(--dg-sprout,#8bc34a)}
 .dg-seekbar:focus-visible{box-shadow:0 0 0 2px rgba(165,221,126,.65)}
-/* Anterior/próxima, dormir e compartilhar nos controles expandidos */
+/* Anterior/próxima nos controles expandidos */
 .dg-nav-btn{display:inline-grid;place-items:center;width:42px;padding:0!important}
 .dg-nav-btn svg{width:20px;height:20px;fill:currentColor}
 .dg-nav-btn:disabled{opacity:.35;cursor:default}
-.dg-sleep-on{color:var(--dg-sprout,#8bc34a)!important;
- border-color:rgba(139,195,74,.55)!important}
 @media(prefers-reduced-motion:reduce){.dg-seek-knob{transition:none}}
+
+/* ===== Player limpo estilo Spotify (22/12/2026, pedido do Douglas) =====
+   Sem -15/+15, sem timer/compartilhar/baixar na frente. Só: barra de
+   evolução grande com contador logo abaixo (atual à esquerda, total à
+   direita), anterior | velocidade (um botão) | próxima, marcar, fechar
+   e capítulos. Play/pause fica na barra fina, como no Spotify. */
+.dg-seekwrap{display:grid;grid-template-columns:1fr 1fr;
+ grid-template-areas:"bar bar" "cur tot";column-gap:12px;row-gap:0;
+ align-items:center;padding:0 2px}
+.dg-seekbar{grid-area:bar;margin:0 10px}
+.dg-seek-time{font-size:16px;font-weight:800;line-height:1.25;
+ font-variant-numeric:tabular-nums;min-width:0}
+.dg-seek-cur,.dg-seekwrap>.dg-seek-time:first-child{grid-area:cur;
+ justify-self:start;text-align:left;color:#fff}
+.dg-seek-tot,.dg-seekwrap>.dg-seek-time:last-child{grid-area:tot;
+ justify-self:end;text-align:right;color:rgba(243,239,227,.72)}
+.dg-seekwrap:has(.dg-seek-drag) .dg-seek-cur,
+.dg-seekwrap:has(.dg-seek-drag)>.dg-seek-time:first-child{color:var(--dg-sprout,#8bc34a)}
+.dg-slim-controls,.dg-aulas-controls,.dg-mini-controls{display:grid;
+ justify-items:center;gap:8px;margin-top:6px}
+.dg-player-main{display:flex;align-items:center;justify-content:center;gap:18px}
+.dg-player-sub{display:flex;align-items:center;justify-content:center;gap:8px}
+.dg-player-main .dg-nav-btn,.dg-slim-controls .dg-nav-btn{
+ width:46px;height:46px;min-height:46px;border-radius:50%;
+ display:inline-grid;place-items:center;padding:0!important;
+ background:transparent;border:1px solid rgba(255,255,255,.16);color:#fff;
+ box-shadow:none;cursor:pointer;
+ transition:background-color .18s ease,border-color .18s ease,transform .15s ease}
+.dg-player-main .dg-nav-btn:hover{border-color:rgba(255,255,255,.4);
+ background:rgba(255,255,255,.08)}
+.dg-player-main .dg-nav-btn:active{transform:scale(.92)}
+.dg-player-main .dg-nav-btn svg{width:22px;height:22px;fill:currentColor}
+.dg-player-main .dg-nav-btn:disabled{opacity:.3;cursor:default}
+.dg-speed-btn{min-width:62px;height:42px;min-height:42px;padding:6px 14px;
+ border-radius:999px;background:rgba(255,255,255,.1);
+ border:1px solid rgba(255,255,255,.14);color:#fff;
+ font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;
+ box-shadow:none;cursor:pointer}
+.dg-speed-btn:hover{background:rgba(255,255,255,.17)}
+.dg-mark-btn,.dg-close-btn{min-height:38px;padding:7px 14px;border-radius:999px;
+ background:transparent;border:1px solid rgba(255,255,255,.14);
+ color:rgba(243,239,227,.88);font-size:13px;font-weight:750;box-shadow:none}
+.dg-mark-btn:hover,.dg-close-btn:hover{background:rgba(255,255,255,.08);color:#fff}
+.dg-slim-close{margin-left:0}
+.dg-slim .dg-capitulos{background:transparent;border:0;border-top:1px solid rgba(255,255,255,.1);
+ border-radius:0;padding:10px 2px 2px;margin-top:8px}
+.dg-slim .dg-capitulos h2{font-size:14px;letter-spacing:.04em;
+ text-transform:uppercase;color:rgba(243,239,227,.72)}
+.dg-aulas-caps h3,.dg-mini-caps h3{font-size:14px;letter-spacing:.04em;
+ text-transform:uppercase;color:rgba(243,239,227,.72)}
+@media(prefers-reduced-motion:reduce){
+ .dg-player-main .dg-nav-btn{transition:none}
+ .dg-player-main .dg-nav-btn:active{transform:none}}
