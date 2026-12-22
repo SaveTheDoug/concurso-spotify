@@ -204,14 +204,27 @@
     return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
   }
 
-  /* Página-alvo para um tempo da aula. Com capítulos (tempos reais da
-     aula), cada capítulo ancora um trecho das páginas e dentro dele a
-     página anda proporcional ao tempo do capítulo. Sem capítulos,
-     estimativa proporcional páginas/duração (rotulada no rodapé). */
-  function followPageFor(pos, dur, caps, numPages) {
+  /* Página-alvo para um tempo da aula. Com slidesSeg (tempo impresso
+     no marcador de cada página do PDF), vale a página cujo tempo já
+     chegou e cuja próxima ainda não chegou — varredura em ordem, sem
+     proporcionalidade (era ela que mandava 47:59 do piloto para a
+     página de ≈40:10). Sem tempos de slide, capítulos ancoram; sem
+     capítulos, estimativa proporcional (rotulada no rodapé). */
+  function followPageFor(pos, dur, caps, numPages, slides) {
     if (!numPages || numPages < 1) return 1;
+    pos = Math.max(0, pos || 0);
+    var seg = (slides || []).filter(function (t) {
+      return isFinite(t) && t >= 0;
+    });
+    if (seg.length >= 3) {
+      var limite = Math.min(numPages, slides.length);
+      var pagina = 1;
+      while (pagina < limite && isFinite(slides[pagina]) &&
+             slides[pagina] <= pos) pagina++;
+      return pagina;
+    }
     if (!dur || dur <= 0) return 1;
-    pos = Math.min(Math.max(0, pos || 0), dur);
+    pos = Math.min(pos, dur);
     var list = (caps || []).filter(function (c) {
       return c && isFinite(c.seg) && c.seg >= 0;
     }).sort(function (a, b) { return a.seg - b.seg; });
@@ -243,16 +256,22 @@
     var st = followState();
     if (!st) return;
     var caps = st.capitulos || [];
+    var slides = st.slides || [];
+    var temSlides = slides.filter(function (t) {
+      return isFinite(t) && t >= 0;
+    }).length >= 3;
     var temCaps = caps.filter(function (c) {
       return c && isFinite(c.seg);
     }).length >= 2;
     if (hintEl) {
-      hintEl.textContent = temCaps
+      hintEl.textContent = temSlides
+        ? "Seguindo o áudio pelos tempos dos slides · role para pausar o acompanhamento"
+        : temCaps
         ? "Seguindo o áudio pelos capítulos da aula · role para pausar o acompanhamento"
         : "Seguindo o áudio (estimativa proporcional) · role para pausar o acompanhamento";
     }
     if (!pages.length) return;
-    var target = followPageFor(st.pos, st.dur, caps, pages.length);
+    var target = followPageFor(st.pos, st.dur, caps, pages.length, slides);
     if (target === currentPage) return;
     var w = pages[target - 1] && pages[target - 1].wrap;
     if (!w) return;

@@ -1,7 +1,9 @@
 /* Plataforma DG Concursos — série Aulas longas (57 aulas, 6 concursos).
    Gerado a partir dos manifests em ~/workspace/your_files/aulas-longas/.
    Caminhos relativos à raiz do site: aulas/<concurso>/<arquivo>.
-   Publicar só depois que os binários estiverem no repo (ver UPLOAD-BINARIOS.md). */
+   Publicar só depois que os binários estiverem no repo (ver UPLOAD-BINARIOS.md).
+   slidesSeg: tempo (s) impresso no marcador de cada página do PDF de
+   acompanhamento (capa/sumário = 0); é ele que o Seguir áudio usa. */
 window.DG_AULAS_DADOS={
  "totalAulas": 57,
  "duracaoTotalSeg": 159630,
@@ -69,6 +71,42 @@ window.DG_AULAS_DADOS={
        "titulo": "Questão real, revisão e fechamento",
        "tempo": "57:00"
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      170,
+      239,
+      319,
+      400,
+      523,
+      586,
+      667,
+      821,
+      950,
+      1046,
+      1110,
+      1179,
+      1330,
+      1409,
+      1478,
+      1565,
+      1639,
+      1715,
+      1798,
+      1950,
+      2205,
+      2326,
+      2410,
+      2559,
+      2690,
+      2832,
+      3050,
+      3421,
+      3503,
+      3586,
+      3714
      ]
     },
     {
@@ -81,7 +119,35 @@ window.DG_AULAS_DADOS={
      "mp3": "aulas/sp-aguas/sp-aguas-aula02-pensamento-analitico-dados-digital.mp3",
      "roteiro": "aulas/sp-aguas/roteiro-sp-aguas-aula02-pensamento-analitico-dados-digital.pdf",
      "acompanhamento": "aulas/sp-aguas/acompanhamento-sp-aguas-aula02-pensamento-analitico-dados-digital-paisagem.pdf",
-     "capitulos": []
+     "capitulos": [],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      142,
+      285,
+      427,
+      570,
+      713,
+      855,
+      998,
+      1141,
+      1283,
+      1426,
+      1569,
+      1711,
+      1854,
+      1997,
+      2139,
+      2282,
+      2425,
+      2567,
+      2710,
+      2624,
+      2710,
+      2767,
+      2824
+     ]
     },
     {
      "id": "sp-aguas-03",
@@ -93,7 +159,35 @@ window.DG_AULAS_DADOS={
      "mp3": "aulas/sp-aguas/sp-aguas-aula03-estado-direito-administrativo-regulacao.mp3",
      "roteiro": "aulas/sp-aguas/roteiro-sp-aguas-aula03-estado-direito-administrativo-regulacao.pdf",
      "acompanhamento": "aulas/sp-aguas/acompanhamento-sp-aguas-aula03-estado-direito-administrativo-regulacao-paisagem.pdf",
-     "capitulos": []
+     "capitulos": [],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      127,
+      255,
+      383,
+      511,
+      639,
+      767,
+      895,
+      1023,
+      1151,
+      1279,
+      1407,
+      1535,
+      1663,
+      1791,
+      1919,
+      2047,
+      2175,
+      2303,
+      2431,
+      2354,
+      2431,
+      2482,
+      2534
+     ]
     },
     {
      "id": "sp-aguas-04",
@@ -105,7 +199,35 @@ window.DG_AULAS_DADOS={
      "mp3": "aulas/sp-aguas/sp-aguas-aula04-politica-governanca-ambiental-sp.mp3",
      "roteiro": "aulas/sp-aguas/roteiro-sp-aguas-aula04-politica-governanca-ambiental-sp.pdf",
      "acompanhamento": "aulas/sp-aguas/acompanhamento-sp-aguas-aula04-politica-governanca-ambiental-sp-paisagem.pdf",
-     "capitulos": []
+     "capitulos": [],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      187,
+      375,
+      562,
+      750,
+      938,
+      1125,
+      1313,
+      1501,
+      1688,
+      1876,
+      2064,
+      2251,
+      2439,
+      2626,
+      2814,
+      3002,
+      3189,
+      3377,
+      3565,
+      3452,
+      3565,
+      3640,
+      3715
+     ]
     },
     {
      "id": "sp-aguas-05",
@@ -117,7 +239,35 @@ window.DG_AULAS_DADOS={
      "mp3": "aulas/sp-aguas/sp-aguas-aula05-aguas-ecossistemas-gestao-bacias.mp3",
      "roteiro": "aulas/sp-aguas/roteiro-sp-aguas-aula05-aguas-ecossistemas-gestao-bacias.pdf",
      "acompanhamento": "aulas/sp-aguas/acompanhamento-sp-aguas-aula05-aguas-ecossistemas-gestao-bacias-paisagem.pdf",
-     "capitulos": []
+     "capitulos": [],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      168,
+      336,
+      504,
+      672,
+      840,
+      1008,
+      1176,
+      1344,
+      1512,
+      1680,
+      1848,
+      2016,
+      2184,
+      2352,
+      2520,
+      2688,
+      2856,
+      3024,
+      3192,
+      3091,
+      3192,
+      3259,
+      3326
+     ]
     },
     {
      "id": "sp-aguas-06",
@@ -129,7 +279,35 @@ window.DG_AULAS_DADOS={
      "mp3": "aulas/sp-aguas/sp-aguas-aula06-geoprocessamento-sensoriamento-remoto.mp3",
      "roteiro": "aulas/sp-aguas/roteiro-sp-aguas-aula06-geoprocessamento-sensoriamento-remoto.pdf",
      "acompanhamento": "aulas/sp-aguas/acompanhamento-sp-aguas-aula06-geoprocessamento-sensoriamento-remoto-paisagem.pdf",
-     "capitulos": []
+     "capitulos": [],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      174,
+      348,
+      522,
+      697,
+      871,
+      1045,
+      1220,
+      1394,
+      1568,
+      1743,
+      1917,
+      2091,
+      2266,
+      2440,
+      2614,
+      2789,
+      2963,
+      3137,
+      3312,
+      3207,
+      3312,
+      3381,
+      3451
+     ]
     },
     {
      "id": "sp-aguas-07",
@@ -141,7 +319,35 @@ window.DG_AULAS_DADOS={
      "mp3": "aulas/sp-aguas/sp-aguas-aula07-qualidade-poluicao-infracoes.mp3",
      "roteiro": "aulas/sp-aguas/roteiro-sp-aguas-aula07-qualidade-poluicao-infracoes.pdf",
      "acompanhamento": "aulas/sp-aguas/acompanhamento-sp-aguas-aula07-qualidade-poluicao-infracoes-paisagem.pdf",
-     "capitulos": []
+     "capitulos": [],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      185,
+      371,
+      557,
+      742,
+      928,
+      1114,
+      1299,
+      1485,
+      1671,
+      1856,
+      2042,
+      2228,
+      2413,
+      2599,
+      2785,
+      2970,
+      3156,
+      3342,
+      3527,
+      3416,
+      3527,
+      3602,
+      3676
+     ]
     },
     {
      "id": "sp-aguas-08",
@@ -153,7 +359,35 @@ window.DG_AULAS_DADOS={
      "mp3": "aulas/sp-aguas/sp-aguas-aula08-hidrologia-mudancas-climaticas.mp3",
      "roteiro": "aulas/sp-aguas/roteiro-sp-aguas-aula08-hidrologia-mudancas-climaticas.pdf",
      "acompanhamento": "aulas/sp-aguas/acompanhamento-sp-aguas-aula08-hidrologia-mudancas-climaticas-paisagem.pdf",
-     "capitulos": []
+     "capitulos": [],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      191,
+      383,
+      574,
+      766,
+      957,
+      1149,
+      1340,
+      1532,
+      1723,
+      1915,
+      2106,
+      2298,
+      2489,
+      2681,
+      2872,
+      3064,
+      3255,
+      3447,
+      3638,
+      3523,
+      3638,
+      3715,
+      3791
+     ]
     },
     {
      "id": "sp-aguas-09",
@@ -165,7 +399,35 @@ window.DG_AULAS_DADOS={
      "mp3": "aulas/sp-aguas/sp-aguas-aula09-discursiva-estrategia-titulos.mp3",
      "roteiro": "aulas/sp-aguas/roteiro-sp-aguas-aula09-discursiva-estrategia-titulos.pdf",
      "acompanhamento": "aulas/sp-aguas/acompanhamento-sp-aguas-aula09-discursiva-estrategia-titulos-paisagem.pdf",
-     "capitulos": []
+     "capitulos": [],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      122,
+      245,
+      368,
+      491,
+      614,
+      737,
+      860,
+      983,
+      1106,
+      1229,
+      1352,
+      1475,
+      1598,
+      1721,
+      1844,
+      1967,
+      2090,
+      2213,
+      2336,
+      2262,
+      2336,
+      2385,
+      2434
+     ]
     }
    ]
   },
@@ -212,6 +474,23 @@ window.DG_AULAS_DADOS={
        "titulo": "Itens reais do Cebraspe comentados",
        "tempo": "41:40"
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      246,
+      523,
+      800,
+      1056,
+      1313,
+      1745,
+      1969,
+      2193,
+      2500,
+      2500,
+      2500,
+      2500
      ]
     },
     {
@@ -257,6 +536,21 @@ window.DG_AULAS_DADOS={
        "titulo": "Itens reais do Cebraspe comentados",
        "tempo": "38:29"
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      185,
+      484,
+      804,
+      1191,
+      1536,
+      1872,
+      2309,
+      2309,
+      2309,
+      2309
      ]
     },
     {
@@ -306,6 +600,22 @@ window.DG_AULAS_DADOS={
        "titulo": "Itens reais do Cebraspe comentados",
        "tempo": "42:25"
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      217,
+      479,
+      708,
+      1231,
+      1617,
+      1956,
+      2335,
+      2545,
+      2545,
+      2545,
+      2545
      ]
     },
     {
@@ -347,6 +657,22 @@ window.DG_AULAS_DADOS={
        "titulo": "Itens reais do Cebraspe comentados",
        "tempo": "38:06"
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      131,
+      331,
+      532,
+      932,
+      1320,
+      1802,
+      2044,
+      2286,
+      2286,
+      2286,
+      2286
      ]
     },
     {
@@ -392,6 +718,21 @@ window.DG_AULAS_DADOS={
        "titulo": "Itens reais do Cebraspe comentados",
        "tempo": "40:45"
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      143,
+      407,
+      683,
+      1016,
+      1257,
+      2077,
+      2445,
+      2445,
+      2445,
+      2445
      ]
     },
     {
@@ -437,6 +778,21 @@ window.DG_AULAS_DADOS={
        "titulo": "Itens reais do Cebraspe comentados",
        "tempo": "39:11"
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      148,
+      461,
+      936,
+      1202,
+      1498,
+      2044,
+      2351,
+      2351,
+      2351,
+      2351
      ]
     },
     {
@@ -482,6 +838,21 @@ window.DG_AULAS_DADOS={
        "titulo": "Itens reais do Cebraspe comentados",
        "tempo": "37:52"
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      148,
+      367,
+      589,
+      939,
+      1173,
+      1424,
+      2272,
+      2272,
+      2272,
+      2272
      ]
     },
     {
@@ -527,6 +898,22 @@ window.DG_AULAS_DADOS={
        "titulo": "Itens reais do Cebraspe comentados",
        "tempo": "39:32"
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      148,
+      376,
+      617,
+      782,
+      898,
+      1013,
+      1185,
+      2372,
+      2372,
+      2372,
+      2372
      ]
     },
     {
@@ -576,6 +963,22 @@ window.DG_AULAS_DADOS={
        "titulo": "Itens reais do Cebraspe comentados",
        "tempo": "36:53"
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      131,
+      292,
+      461,
+      618,
+      842,
+      1024,
+      1196,
+      2213,
+      2213,
+      2213,
+      2213
      ]
     },
     {
@@ -625,6 +1028,22 @@ window.DG_AULAS_DADOS={
        "titulo": "Revisão final e fechamento da série",
        "tempo": "35:37"
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      153,
+      367,
+      605,
+      761,
+      965,
+      1169,
+      1614,
+      2137,
+      2137,
+      2137,
+      2137
      ]
     }
    ]
@@ -685,7 +1104,34 @@ window.DG_AULAS_DADOS={
        "tempo": "51:29"
       }
      ],
-     "roteiroUnico": true
+     "roteiroUnico": true,
+     "slidesSeg": [
+      0,
+      0,
+      99,
+      215,
+      431,
+      546,
+      753,
+      1067,
+      1178,
+      1362,
+      1573,
+      1679,
+      1778,
+      1888,
+      1993,
+      2084,
+      2194,
+      2303,
+      2407,
+      2734,
+      2799,
+      2900,
+      2943,
+      3089,
+      3089
+     ]
     },
     {
      "id": "ipa-sp-02",
@@ -739,7 +1185,33 @@ window.DG_AULAS_DADOS={
        "tempo": "43:10"
       }
      ],
-     "roteiroUnico": true
+     "roteiroUnico": true,
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      192,
+      283,
+      400,
+      491,
+      603,
+      691,
+      784,
+      881,
+      1091,
+      1209,
+      1332,
+      1554,
+      1640,
+      1728,
+      1829,
+      2223,
+      2289,
+      2376,
+      2437,
+      2590,
+      2590
+     ]
     },
     {
      "id": "ipa-sp-03",
@@ -793,7 +1265,34 @@ window.DG_AULAS_DADOS={
        "tempo": "41:17"
       }
      ],
-     "roteiroUnico": true
+     "roteiroUnico": true,
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      186,
+      338,
+      433,
+      533,
+      661,
+      762,
+      949,
+      1042,
+      1128,
+      1228,
+      1333,
+      1442,
+      1544,
+      1647,
+      1734,
+      1831,
+      2146,
+      2204,
+      2293,
+      2333,
+      2477,
+      2477
+     ]
     },
     {
      "id": "ipa-sp-04",
@@ -847,7 +1346,33 @@ window.DG_AULAS_DADOS={
        "tempo": "42:55"
       }
      ],
-     "roteiroUnico": true
+     "roteiroUnico": true,
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      186,
+      273,
+      373,
+      499,
+      590,
+      686,
+      782,
+      865,
+      976,
+      1063,
+      1158,
+      1245,
+      1349,
+      1349,
+      1684,
+      2248,
+      2315,
+      2395,
+      2436,
+      2575,
+      2575
+     ]
     },
     {
      "id": "ipa-sp-05",
@@ -901,7 +1426,32 @@ window.DG_AULAS_DADOS={
        "tempo": "42:19"
       }
      ],
-     "roteiroUnico": true
+     "roteiroUnico": true,
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      204,
+      311,
+      411,
+      589,
+      681,
+      778,
+      872,
+      990,
+      1089,
+      1194,
+      1329,
+      1440,
+      1556,
+      1846,
+      2174,
+      2247,
+      2331,
+      2382,
+      2539,
+      2539
+     ]
     },
     {
      "id": "ipa-sp-06",
@@ -955,7 +1505,31 @@ window.DG_AULAS_DADOS={
        "tempo": "41:36"
       }
      ],
-     "roteiroUnico": true
+     "roteiroUnico": true,
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      199,
+      283,
+      382,
+      481,
+      586,
+      694,
+      785,
+      882,
+      972,
+      1070,
+      1290,
+      1479,
+      1670,
+      2143,
+      2216,
+      2285,
+      2344,
+      2496,
+      2496
+     ]
     },
     {
      "id": "ipa-sp-07",
@@ -1009,7 +1583,34 @@ window.DG_AULAS_DADOS={
        "tempo": "41:38"
       }
      ],
-     "roteiroUnico": true
+     "roteiroUnico": true,
+     "slidesSeg": [
+      0,
+      0,
+      83,
+      181,
+      271,
+      364,
+      572,
+      678,
+      774,
+      880,
+      982,
+      1076,
+      1132,
+      1212,
+      1412,
+      1599,
+      1907,
+      2069,
+      2119,
+      2193,
+      2229,
+      2291,
+      2344,
+      2498,
+      2498
+     ]
     },
     {
      "id": "ipa-sp-08",
@@ -1059,7 +1660,31 @@ window.DG_AULAS_DADOS={
        "tempo": "40:52"
       }
      ],
-     "roteiroUnico": true
+     "roteiroUnico": true,
+     "slidesSeg": [
+      0,
+      0,
+      86,
+      184,
+      276,
+      372,
+      481,
+      600,
+      755,
+      820,
+      888,
+      959,
+      1200,
+      1315,
+      1632,
+      1726,
+      1958,
+      2203,
+      2286,
+      2452,
+      2564,
+      2452
+     ]
     }
    ]
   },
@@ -1077,7 +1702,35 @@ window.DG_AULAS_DADOS={
      "mp3": "aulas/jandira/01-portugues-1-interpretacao-classes-pontuacao-concordancia.mp3",
      "roteiro": "aulas/jandira/roteiro-jandira-aula-01-portugues-1-interpretacao-classes-pontuacao-concordancia.pdf",
      "acompanhamento": "aulas/jandira/acompanhamento-jandira-aula-01-portugues-1-interpretacao-classes-pontuacao-concordancia-paisagem.pdf",
-     "capitulos": []
+     "capitulos": [],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      129,
+      258,
+      388,
+      517,
+      646,
+      775,
+      904,
+      1034,
+      1163,
+      1292,
+      1421,
+      1550,
+      1679,
+      1809,
+      1938,
+      2067,
+      2196,
+      2325,
+      2455,
+      2584,
+      2719,
+      2854,
+      2974
+     ]
     },
     {
      "id": "jandira-02",
@@ -1089,7 +1742,35 @@ window.DG_AULAS_DADOS={
      "mp3": "aulas/jandira/02-portugues-2-regencia-pronome-crase.mp3",
      "roteiro": "aulas/jandira/roteiro-jandira-aula-02-portugues-2-regencia-pronome-crase.pdf",
      "acompanhamento": "aulas/jandira/acompanhamento-jandira-aula-02-portugues-2-regencia-pronome-crase-paisagem.pdf",
-     "capitulos": []
+     "capitulos": [],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      121,
+      242,
+      362,
+      483,
+      604,
+      725,
+      845,
+      966,
+      1087,
+      1208,
+      1328,
+      1449,
+      1570,
+      1691,
+      1812,
+      1932,
+      2053,
+      2174,
+      2295,
+      2415,
+      2542,
+      2668,
+      2781
+     ]
     },
     {
      "id": "jandira-03",
@@ -1101,7 +1782,35 @@ window.DG_AULAS_DADOS={
      "mp3": "aulas/jandira/03-matematica-1-fracoes-mmc-mdc-porcentagem-razao.mp3",
      "roteiro": "aulas/jandira/roteiro-jandira-aula-03-matematica-1-fracoes-mmc-mdc-porcentagem-razao.pdf",
      "acompanhamento": "aulas/jandira/acompanhamento-jandira-aula-03-matematica-1-fracoes-mmc-mdc-porcentagem-razao-paisagem.pdf",
-     "capitulos": []
+     "capitulos": [],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      117,
+      233,
+      350,
+      467,
+      584,
+      700,
+      817,
+      934,
+      1050,
+      1167,
+      1284,
+      1401,
+      1517,
+      1634,
+      1751,
+      1867,
+      1984,
+      2101,
+      2218,
+      2334,
+      2457,
+      2579,
+      2687
+     ]
     },
     {
      "id": "jandira-04",
@@ -1113,7 +1822,35 @@ window.DG_AULAS_DADOS={
      "mp3": "aulas/jandira/04-matematica-2-equacoes-medidas-media-geometria.mp3",
      "roteiro": "aulas/jandira/roteiro-jandira-aula-04-matematica-2-equacoes-medidas-media-geometria.pdf",
      "acompanhamento": "aulas/jandira/acompanhamento-jandira-aula-04-matematica-2-equacoes-medidas-media-geometria-paisagem.pdf",
-     "capitulos": []
+     "capitulos": [],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      109,
+      218,
+      326,
+      435,
+      544,
+      653,
+      761,
+      870,
+      979,
+      1088,
+      1196,
+      1305,
+      1414,
+      1523,
+      1631,
+      1740,
+      1849,
+      1958,
+      2067,
+      2175,
+      2289,
+      2403,
+      2504
+     ]
     },
     {
      "id": "jandira-05",
@@ -1125,7 +1862,35 @@ window.DG_AULAS_DADOS={
      "mp3": "aulas/jandira/05-informatica-windows-word-excel-colaboracao.mp3",
      "roteiro": "aulas/jandira/roteiro-jandira-aula-05-informatica-windows-word-excel-colaboracao.pdf",
      "acompanhamento": "aulas/jandira/acompanhamento-jandira-aula-05-informatica-windows-word-excel-colaboracao-paisagem.pdf",
-     "capitulos": []
+     "capitulos": [],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      119,
+      238,
+      357,
+      476,
+      595,
+      714,
+      833,
+      952,
+      1071,
+      1190,
+      1309,
+      1428,
+      1547,
+      1666,
+      1785,
+      1904,
+      2023,
+      2142,
+      2261,
+      2380,
+      2504,
+      2629,
+      2739
+     ]
     },
     {
      "id": "jandira-06",
@@ -1137,7 +1902,35 @@ window.DG_AULAS_DADOS={
      "mp3": "aulas/jandira/06-especificos-1-ecologia-fisionomias-taxonomia-clima.mp3",
      "roteiro": "aulas/jandira/roteiro-jandira-aula-06-especificos-1-ecologia-fisionomias-taxonomia-clima.pdf",
      "acompanhamento": "aulas/jandira/acompanhamento-jandira-aula-06-especificos-1-ecologia-fisionomias-taxonomia-clima-paisagem.pdf",
-     "capitulos": []
+     "capitulos": [],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      116,
+      232,
+      348,
+      464,
+      579,
+      695,
+      811,
+      927,
+      1043,
+      1159,
+      1275,
+      1391,
+      1507,
+      1622,
+      1738,
+      1854,
+      1970,
+      2086,
+      2202,
+      2318,
+      2439,
+      2560,
+      2668
+     ]
     },
     {
      "id": "jandira-07",
@@ -1149,7 +1942,35 @@ window.DG_AULAS_DADOS={
      "mp3": "aulas/jandira/07-especificos-2-solos-geotecnologias-inventario-topografia.mp3",
      "roteiro": "aulas/jandira/roteiro-jandira-aula-07-especificos-2-solos-geotecnologias-inventario-topografia.pdf",
      "acompanhamento": "aulas/jandira/acompanhamento-jandira-aula-07-especificos-2-solos-geotecnologias-inventario-topografia-paisagem.pdf",
-     "capitulos": []
+     "capitulos": [],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      108,
+      216,
+      325,
+      433,
+      541,
+      649,
+      757,
+      866,
+      974,
+      1082,
+      1190,
+      1299,
+      1407,
+      1515,
+      1623,
+      1731,
+      1840,
+      1948,
+      2056,
+      2164,
+      2277,
+      2391,
+      2491
+     ]
     },
     {
      "id": "jandira-08",
@@ -1161,7 +1982,35 @@ window.DG_AULAS_DADOS={
      "mp3": "aulas/jandira/08-especificos-3-plantios-viveiros-arborizacao-poda-risco.mp3",
      "roteiro": "aulas/jandira/roteiro-jandira-aula-08-especificos-3-plantios-viveiros-arborizacao-poda-risco.pdf",
      "acompanhamento": "aulas/jandira/acompanhamento-jandira-aula-08-especificos-3-plantios-viveiros-arborizacao-poda-risco-paisagem.pdf",
-     "capitulos": []
+     "capitulos": [],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      110,
+      220,
+      331,
+      441,
+      551,
+      661,
+      771,
+      881,
+      992,
+      1102,
+      1212,
+      1322,
+      1432,
+      1542,
+      1653,
+      1763,
+      1873,
+      1983,
+      2093,
+      2203,
+      2319,
+      2434,
+      2537
+     ]
     },
     {
      "id": "jandira-09",
@@ -1173,7 +2022,35 @@ window.DG_AULAS_DADOS={
      "mp3": "aulas/jandira/09-especificos-4-solo-agua-restauracao-impactos-hidrologia.mp3",
      "roteiro": "aulas/jandira/roteiro-jandira-aula-09-especificos-4-solo-agua-restauracao-impactos-hidrologia.pdf",
      "acompanhamento": "aulas/jandira/acompanhamento-jandira-aula-09-especificos-4-solo-agua-restauracao-impactos-hidrologia-paisagem.pdf",
-     "capitulos": []
+     "capitulos": [],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      110,
+      220,
+      329,
+      439,
+      549,
+      659,
+      769,
+      878,
+      988,
+      1098,
+      1208,
+      1317,
+      1427,
+      1537,
+      1647,
+      1757,
+      1866,
+      1976,
+      2086,
+      2196,
+      2311,
+      2426,
+      2528
+     ]
     },
     {
      "id": "jandira-10",
@@ -1185,7 +2062,35 @@ window.DG_AULAS_DADOS={
      "mp3": "aulas/jandira/10-especificos-5-legislacao-licenciamento-municipal-sp.mp3",
      "roteiro": "aulas/jandira/roteiro-jandira-aula-10-especificos-5-legislacao-licenciamento-municipal-sp.pdf",
      "acompanhamento": "aulas/jandira/acompanhamento-jandira-aula-10-especificos-5-legislacao-licenciamento-municipal-sp-paisagem.pdf",
-     "capitulos": []
+     "capitulos": [],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      144,
+      287,
+      431,
+      574,
+      718,
+      861,
+      1005,
+      1149,
+      1292,
+      1436,
+      1579,
+      1723,
+      1866,
+      2010,
+      2153,
+      2297,
+      2441,
+      2584,
+      2728,
+      2871,
+      3022,
+      3172,
+      3305
+     ]
     }
    ]
   },
@@ -1256,6 +2161,37 @@ window.DG_AULAS_DADOS={
        "titulo": "Revisão guiada e fechamento",
        "tempo": "52:02"
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      87,
+      174,
+      295,
+      415,
+      489,
+      562,
+      711,
+      828,
+      945,
+      1016,
+      1087,
+      1206,
+      1277,
+      1313,
+      1775,
+      2237,
+      2542,
+      2847,
+      2985,
+      3122,
+      2620,
+      2748,
+      2876,
+      2940,
+      3068,
+      3195
      ]
     },
     {
@@ -1321,6 +2257,35 @@ window.DG_AULAS_DADOS={
        "titulo": "Revisão guiada e fechamento",
        "tempo": "52:33"
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      88,
+      175,
+      257,
+      339,
+      508,
+      700,
+      941,
+      1026,
+      1111,
+      1252,
+      1316,
+      1354,
+      1712,
+      2070,
+      2503,
+      2937,
+      3045,
+      3153,
+      2648,
+      2777,
+      2906,
+      2971,
+      3100,
+      3229
      ]
     },
     {
@@ -1382,6 +2347,37 @@ window.DG_AULAS_DADOS={
        "titulo": "Revisão guiada e fechamento",
        "tempo": "48:31"
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      88,
+      177,
+      245,
+      313,
+      379,
+      445,
+      585,
+      674,
+      762,
+      856,
+      951,
+      1030,
+      1109,
+      1146,
+      1616,
+      2086,
+      2389,
+      2693,
+      2802,
+      2911,
+      2446,
+      2566,
+      2685,
+      2745,
+      2864,
+      2983
      ]
     },
     {
@@ -1443,6 +2439,37 @@ window.DG_AULAS_DADOS={
        "titulo": "Revisão guiada e fechamento",
        "tempo": "45:32"
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      88,
+      176,
+      253,
+      330,
+      389,
+      449,
+      519,
+      584,
+      648,
+      724,
+      799,
+      897,
+      932,
+      1356,
+      1779,
+      1973,
+      2167,
+      2449,
+      2732,
+      2760,
+      2298,
+      2410,
+      2522,
+      2578,
+      2690,
+      2802
      ]
     },
     {
@@ -1504,6 +2531,37 @@ window.DG_AULAS_DADOS={
        "titulo": "Revisão guiada e fechamento",
        "tempo": "44:04"
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      84,
+      168,
+      226,
+      284,
+      396,
+      460,
+      524,
+      587,
+      650,
+      706,
+      762,
+      887,
+      916,
+      1322,
+      1727,
+      1923,
+      2119,
+      2382,
+      2644,
+      2671,
+      2228,
+      2336,
+      2445,
+      2499,
+      2608,
+      2717
      ]
     },
     {
@@ -1593,6 +2651,46 @@ window.DG_AULAS_DADOS={
        "titulo": "Revisão guiada e fechamento",
        "tempo": "52:49"
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      85,
+      170,
+      281,
+      392,
+      476,
+      594,
+      681,
+      787,
+      835,
+      921,
+      1008,
+      1040,
+      1352,
+      1665,
+      1781,
+      1897,
+      2018,
+      2138,
+      2333,
+      2527,
+      2592,
+      2657,
+      2706,
+      2754,
+      2840,
+      2925,
+      2956,
+      3169,
+      3202,
+      2659,
+      2789,
+      2919,
+      2983,
+      3113,
+      3243
      ]
     },
     {
@@ -1670,6 +2768,37 @@ window.DG_AULAS_DADOS={
        "titulo": "Revisão guiada e fechamento",
        "tempo": "38:32"
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      82,
+      163,
+      283,
+      352,
+      441,
+      529,
+      580,
+      651,
+      726,
+      753,
+      1128,
+      1503,
+      1623,
+      1727,
+      1784,
+      1870,
+      1937,
+      2125,
+      2312,
+      2335,
+      1953,
+      2048,
+      2143,
+      2191,
+      2286,
+      2381
      ]
     }
    ]
@@ -1717,6 +2846,26 @@ window.DG_AULAS_DADOS={
        "titulo": "Questão real e revisão",
        "tempo": ""
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      184,
+      367,
+      551,
+      734,
+      918,
+      1101,
+      1285,
+      1469,
+      1652,
+      1836,
+      2019,
+      2203,
+      2386,
+      2570,
+      2754
      ]
     },
     {
@@ -1758,6 +2907,28 @@ window.DG_AULAS_DADOS={
        "titulo": "Reescrita e questões reais",
        "tempo": ""
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      162,
+      323,
+      485,
+      646,
+      808,
+      969,
+      1131,
+      1292,
+      1454,
+      1615,
+      1777,
+      1938,
+      2100,
+      2262,
+      2423,
+      2585,
+      2746
      ]
     },
     {
@@ -1799,6 +2970,24 @@ window.DG_AULAS_DADOS={
        "titulo": "Questões reais e revisão",
        "tempo": ""
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      215,
+      430,
+      644,
+      859,
+      1074,
+      1289,
+      1504,
+      1719,
+      1933,
+      2148,
+      2363,
+      2578,
+      2793
      ]
     },
     {
@@ -1832,6 +3021,22 @@ window.DG_AULAS_DADOS={
        "titulo": "Questões reais e revisão",
        "tempo": ""
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      241,
+      482,
+      723,
+      964,
+      1205,
+      1445,
+      1686,
+      1927,
+      2168,
+      2409,
+      2650
      ]
     },
     {
@@ -1873,6 +3078,24 @@ window.DG_AULAS_DADOS={
        "titulo": "Treinos e revisão",
        "tempo": ""
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      192,
+      383,
+      575,
+      767,
+      959,
+      1150,
+      1342,
+      1534,
+      1725,
+      1917,
+      2109,
+      2301,
+      2492
      ]
     },
     {
@@ -1914,6 +3137,25 @@ window.DG_AULAS_DADOS={
        "titulo": "Treinos e revisão",
        "tempo": ""
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      180,
+      360,
+      541,
+      721,
+      901,
+      1081,
+      1262,
+      1442,
+      1622,
+      1802,
+      1983,
+      2163,
+      2343,
+      2523
      ]
     },
     {
@@ -1955,6 +3197,24 @@ window.DG_AULAS_DADOS={
        "titulo": "Treinos e revisão",
        "tempo": ""
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      186,
+      372,
+      559,
+      745,
+      931,
+      1117,
+      1303,
+      1490,
+      1676,
+      1862,
+      2048,
+      2234,
+      2420
      ]
     },
     {
@@ -1996,6 +3256,26 @@ window.DG_AULAS_DADOS={
        "titulo": "Questões reais e revisão",
        "tempo": ""
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      188,
+      376,
+      564,
+      751,
+      939,
+      1127,
+      1315,
+      1503,
+      1691,
+      1878,
+      2066,
+      2254,
+      2442,
+      2630,
+      2818
      ]
     },
     {
@@ -2037,6 +3317,24 @@ window.DG_AULAS_DADOS={
        "titulo": "Questões reais e revisão",
        "tempo": ""
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      187,
+      374,
+      561,
+      748,
+      934,
+      1121,
+      1308,
+      1495,
+      1682,
+      1869,
+      2056,
+      2243,
+      2430
      ]
     },
     {
@@ -2074,6 +3372,22 @@ window.DG_AULAS_DADOS={
        "titulo": "Treinos e revisão",
        "tempo": ""
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      214,
+      428,
+      642,
+      856,
+      1070,
+      1285,
+      1499,
+      1713,
+      1927,
+      2141,
+      2355
      ]
     },
     {
@@ -2119,6 +3433,24 @@ window.DG_AULAS_DADOS={
        "titulo": "Treinos e revisão",
        "tempo": ""
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      174,
+      348,
+      522,
+      696,
+      870,
+      1043,
+      1217,
+      1391,
+      1565,
+      1739,
+      1913,
+      2087,
+      2261
      ]
     },
     {
@@ -2160,6 +3492,26 @@ window.DG_AULAS_DADOS={
        "titulo": "Treinos e revisão",
        "tempo": ""
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      160,
+      320,
+      481,
+      641,
+      801,
+      961,
+      1122,
+      1282,
+      1442,
+      1602,
+      1763,
+      1923,
+      2083,
+      2243,
+      2404
      ]
     },
     {
@@ -2201,6 +3553,23 @@ window.DG_AULAS_DADOS={
        "titulo": "Treinos e revisão da série",
        "tempo": ""
       }
+     ],
+     "slidesSeg": [
+      0,
+      0,
+      0,
+      184,
+      367,
+      551,
+      735,
+      918,
+      1102,
+      1285,
+      1469,
+      1653,
+      1836,
+      2020,
+      2204
      ]
     }
    ]

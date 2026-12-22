@@ -1180,9 +1180,9 @@ try{
 
 /* Slides acompanhando o áudio: o botão Slides abre o visualizador com
    contexto da aula; lá dentro, "▶ Seguir áudio" toca/retoma a aula e a
-   página avança conforme o tempo (capítulos quando a aula tem, senão
-   estimativa proporcional rotulada). Rolar na mão desliga e o botão
-   vira "Retomar seguir". O popup mini continua por cima dos slides. */
+   página avança pelo tempo impresso em cada slide (slidesSeg, extraído
+   do PDF); capítulos/estimativa só sem tempos de slide. Rolar na mão
+   desliga e o botão vira "Retomar seguir". O popup mini continua. */
 function slidesFollowCtx(a){
  const caps=(a.capitulos||[]).map(c=>{
   const m=/(\d+):(\d{2})/.exec(c.tempo||"");
@@ -1215,7 +1215,7 @@ function slidesFollowCtx(a){
     const pr=aulasProg[a.id]||{};
     pos=pr.done?0:(pr.pos||0);dur=pr.dur||dur;
    }
-   return {pos,dur,playing,capitulos:caps};
+   return {pos,dur,playing,capitulos:caps,slides:a.slidesSeg||[]};
   }
  };
 }
