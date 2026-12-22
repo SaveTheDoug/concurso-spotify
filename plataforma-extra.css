@@ -473,3 +473,145 @@ details.dg-lei p b{color:var(--text)}
  .dg-lei{padding:0 13px}
  footer{margin-top:26px}
 }
+
+/* ===== Redesign 22/12/2026 — inspiração nos prints (streaming), identidade DG =====
+   Fundo quase preto com brilho da "capa" no topo, superfícies translúcidas
+   com blur, chips no topo, play verde circular, mini-player flutuante
+   arredondado acima da navegação, lista de faixas enxuta. Verde-floresta DG,
+   sem marca de terceiros. */
+:root{--bg:#050807;--bg2:#0b120d;--surface:rgba(243,239,227,.06);--surface2:rgba(243,239,227,.10);
+ --line:rgba(243,239,227,.10);--muted:#b8b4a6;--muted2:#8f8b7d}
+body{background:
+ radial-gradient(900px 520px at 50% -180px,rgba(46,125,70,.55),rgba(23,58,38,.28) 46%,transparent 72%),
+ radial-gradient(640px 420px at 108% 30%,rgba(176,122,69,.14),transparent 62%),
+ linear-gradient(180deg,#0d1a10 0,#070d09 340px,#050807 760px) fixed,#050807}
+h1,h2,h3,.cover b,.cover strong,.continue h3,.dg-aula-card h3{
+ font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;font-weight:800;letter-spacing:-.02em}
+.eyebrow{letter-spacing:.12em}
+.topbar{position:sticky;top:0;z-index:35;margin:0 -16px;padding:12px 16px 10px;
+ background:linear-gradient(180deg,rgba(7,13,9,.88),rgba(7,13,9,.55) 78%,transparent);
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.search,.dg-aulas-busca,.dg-select{background:rgba(243,239,227,.10);border-color:transparent;
+ backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.chips,.dg-aulas-chips{padding-top:4px}
+.chip{background:rgba(243,239,227,.12);border-color:transparent;color:var(--text);
+ backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-weight:700}
+.chip.on,.speed.on{background:var(--dg-sprout);color:#0d2412;border-color:transparent}
+.card,.exam,.dg-q,.dg-capitulos,.stat,.cal,.milestones,.matrix-wrap,details.links,.strip-card{
+ background:rgba(243,239,227,.055);border-color:transparent;
+ backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card{border-radius:16px;padding:12px}
+.card:hover,.exam:hover{background:rgba(243,239,227,.09);border-color:transparent;transform:none}
+.card .cover{border-radius:10px;min-height:150px;box-shadow:0 16px 36px rgba(0,0,0,.5)}
+.card .cover::after,.hero .cover::after{box-shadow:inset 0 -70px 70px -30px rgba(0,0,0,.55)}
+.cover .badge{background:rgba(0,0,0,.28);border-color:transparent;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.continue{border:0;border-left:0;border-radius:18px;
+ background:linear-gradient(160deg,rgba(46,125,70,.75),rgba(13,26,16,.92) 68%);
+ box-shadow:0 20px 48px rgba(0,0,0,.5)}
+.cont-cover{border:0;border-radius:10px;box-shadow:0 14px 32px rgba(0,0,0,.5)}
+.btn{border-radius:999px}
+.btn.soft,.btn.ghost,.back{background:rgba(243,239,227,.12);border-color:transparent;color:var(--text);
+ backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.pill,.fact{background:rgba(243,239,227,.08);border-color:transparent}
+.play-main{width:64px;height:64px}
+.hero .cover{border-radius:12px;box-shadow:0 24px 56px rgba(0,0,0,.6)}
+/* Lista de faixas enxuta: título + subtítulo, thumb quadrada */
+.ep{border-radius:10px;padding:10px 8px;min-height:0}
+.ep:hover{background:rgba(243,239,227,.07)}
+.ep.active{background:rgba(139,195,74,.12);border-color:transparent}
+.thumb{border-radius:6px;border:0}
+.ep h3{font-size:15.5px;font-weight:700}
+.ep p{font-size:13px;color:var(--muted2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dg-aula-item{background:transparent;border-color:transparent;border-radius:12px;padding:12px 8px}
+.dg-aula-item:hover{background:rgba(243,239,227,.06)}
+.dg-aula-item.atual{background:rgba(139,195,74,.10);border-color:transparent}
+.dg-aula-num{border-radius:8px}
+.dg-alt{background:rgba(243,239,227,.07);border-color:transparent;border-radius:12px}
+/* Mini-player flutuante arredondado acima da navegação */
+.player{left:8px;right:8px;bottom:calc(var(--nav-h,68px) + 8px + env(safe-area-inset-bottom));
+ border-radius:16px;border:1px solid rgba(165,221,126,.22);
+ background:linear-gradient(120deg,rgba(29,74,46,.92),rgba(10,24,15,.94));
+ backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+ box-shadow:0 18px 44px rgba(0,0,0,.6);padding:10px 14px 12px}
+.dg-aulas-player{bottom:calc(var(--nav-h,64px) + 8px);border-radius:16px;border-color:rgba(165,221,126,.25);
+ background:linear-gradient(120deg,rgba(29,74,46,.94),rgba(10,24,15,.96));
+ backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 18px 44px rgba(0,0,0,.6)}
+.ctrl{background:transparent;border-color:transparent}
+.ctrl.main{background:linear-gradient(180deg,#7ccf57,#57ab3c)}
+.speed{background:rgba(243,239,227,.10);border-color:transparent}
+/* Navegação inferior simples e translúcida */
+.bottomnav{background:linear-gradient(180deg,rgba(5,8,7,.72),rgba(5,8,7,.96));
+ backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:0}
+.bottomnav button.on,.bottomnav a.on{color:#fff;background:transparent;box-shadow:none}
+.bottomnav button.on svg,.bottomnav a.on svg{color:var(--dg-sprout)}
+.side{background:rgba(5,10,7,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-right:0}
+.side nav button.on{background:rgba(243,239,227,.10);color:#fff;box-shadow:none}
+@media(max-width:759px){
+ .grid{grid-template-columns:repeat(2,1fr);gap:10px}
+ .card .cover{min-height:118px;padding:11px}
+ .cover b{font-size:18px}
+ .card h3{font-size:16px}
+ .card .cargo{font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .card .btn{padding:11px 10px;font-size:13.5px}
+ .org{font-size:10px}
+ .hero .cover{max-width:330px;margin:0 auto;width:100%}
+ .hero{text-align:left}
+ .player{padding:9px 12px 11px}
+ body:has(.player){padding-bottom:calc(238px + var(--nav-h) + 30px + env(safe-area-inset-bottom))}
+ .topbar{margin:0 -16px}
+}
+@media(min-width:980px){.topbar{margin:0 -34px;padding-left:34px;padding-right:34px}
+ .player{left:calc(var(--side,248px) + 16px);right:16px;bottom:16px}}
+
+/* Transições e ação nos botões */
+.btn,.chip,.speed,.ctrl,.dg-alt,.ep,.dg-aula-item,.card,.strip-card,.bottomnav button,.bottomnav a,.side nav button{
+ transition:transform .16s ease,background-color .2s ease,opacity .2s ease,box-shadow .2s ease}
+.btn:active,.chip:active,.speed:active,.dg-alt:active{transform:scale(.96)}
+.card:active,.strip-card:active{transform:scale(.985)}
+.ep:active,.dg-aula-item:active{transform:scale(.99)}
+.btn,.chip{position:relative;overflow:hidden}
+.btn::after,.chip::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:radial-gradient(circle at center,rgba(255,255,255,.45),transparent 62%);
+ opacity:0;transform:scale(.4);transition:opacity .35s ease,transform .35s ease}
+.btn:active::after,.chip:active::after{opacity:1;transform:scale(1.6);transition-duration:.08s}
+.play-main,.ctrl.main{transition:transform .18s cubic-bezier(.34,1.56,.64,1),background-color .2s ease,box-shadow .2s ease}
+.play-main:active,.ctrl.main:active{transform:scale(.9)}
+.play-main svg,.ctrl.main svg{transition:transform .18s ease,opacity .15s ease}
+.play-main.is-playing svg,.ctrl.main.is-playing svg{transform:scale(.92)}
+.bottomnav button,.bottomnav a{position:relative}
+.bottomnav button::before,.bottomnav a::before{content:"";position:absolute;inset:4px 10px;border-radius:999px;
+ background:rgba(139,195,74,.16);opacity:0;transform:scale(.7);transition:opacity .25s ease,transform .25s cubic-bezier(.34,1.4,.64,1);z-index:-1}
+.bottomnav button.on::before,.bottomnav a.on::before{opacity:1;transform:scale(1)}
+.section.on .card,.section.on .exam,.section.on .dg-aula-item{animation:dgIn .42s ease both}
+.section.on .card:nth-child(2),.section.on .dg-aula-item:nth-child(2){animation-delay:.05s}
+.section.on .card:nth-child(3),.section.on .dg-aula-item:nth-child(3){animation-delay:.1s}
+.section.on .card:nth-child(4),.section.on .dg-aula-item:nth-child(4){animation-delay:.15s}
+.section.on .card:nth-child(n+5),.section.on .dg-aula-item:nth-child(n+5){animation-delay:.2s}
+@keyframes dgIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.player,.dg-aulas-player{animation:dgPlayerUp .38s cubic-bezier(.22,1,.36,1) both}
+@keyframes dgPlayerUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+details[open]>*:not(summary){animation:dgIn .3s ease both}
+details summary{transition:color .2s ease}
+.progress i,.ep .bar i,.dg-aula-barra i{transition:width .5s ease}
+@media(prefers-reduced-motion:reduce){
+ .btn,.chip,.speed,.ctrl,.dg-alt,.ep,.dg-aula-item,.card,.strip-card,.bottomnav button,.bottomnav a,
+ .play-main,.ctrl.main,.play-main svg,.ctrl.main svg,.bottomnav button::before,.bottomnav a::before{transition:none}
+ .section.on .card,.section.on .exam,.section.on .dg-aula-item,.player,.dg-aulas-player,details[open]>*:not(summary){animation:none}
+ .btn:active,.chip:active,.card:active,.ep:active{transform:none}
+}
+
+/* Identidade DG discreta: logo/nome pequenos, verde só como acento */
+.dg-mark{width:30px;height:30px;border-radius:9px;background:rgba(243,239,227,.08);border-color:transparent;box-shadow:none}
+.dg-mark svg{width:19px;height:19px;opacity:.9}
+.side .dg-mark{width:34px;height:34px;border-radius:10px}
+.brand{font-size:15px;font-weight:750}
+.brand small{font-size:10px;color:var(--muted2)}
+.side .brand{font-size:16px}
+.topbar img,.side img{height:26px;opacity:.92}
+.eyebrow{color:var(--muted2);font-size:11px}
+.org{color:var(--muted2)}
+.cover .badge{width:42px;height:42px;border-radius:10px}
+.cover .badge svg{width:23px;height:23px}
+.hero .cover .badge{width:48px;height:48px}
+footer{color:var(--muted2)}
+@media(max-width:639px){.topbar .dg-mark{width:28px;height:28px}.topbar .brand{font-size:14px;max-width:118px}}
