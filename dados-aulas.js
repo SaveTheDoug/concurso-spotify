@@ -696,7 +696,7 @@ window.DG_AULAS_DADOS={
      "duracaoSeg": 2818,
      "mp3": "aulas/ipa-sp/02-ipa-sp-ecologia-da-restauracao-sucessao-e-servicos.mp3",
      "roteiro": "aulas/ipa-sp/roteiro-ipa-sp-aulas-longas.pdf",
-     "acompanhamento": "aulas/ipa-sp/acompanhamento-ipa-sp-aula-02-paisagem.pdf",
+     "acompanhamento": "aulas/ipa-sp/acompanhamento-ipa-sp-aula-02-paisagem.pdf?v=20261222f",
      "capitulos": [
       {
        "titulo": "Abertura e mapa da aula",
@@ -804,7 +804,7 @@ window.DG_AULAS_DADOS={
      "duracaoSeg": 2757,
      "mp3": "aulas/ipa-sp/04-ipa-sp-conceitos-metas-indicadores-e-monitoramento.mp3",
      "roteiro": "aulas/ipa-sp/roteiro-ipa-sp-aulas-longas.pdf",
-     "acompanhamento": "aulas/ipa-sp/acompanhamento-ipa-sp-aula-04-paisagem.pdf",
+     "acompanhamento": "aulas/ipa-sp/acompanhamento-ipa-sp-aula-04-paisagem.pdf?v=20261222f",
      "capitulos": [
       {
        "titulo": "Abertura e mapa da aula",
@@ -912,7 +912,7 @@ window.DG_AULAS_DADOS={
      "duracaoSeg": 2686,
      "mp3": "aulas/ipa-sp/06-ipa-sp-especies-sementes-viveiros-e-pesquisa.mp3",
      "roteiro": "aulas/ipa-sp/roteiro-ipa-sp-aulas-longas.pdf",
-     "acompanhamento": "aulas/ipa-sp/acompanhamento-ipa-sp-aula-06-paisagem.pdf",
+     "acompanhamento": "aulas/ipa-sp/acompanhamento-ipa-sp-aula-06-paisagem.pdf?v=20261222f",
      "capitulos": [
       {
        "titulo": "Abertura e mapa da aula",
@@ -1202,7 +1202,7 @@ window.DG_AULAS_DADOS={
      "duracaoSeg": 3195,
      "mp3": "aulas/cetesb/01-licenciamento-avaliacao-impacto-fiscalizacao-legislacao.mp3",
      "roteiro": "aulas/cetesb/01-licenciamento-avaliacao-impacto-fiscalizacao-legislacao-roteiro.pdf",
-     "acompanhamento": "aulas/cetesb/acompanhamento-cetesb-aula-01-paisagem.pdf",
+     "acompanhamento": "aulas/cetesb/acompanhamento-cetesb-aula-01-paisagem.pdf?v=20261222f",
      "capitulos": [
       {
        "titulo": "Abertura e mapa da aula",
@@ -1267,7 +1267,7 @@ window.DG_AULAS_DADOS={
      "duracaoSeg": 3229,
      "mp3": "aulas/cetesb/02-flora-fauna-app-reserva-legal-recuperacao.mp3",
      "roteiro": "aulas/cetesb/02-flora-fauna-app-reserva-legal-recuperacao-roteiro.pdf",
-     "acompanhamento": "aulas/cetesb/acompanhamento-cetesb-aula-02-paisagem.pdf",
+     "acompanhamento": "aulas/cetesb/acompanhamento-cetesb-aula-02-paisagem.pdf?v=20261222f",
      "capitulos": [
       {
        "titulo": "Abertura e mapa da aula",
@@ -1332,7 +1332,7 @@ window.DG_AULAS_DADOS={
      "duracaoSeg": 2983,
      "mp3": "aulas/cetesb/03-residuos-agua-efluentes-saneamento-nbr17076.mp3",
      "roteiro": "aulas/cetesb/03-residuos-agua-efluentes-saneamento-nbr17076-roteiro.pdf",
-     "acompanhamento": "aulas/cetesb/acompanhamento-cetesb-aula-03-paisagem.pdf",
+     "acompanhamento": "aulas/cetesb/acompanhamento-cetesb-aula-03-paisagem.pdf?v=20261222f",
      "capitulos": [
       {
        "titulo": "Abertura e mapa da aula",
@@ -1393,7 +1393,7 @@ window.DG_AULAS_DADOS={
      "duracaoSeg": 2802,
      "mp3": "aulas/cetesb/04-poluicao-ar-clima-risco-solo-contaminado.mp3",
      "roteiro": "aulas/cetesb/04-poluicao-ar-clima-risco-solo-contaminado-roteiro.pdf",
-     "acompanhamento": "aulas/cetesb/acompanhamento-cetesb-aula-04-paisagem.pdf",
+     "acompanhamento": "aulas/cetesb/acompanhamento-cetesb-aula-04-paisagem.pdf?v=20261222f",
      "capitulos": [
       {
        "titulo": "Abertura e mapa da aula",
@@ -1454,7 +1454,7 @@ window.DG_AULAS_DADOS={
      "duracaoSeg": 2717,
      "mp3": "aulas/cetesb/05-planejamento-geoprocessamento-sensoriamento.mp3",
      "roteiro": "aulas/cetesb/05-planejamento-geoprocessamento-sensoriamento-roteiro.pdf",
-     "acompanhamento": "aulas/cetesb/acompanhamento-cetesb-aula-05-paisagem.pdf",
+     "acompanhamento": "aulas/cetesb/acompanhamento-cetesb-aula-05-paisagem.pdf?v=20261222f",
      "capitulos": [
       {
        "titulo": "Abertura e mapa da aula",
@@ -1515,7 +1515,7 @@ window.DG_AULAS_DADOS={
      "duracaoSeg": 3243,
      "mp3": "aulas/cetesb/06-basicos-portugues-raciocinio-informatica-adm-publica.mp3",
      "roteiro": "aulas/cetesb/06-basicos-portugues-raciocinio-informatica-adm-publica-roteiro.pdf",
-     "acompanhamento": "aulas/cetesb/acompanhamento-cetesb-aula-06-paisagem.pdf",
+     "acompanhamento": "aulas/cetesb/acompanhamento-cetesb-aula-06-paisagem.pdf?v=20261222f",
      "capitulos": [
       {
        "titulo": "Abertura e mapa da aula",
@@ -1604,7 +1604,7 @@ window.DG_AULAS_DADOS={
      "duracaoSeg": 2381,
      "mp3": "aulas/cetesb/07-redacao-plano-de-prova-revisao-final.mp3",
      "roteiro": "aulas/cetesb/07-redacao-plano-de-prova-revisao-final-roteiro.pdf",
-     "acompanhamento": "aulas/cetesb/acompanhamento-cetesb-aula-07-paisagem.pdf",
+     "acompanhamento": "aulas/cetesb/acompanhamento-cetesb-aula-07-paisagem.pdf?v=20261222f",
      "capitulos": [
       {
        "titulo": "Abertura e mapa da aula",
