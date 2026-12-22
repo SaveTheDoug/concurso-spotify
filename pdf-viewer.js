@@ -31,6 +31,9 @@
     " border-radius:999px;padding:8px 12px;font-weight:800;font-size:13px;white-space:nowrap;min-height:40px;cursor:pointer;",
     " font-family:inherit;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}",
     ".dgpdf-head button:disabled{opacity:.4;cursor:default}",
+    ".dgpdf-follow{color:#052e16!important;background:#22c55e!important;border-color:#22c55e!important}",
+    ".dgpdf-follow[aria-pressed='true']{background:rgba(34,197,94,.18)!important;color:#4ade80!important}",
+    ".dgpdf-follow[hidden]{display:none!important}",
     ".dgpdf-zoom{display:flex;align-items:center;gap:4px}",
     ".dgpdf-zoom button{min-width:40px;padding:8px 6px;font-size:16px}",
     ".dgpdf-zoom span{font-size:12.5px;color:#a9d6cb;min-width:44px;text-align:center;font-variant-numeric:tabular-nums}",
@@ -60,6 +63,14 @@
   var libPromise = null;
   var doc = null, docUrl = "", pages = [], observer = null;
   var zoom = 1, baseRatio = 1.4142, currentPage = 1, loadToken = 0;
+  /* Acompanhamento automático dos slides: contexto vindo de quem abriu
+     (plataforma-extra.js) com getState()/play() da aula. Ligado pelo
+     botão "Seguir áudio" no topo; rolar na mão desliga e o botão vira
+     "Retomar seguir". */
+  var followBtn = null, hintEl = null;
+  var followCtx = null, followOn = false, followTimer = null;
+  var followManualOff = false;
+  var programmaticUntil = 0, programmaticTop = -1;
 
   function el(tag, cls, html) {
     var e = document.createElement(tag);
@@ -120,12 +131,18 @@
     zoomBox.appendChild(zIn); zoomBox.appendChild(zFit);
     zoomBox.appendChild(zFull);
 
+    followBtn = el("button", "dgpdf-follow", "▶ Seguir áudio");
+    followBtn.type = "button"; followBtn.hidden = true;
+    followBtn.setAttribute("aria-pressed", "false");
+    followBtn.setAttribute("aria-label", "Seguir o áudio: os slides avançam sozinhos conforme a aula");
+    followBtn.title = "Os slides avançam sozinhos conforme o tempo da aula";
+    followBtn.onclick = function () { setFollow(!followOn, false); };
     openTabEl = el("a", null, "Abrir em nova aba");
     openTabEl.target = "_blank"; openTabEl.rel = "noopener";
     var close = el("button", null, "✕"); close.type = "button";
     close.setAttribute("aria-label", "Fechar apostila");
     close.onclick = hide;
-    head.appendChild(titleEl); head.appendChild(zoomBox);
+    head.appendChild(titleEl); head.appendChild(followBtn); head.appendChild(zoomBox);
     head.appendChild(openTabEl); head.appendChild(close);
 
     var bar = el("div", "dgpdf-bar"); barEl = el("i"); bar.appendChild(barEl);
@@ -133,7 +150,8 @@
 
     var foot = el("div", "dgpdf-foot");
     pageEl = el("span", "dgpdf-pg", "");
-    var hint = el("span", null, "Role para ler · toque duas vezes para ampliar");
+    hintEl = el("span", null, "Role para ler · toque duas vezes para ampliar");
+    var hint = hintEl;
     footOpenEl = el("a", null, "Abrir em nova aba");
     footOpenEl.target = "_blank"; footOpenEl.rel = "noopener";
     foot.appendChild(pageEl); foot.appendChild(hint); foot.appendChild(footOpenEl);
@@ -144,9 +162,19 @@
 
     var ticking = false;
     scrollEl.addEventListener("scroll", function () {
+      /* Rolagem que não foi o acompanhamento: desliga o seguir. */
+      if (followOn && Date.now() > programmaticUntil &&
+          Math.abs(scrollEl.scrollTop - programmaticTop) > 6) {
+        setFollow(false, true);
+      }
       if (ticking) return; ticking = true;
       requestAnimationFrame(function () { ticking = false; trackPage(); });
     }, { passive: true });
+    ["wheel", "touchmove"].forEach(function (ev) {
+      scrollEl.addEventListener(ev, function () {
+        if (followOn) setFollow(false, true);
+      }, { passive: true });
+    });
 
     var lastTap = 0;
     scrollEl.addEventListener("dblclick", function () {
@@ -168,6 +196,98 @@
       clearTimeout(resizeT);
       resizeT = setTimeout(function () { layout(true); }, 250);
     });
+  }
+
+
+  function fmtClock(sec) {
+    sec = Math.max(0, Math.floor(sec || 0));
+    return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+  }
+
+  /* Página-alvo para um tempo da aula. Com capítulos (tempos reais da
+     aula), cada capítulo ancora um trecho das páginas e dentro dele a
+     página anda proporcional ao tempo do capítulo. Sem capítulos,
+     estimativa proporcional páginas/duração (rotulada no rodapé). */
+  function followPageFor(pos, dur, caps, numPages) {
+    if (!numPages || numPages < 1) return 1;
+    if (!dur || dur <= 0) return 1;
+    pos = Math.min(Math.max(0, pos || 0), dur);
+    var list = (caps || []).filter(function (c) {
+      return c && isFinite(c.seg) && c.seg >= 0;
+    }).sort(function (a, b) { return a.seg - b.seg; });
+    if (list.length >= 2) {
+      var idx = 0;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].seg <= pos) idx = i; else break;
+      }
+      var start = list[idx].seg;
+      var end = idx + 1 < list.length ? list[idx + 1].seg : dur;
+      if (end <= start) end = start + 1;
+      var fracCap = Math.min(1, Math.max(0, (pos - start) / (end - start)));
+      var pageStart = 1 + (numPages - 1) * (start / dur);
+      var pageEnd = 1 + (numPages - 1) * (Math.min(end, dur) / dur);
+      var page = Math.round(pageStart + (pageEnd - pageStart) * fracCap);
+      return Math.min(numPages, Math.max(1, page));
+    }
+    return Math.min(numPages, Math.max(1,
+      1 + Math.floor((pos / dur) * numPages)));
+  }
+
+  function followState() {
+    if (!followCtx || !followCtx.getState) return null;
+    try { return followCtx.getState() || null; } catch (e) { return null; }
+  }
+
+  function followTick() {
+    if (!followOn || !root || !root.classList.contains("open")) return;
+    var st = followState();
+    if (!st) return;
+    var caps = st.capitulos || [];
+    var temCaps = caps.filter(function (c) {
+      return c && isFinite(c.seg);
+    }).length >= 2;
+    if (hintEl) {
+      hintEl.textContent = temCaps
+        ? "Seguindo o áudio pelos capítulos da aula · role para pausar o acompanhamento"
+        : "Seguindo o áudio (estimativa proporcional) · role para pausar o acompanhamento";
+    }
+    if (!pages.length) return;
+    var target = followPageFor(st.pos, st.dur, caps, pages.length);
+    if (target === currentPage) return;
+    var w = pages[target - 1] && pages[target - 1].wrap;
+    if (!w) return;
+    var top = Math.max(0, w.offsetTop - 14);
+    programmaticTop = top;
+    programmaticUntil = Date.now() + 900;
+    scrollEl.scrollTop = top;
+    trackPage();
+  }
+
+  function setFollow(on, manual) {
+    followOn = !!on && !!followCtx;
+    if (followOn) {
+      followManualOff = false;
+      if (followCtx.play) { try { followCtx.play(); } catch (e) {} }
+      if (!followTimer) followTimer = setInterval(followTick, 500);
+      followTick();
+    } else {
+      if (manual) followManualOff = true;
+      if (followTimer) { clearInterval(followTimer); followTimer = null; }
+      if (hintEl) {
+        hintEl.textContent = followCtx
+          ? (followManualOff
+              ? "Acompanhamento pausado · toque em Retomar seguir para voltar"
+              : "Role para ler · ▶ Seguir áudio avança os slides com a aula")
+          : "Role para ler · toque duas vezes para ampliar";
+      }
+    }
+    if (followBtn) {
+      followBtn.hidden = !followCtx;
+      followBtn.setAttribute("aria-pressed", followOn ? "true" : "false");
+      followBtn.textContent = followOn
+        ? "● Seguindo áudio"
+        : (followManualOff ? "▶ Retomar seguir" : "▶ Seguir áudio");
+    }
   }
 
   function loadLib() {
@@ -226,7 +346,11 @@
   }
   function restoreAnchor(a) {
     var w = pages[a.page] && pages[a.page].wrap;
-    if (w) scrollEl.scrollTop = w.offsetTop + a.frac * w.offsetHeight;
+    if (w) {
+      programmaticTop = w.offsetTop + a.frac * w.offsetHeight;
+      programmaticUntil = Date.now() + 900;
+      scrollEl.scrollTop = programmaticTop;
+    }
   }
 
   function setZoom(z) {
@@ -384,14 +508,27 @@
     currentPage = saved;
     requestAnimationFrame(function () {
       var w = pages[saved - 1] && pages[saved - 1].wrap;
-      scrollEl.scrollTop = saved > 1 && w ? w.offsetTop - 14 : 0;
+      programmaticTop = saved > 1 && w ? w.offsetTop - 14 : 0;
+      programmaticUntil = Date.now() + 900;
+      scrollEl.scrollTop = programmaticTop;
       trackPage();
+      if (followOn) followTick();
     });
   }
 
-  function open(url, title) {
+  function open(url, title, opts) {
     build();
     dockMini();
+    /* Contexto de acompanhamento (só slides de aula): sem ele o botão
+       Seguir áudio some (apostila/roteiro). Trocar de documento desliga. */
+    var novoCtx = opts && opts.follow ? opts.follow : null;
+    if (novoCtx !== followCtx) {
+      followCtx = novoCtx;
+      followManualOff = false;
+      setFollow(false, false);
+    } else if (followBtn) {
+      followBtn.hidden = !followCtx;
+    }
     titleEl.textContent = title || "Apostila";
     openTabEl.href = url;
     footOpenEl.href = url;
@@ -410,6 +547,9 @@
 
   function hide() {
     if (!root) return;
+    setFollow(false, false);
+    followManualOff = false;
+    if (followBtn) followBtn.textContent = "▶ Seguir áudio";
     root.classList.remove("open");
     if (backEl) backEl.classList.remove("open");
     document.body.classList.remove("dg-pdf-open");
@@ -417,5 +557,13 @@
     if (document.fullscreenElement) document.exitFullscreen();
   }
 
-  window.DGPdf = { open: open, close: hide };
+  window.DGPdf = { open: open, close: hide,
+    _follow: { pageFor: followPageFor, tick: followTick,
+      set: setFollow,
+      state: function () { return { on: followOn,
+        manualOff: followManualOff, hasCtx: !!followCtx,
+        btnHidden: followBtn ? !!followBtn.hidden : null,
+        btnText: followBtn ? followBtn.textContent : null,
+        hint: hintEl ? hintEl.textContent : null,
+        currentPage: currentPage, numPages: pages.length }; } } };
 })();

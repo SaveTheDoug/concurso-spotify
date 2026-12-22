@@ -482,7 +482,7 @@ function aulasRender(){
        <span class="dg-aula-barra" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso da aula"><i style="width:${pct}%"></i></span>
        <div class="dg-aula-acoes">
         <button type="button" class="btn dg-aula-ouvir" data-aulas-play="${esc(a.id)}">▶ ${pct&&!p.done?"Continuar":"Ouvir"}</button>
-        <button type="button" class="btn soft" data-pdf="${esc(a.acompanhamento)}"
+        <button type="button" class="btn soft" data-pdf="${esc(a.acompanhamento)}" data-pdf-aula="${esc(a.id)}"
          data-pdf-title="Acompanhamento · ${esc(g.nome)} · Aula ${a.numero}">Slides</button>
         <button type="button" class="btn soft" data-pdf="${esc(a.roteiro)}"
          data-pdf-title="Roteiro · ${esc(g.nome)} · Aula ${a.numero}${a.roteiroUnico?" (roteiro único da série)":""}">Roteiro</button>
@@ -1048,6 +1048,57 @@ try{
   miniRender();
  }
 }catch(e){}
+
+
+/* Slides acompanhando o áudio: o botão Slides abre o visualizador com
+   contexto da aula; lá dentro, "▶ Seguir áudio" toca/retoma a aula e a
+   página avança conforme o tempo (capítulos quando a aula tem, senão
+   estimativa proporcional rotulada). Rolar na mão desliga e o botão
+   vira "Retomar seguir". O popup mini continua por cima dos slides. */
+function slidesFollowCtx(a){
+ const caps=(a.capitulos||[]).map(c=>{
+  const m=/(\d+):(\d{2})/.exec(c.tempo||"");
+  return m?{titulo:c.titulo,seg:+m[1]*60+ +m[2]}:null;
+ }).filter(Boolean);
+ return {
+  play(){
+   if(aulasAtual&&aulasAtual.id===a.id&&aulasAudio&&aulasAudio.src){
+    if(aulasAudio.paused)aulasPlay(a.id);
+   }else if(miniTrack&&miniTrack.id===a.id){
+    if(miniAudioAtivo().paused)miniToggle();
+   }else aulasPlay(a.id);
+  },
+  getState(){
+   let pos=0,dur=a.duracaoSeg||0,playing=false;
+   if(aulasAtual&&aulasAtual.id===a.id&&aulasAudio&&aulasAudio.src){
+    pos=aulasAudio.currentTime||0;
+    dur=aulasAudio.duration||dur;
+    playing=!aulasAudio.paused&&!aulasAudio.ended;
+    if(aulasResumePendente&&aulasResumePendente.id===a.id&&pos<aulasResumePendente.pos-2)
+     pos=aulasResumePendente.pos;
+   }else if(miniTrack&&miniTrack.id===a.id){
+    const au=miniAudioAtivo();
+    pos=(au&&au.src)?(au.currentTime||0):((aulasProg[a.id]||{}).pos||0);
+    dur=(au&&au.duration)||dur;
+    playing=!!(au&&!au.paused&&!au.ended);
+    if(miniResumePendente&&miniResumePendente.id===a.id&&pos<miniResumePendente.pos-2)
+     pos=miniResumePendente.pos;
+   }else{
+    const pr=aulasProg[a.id]||{};
+    pos=pr.done?0:(pr.pos||0);dur=pr.dur||dur;
+   }
+   return {pos,dur,playing,capitulos:caps};
+  }
+ };
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest&&e.target.closest("[data-pdf-aula]");
+ if(!b)return;
+ const a=AULAS_FLAT.find(x=>x.id===b.dataset.pdfAula);
+ if(!a||!window.DGPdf)return;
+ e.preventDefault();e.stopPropagation();
+ DGPdf.open(b.dataset.pdf,b.dataset.pdfTitle,{follow:slidesFollowCtx(a)});
+},true);
 
 /* Questões reais */
 const QS=window.DG_QUESTOES||[];
