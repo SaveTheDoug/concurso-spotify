@@ -1255,3 +1255,5 @@ body.dg-pdf-open .player{left:auto;right:10px;width:min(300px,78vw);
  z-index:90;bottom:calc(10px + env(safe-area-inset-bottom))}
 body.dg-pdf-open .player .dg-slim-thumb,
 body.dg-pdf-open .player .dg-slim-chev{display:none}
+/* Barra lateral fixa sem blur pesado rolando junto */
+@media(min-width:980px){.side{position:fixed;top:0;left:0;bottom:0;height:100dvh;overflow:hidden;backdrop-filter:none;-webkit-backdrop-filter:none;background:#07120c}}
