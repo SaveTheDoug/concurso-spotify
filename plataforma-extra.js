@@ -470,6 +470,19 @@ const AULA_META={"sp-aguas":{data:"31/01",prova:"2027-01-31",cor:"#f47230",org:"
 "jandira":{data:"21/02",prova:"2027-02-21",cor:"#ee7fac",org:"Prefeitura de Jandira",glifo:"♣",icone:'<path d="M12 3l5 7h-3l4 6H6l4-6H7z"/><path d="M12 16v5"/>'},
 "cetesb":{data:"07/03",prova:"2027-03-07",cor:"#f2a600",org:"CETESB · Companhia Ambiental do Estado de São Paulo",glifo:"⚙",icone:'<path d="M4 21V10l6 4v-4l6 4V6h4v15z"/><path d="M4 21h16"/>'},
 "tj-sp":{data:"14/03",prova:"2027-03-14",cor:"#6a4ce2",org:"TJ-SP · Tribunal de Justiça de São Paulo",glifo:"⚖",icone:'<path d="M12 4v16M7 20h10M12 6H5m7 0h7"/><path d="M5 6l-2.5 6a3.5 3.5 0 0 0 5 0zM19 6l-2.5 6a3.5 3.5 0 0 0 5 0z"/>'}};
+
+/* Mais aulas do tema: links externos oficiais (Univesp, USP, Unicamp,
+   Embrapa, órgãos) por aula, dados em dados-aulas.js (linksExternos).
+   Bloco discreto recolhido no fim do card; abre em nova aba. */
+function aulasLinksHTML(a){
+ const links=(a.linksExternos||[]).filter(l=>l&&l.url&&/^https?:\/\//.test(l.url));
+ if(!links.length)return "";
+ return `<details class="dg-aula-mais"><summary>Mais aulas do tema <span>${links.length}</span></summary>
+  <ul>${links.map(l=>`<li><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">
+   <span class="dg-aula-mais-fonte">${esc(l.fonte||"")}${l.tipo?" · "+esc(l.tipo):""}</span>
+   <span class="dg-aula-mais-titulo">${esc(l.titulo||l.url)}</span>
+   <span class="dg-aula-mais-seta" aria-hidden="true">↗</span></a></li>`).join("")}</ul></details>`;
+}
 function aulasRender(){
  const lista=$("#aulasLista");if(!lista)return;
  const q=aulasBusca.trim().toLowerCase();
@@ -514,6 +527,7 @@ function aulasRender(){
         <button type="button" class="btn soft" data-aulas-mark="${esc(a.id)}"
          aria-pressed="${p.done?"true":"false"}" title="${p.done?"Ouvido — toque para desmarcar":"Marcar ouvido"}">${p.done?"✓ Ouvido":"✓ Marcar"}</button>
        </div>
+       ${aulasLinksHTML(a)}
       </div></article>`}).join("")}</div>`}).join("");
  $("#aulasVazio").hidden=visiveis>0;
  const ouvidas=AULAS_FLAT.filter(a=>aulasProg[a.id]&&aulasProg[a.id].done).length;
@@ -787,7 +801,7 @@ if(aulasAudio){
   /* Card inteiro clicável: abre o player e toca. Botões internos
      (Slides/Roteiro/Marcar/Ouvir) já foram tratados ou são <button>,
      então não disparam o card. */
-  if(e.target.closest("button,a,input,select,[data-pdf]"))return;
+  if(e.target.closest("button,a,input,select,summary,details,[data-pdf]"))return;
   const card=e.target.closest(".dg-aula-item[data-aula]");
   if(card){
    const id=card.dataset.aula;

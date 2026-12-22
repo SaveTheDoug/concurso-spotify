@@ -3,7 +3,10 @@
    Caminhos relativos à raiz do site: aulas/<concurso>/<arquivo>.
    Publicar só depois que os binários estiverem no repo (ver UPLOAD-BINARIOS.md).
    slidesSeg: tempo (s) impresso no marcador de cada página do PDF de
-   acompanhamento (capa/sumário = 0); é ele que o Seguir áudio usa. */
+   acompanhamento (capa/sumário = 0); é ele que o Seguir áudio usa.
+   linksExternos: "Mais aulas do tema", links oficiais verificados
+   (Univesp/USP/Unicamp/Embrapa/órgãos), coleta em
+   auditoria-ux/links-externos/. */
 window.DG_AULAS_DADOS={
  "totalAulas": 57,
  "duracaoTotalSeg": 159630,
@@ -107,6 +110,20 @@ window.DG_AULAS_DADOS={
       3503,
       3586,
       3714
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Licenciatura Univesp - Meio Ambiente e Sustentabilidade (BES-001) - inclui Aula 11: Gestão de Recursos Hídricos",
+       "fonte": "Univesp",
+       "url": "https://www.youtube.com/playlist?list=PLxI8Can9yAHcQ1QWscOVYZh23es8fNhic",
+       "tipo": "playlist"
+      },
+      {
+       "titulo": "Ferramentas para a gestão dos recursos hídricos - planos de bacia, enquadramento, outorga, cobrança e fiscalização",
+       "fonte": "ANA",
+       "url": "https://conjuntura2025.ana.gov.br/ferramentas-de-gestao-e-governanca.html",
+       "tipo": "pagina"
+      }
      ]
     },
     {
@@ -147,6 +164,20 @@ window.DG_AULAS_DADOS={
       2710,
       2767,
       2824
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Aulas do Ciclo Básico de Pensamento Computacional",
+       "fonte": "Univesp",
+       "url": "https://www.youtube.com/watch?v=01Hb_UV-yDA&list=PLxI8Can9yAHdpWCsxHjAdF_Sqyf0Ro2zt",
+       "tipo": "playlist"
+      },
+      {
+       "titulo": "Enap lança três cursos de transformação digital e Ciência de Dados para decisões estratégicas",
+       "fonte": "Enap",
+       "url": "https://www.enap.gov.br/acontece/noticias/enap-lanca-tres-cursos-voltados-para-a-transformacao-digital-do-setor-publico-e-a-capacitacao-em-ciencia-de-dados-para-decisoes-estrategicas/",
+       "tipo": "pagina"
+      }
      ]
     },
     {
@@ -187,6 +218,20 @@ window.DG_AULAS_DADOS={
       2431,
       2482,
       2534
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Gestão Pública - Direito Constitucional e Administrativo",
+       "fonte": "Univesp",
+       "url": "https://www.youtube.com/playlist?list=PLxI8Can9yAHdGJEO9ebjVX9qO1W66GIPN",
+       "tipo": "playlist"
+      },
+      {
+       "titulo": "Perguntas Frequentes - outorga, cobrança e infrações na SP Águas",
+       "fonte": "SP Águas",
+       "url": "https://www.spaguas.sp.gov.br/site/perguntas-frequentes/",
+       "tipo": "pagina"
+      }
      ]
     },
     {
@@ -227,6 +272,20 @@ window.DG_AULAS_DADOS={
       3565,
       3640,
       3715
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Lei nº 7.663/1991 - Política Estadual de Recursos Hídricos e SIGRH",
+       "fonte": "SIGRH/SP",
+       "url": "https://sigrh.sp.gov.br/public/uploads/documents//CBH-RB/CT-APRM-AJ-SL/10593/lei-n-7663-91.pdf",
+       "tipo": "documento"
+      },
+      {
+       "titulo": "Plano decenal do MMA para fortalecer o Sisnama até 2036 e a gestão ambiental",
+       "fonte": "MMA",
+       "url": "https://www.gov.br/mma/pt-br/noticias/plano-decenal-do-mma-estabelece-diretrizes-para-fortalecer-o-sisnama-ate-2036-e-ampliar-capacidades-da-gestao-ambiental",
+       "tipo": "pagina"
+      }
      ]
     },
     {
@@ -267,6 +326,20 @@ window.DG_AULAS_DADOS={
       3192,
       3259,
       3326
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Licenciatura Univesp - Meio Ambiente e Sustentabilidade (BES-001) - inclui Aula 11: Gestão de Recursos Hídricos",
+       "fonte": "Univesp",
+       "url": "https://www.youtube.com/playlist?list=PLxI8Can9yAHcQ1QWscOVYZh23es8fNhic",
+       "tipo": "playlist"
+      },
+      {
+       "titulo": "Gestão integrada de recursos hídricos (ODS 6, capítulo 5)",
+       "fonte": "Embrapa",
+       "url": "https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1090729/1/ODS6aguaesaneamentocap5.pdf",
+       "tipo": "documento"
+      }
      ]
     },
     {
@@ -307,6 +380,20 @@ window.DG_AULAS_DADOS={
       3312,
       3381,
       3451
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Introdução ao Sensoriamento Remoto - Escola Virtual IBGE",
+       "fonte": "IBGE",
+       "url": "https://encecapacitacao.ibge.gov.br/catalogo/geo_introducao-sensoriamento-remoto.php",
+       "tipo": "curso"
+      },
+      {
+       "titulo": "EVEC-INPE - cursos com geoprocessamento e sensoriamento remoto",
+       "fonte": "INPE",
+       "url": "https://espacovirtual.inpe.br/moodle/",
+       "tipo": "curso"
+      }
      ]
     },
     {
@@ -347,6 +434,20 @@ window.DG_AULAS_DADOS={
       3527,
       3602,
       3676
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Qualidade das Águas Interiores 2022 no Estado de São Paulo - ficha de informação",
+       "fonte": "CETESB",
+       "url": "https://cetesb.sp.gov.br/aguas-interiores/wp-content/uploads/sites/12/2023/09/RAI-2022-Ficha-de-Informacao.pdf",
+       "tipo": "documento"
+      },
+      {
+       "titulo": "Instrução Técnica nº 30 - Critérios para Valoração de Multa por poluição ambiental",
+       "fonte": "CETESB",
+       "url": "https://www2.cetesb.sp.gov.br/licenciamentoambiental/wp-content/uploads/sites/32/2020/01/Instrução-Técnica-nº-30-Critérios-para-Valoração-de-Multa.pdf",
+       "tipo": "documento"
+      }
      ]
     },
     {
@@ -387,6 +488,20 @@ window.DG_AULAS_DADOS={
       3638,
       3715,
       3791
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Água e clima - secas, cheias, crises hídricas e mudança do clima",
+       "fonte": "ANA",
+       "url": "https://conjuntura2025.ana.gov.br/agua-e-clima.html",
+       "tipo": "pagina"
+      },
+      {
+       "titulo": "Hidrologia e Desastres Naturais - impactos climáticos nos recursos hídricos",
+       "fonte": "INPE",
+       "url": "https://www.ccst.inpe.br/modelagem/hidrologia-e-desastres-naturais/",
+       "tipo": "pagina"
+      }
      ]
     },
     {
@@ -427,6 +542,20 @@ window.DG_AULAS_DADOS={
       2336,
       2385,
       2434
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Curso livre e gratuito de Lógica, Argumentação e Pensamento Crítico",
+       "fonte": "Unicamp",
+       "url": "https://www2.unicamp.br/unicamp/noticias/2022/04/13/curso-livre-e-gratuito-aborda-logica-argumentacao-e-pensamento-critico/",
+       "tipo": "pagina"
+      },
+      {
+       "titulo": "Por que opinião não é argumento, segundo professor de lógica da Unicamp",
+       "fonte": "Unicamp",
+       "url": "https://unicamp.br/unicamp/clipping/2017/01/02/por-que-opiniao-nao-e-argumento-segundo-este-professor-de-logica-da-unicamp/",
+       "tipo": "pagina"
+      }
      ]
     }
    ]
@@ -491,6 +620,20 @@ window.DG_AULAS_DADOS={
       2500,
       2500,
       2500
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Português - Interpretação de Texto e Emprego de Regras Gramaticais",
+       "fonte": "ENAP / Escola Virtual de Governo (EV.G)",
+       "url": "https://www.escolavirtual.gov.br/curso/477",
+       "tipo": "curso"
+      },
+      {
+       "titulo": "Português é Preciso #19 - Redação Oficial: os erros que te fazem parecer amador",
+       "fonte": "Escola da Câmara (CEFOR) - YouTube oficial",
+       "url": "https://www.youtube.com/watch?v=7CYdjmJSdbY",
+       "tipo": "video"
+      }
      ]
     },
     {
@@ -551,6 +694,20 @@ window.DG_AULAS_DADOS={
       2309,
       2309,
       2309
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Inglês Instrumental - LIN101 (módulos da disciplina)",
+       "fonte": "Univesp",
+       "url": "https://integra.univesp.br/courses/3032/modules",
+       "tipo": "curso"
+      },
+      {
+       "titulo": "Inglês Instrumental - Learning to read: estratégias para leitura de textos (exercício de apoio)",
+       "fonte": "Univesp",
+       "url": "https://integra.univesp.br/courses/3032/pages/exercicio-de-apoio-1-semana-2",
+       "tipo": "pagina"
+      }
      ]
     },
     {
@@ -616,6 +773,20 @@ window.DG_AULAS_DADOS={
       2545,
       2545,
       2545
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Lei nº 9.784/1999 - Processo Administrativo Federal (texto integral)",
+       "fonte": "Planalto / Presidência da República",
+       "url": "https://www.planalto.gov.br/ccivil_03/leis/l9784.htm",
+       "tipo": "documento"
+      },
+      {
+       "titulo": "Gestão e Fiscalização de Contratos, sob o enfoque da Lei nº 14.133/21",
+       "fonte": "ENAP / Escola Virtual de Governo (EV.G)",
+       "url": "https://www.escolavirtual.gov.br/curso/1221",
+       "tipo": "curso"
+      }
      ]
     },
     {
@@ -673,6 +844,20 @@ window.DG_AULAS_DADOS={
       2286,
       2286,
       2286
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Constituição da República Federativa do Brasil de 1988 (texto compilado)",
+       "fonte": "Planalto / Presidência da República",
+       "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+       "tipo": "documento"
+      },
+      {
+       "titulo": "Regimento Interno da Câmara dos Deputados - Audiolivro",
+       "fonte": "Câmara dos Deputados / Edições Câmara - YouTube oficial",
+       "url": "https://www.youtube.com/watch?v=V6YhauYlnsI",
+       "tipo": "video"
+      }
      ]
     },
     {
@@ -733,6 +918,20 @@ window.DG_AULAS_DADOS={
       2445,
       2445,
       2445
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Proteção de Dados Pessoais no Setor Público (LGPD)",
+       "fonte": "ENAP / Escola Virtual de Governo (EV.G)",
+       "url": "https://www.escolavirtual.gov.br/curso/290",
+       "tipo": "curso"
+      },
+      {
+       "titulo": "Dados Abertos da Câmara dos Deputados",
+       "fonte": "Câmara dos Deputados",
+       "url": "https://dadosabertos.camara.leg.br/",
+       "tipo": "pagina"
+      }
      ]
     },
     {
@@ -793,6 +992,20 @@ window.DG_AULAS_DADOS={
       2351,
       2351,
       2351
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Enunciação - curso livre com José Luiz Fiorin (5 aulas)",
+       "fonte": "Univesp TV - YouTube oficial",
+       "url": "https://www.youtube.com/playlist?list=PL78E2EE496FE72765",
+       "tipo": "playlist"
+      },
+      {
+       "titulo": "Enunciação e argumentação em semiótica 1 - Prof. Dr. J. L. Fiorin",
+       "fonte": "FFLCH-USP - YouTube oficial",
+       "url": "https://www.youtube.com/watch?v=zwWe3O1RhrM",
+       "tipo": "video"
+      }
      ]
     },
     {
@@ -853,6 +1066,20 @@ window.DG_AULAS_DADOS={
       2272,
       2272,
       2272
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Educast #26 - Prompt preguiçoso, resposta preguiçosa: aprenda a usar IA melhor",
+       "fonte": "Escola da Câmara (CEFOR) - YouTube oficial",
+       "url": "https://www.youtube.com/watch?v=CHaKpjg-2gQ",
+       "tipo": "video"
+      },
+      {
+       "titulo": "IA - Aplicações no Governo Federal (inclui processamento de linguagem natural e IA generativa)",
+       "fonte": "ENAP / Escola Virtual de Governo (EV.G)",
+       "url": "https://www.escolavirtual.gov.br/curso/1395",
+       "tipo": "curso"
+      }
      ]
     },
     {
@@ -914,6 +1141,20 @@ window.DG_AULAS_DADOS={
       2372,
       2372,
       2372
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Processo Legislativo Federal - curso do ILB na plataforma Saberes",
+       "fonte": "Senado Federal / ILB / Saberes",
+       "url": "https://saberes.senado.leg.br/",
+       "tipo": "curso"
+      },
+      {
+       "titulo": "Lei Complementar nº 95/1998 - elaboração, redação, alteração e consolidação das leis (texto compilado)",
+       "fonte": "Planalto / Presidência da República",
+       "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp95compilado.htm",
+       "tipo": "documento"
+      }
      ]
     },
     {
@@ -979,6 +1220,20 @@ window.DG_AULAS_DADOS={
       2213,
       2213,
       2213
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Ciência Política: Qualidade da Democracia - Aula 1 (José Álvaro Moisés)",
+       "fonte": "USP / Univesp TV - YouTube oficial",
+       "url": "https://www.youtube.com/watch?v=OVwRLJLu6nI",
+       "tipo": "video"
+      },
+      {
+       "titulo": "Escola Virtual de Cidadania (EVC) - Onde Educação Vira Cidadania",
+       "fonte": "Câmara dos Deputados",
+       "url": "https://evc.camara.leg.br/",
+       "tipo": "pagina"
+      }
      ]
     },
     {
@@ -1044,6 +1299,20 @@ window.DG_AULAS_DADOS={
       2137,
       2137,
       2137
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Manual de Redação da Presidência da República",
+       "fonte": "Planalto / Presidência da República",
+       "url": "https://www4.planalto.gov.br/centrodeestudos/assuntos/manual-de-redacao-da-presidencia-da-republica.html",
+       "tipo": "pagina"
+      },
+      {
+       "titulo": "Redação Oficial: Tópicos Essenciais",
+       "fonte": "ENAP / Escola Virtual de Governo (EV.G)",
+       "url": "https://www.escolavirtual.gov.br/curso/452",
+       "tipo": "curso"
+      }
      ]
     }
    ]
@@ -1131,6 +1400,20 @@ window.DG_AULAS_DADOS={
       2943,
       3089,
       3089
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Inventário da Cobertura Vegetal Nativa do Estado de São Paulo",
+       "fonte": "IPA-SP",
+       "url": "http://www.infraestruturameioambiente.sp.gov.br/ipa/inventario-da-cobertura-vegetal-nativa-do-estado-de-sao-paulo/",
+       "tipo": "pagina"
+      },
+      {
+       "titulo": "Novo Inventário Florestal aponta crescimento da vegetação nativa no território paulista",
+       "fonte": "Semil-SP",
+       "url": "https://semil.sp.gov.br/2020/08/novo-inventario-florestal-do-esp-aponta-crescimento-de-214-mil-hectares-de-vegetacao-nativa-no-territorio-paulista/",
+       "tipo": "pagina"
+      }
      ]
     },
     {
@@ -1211,6 +1494,20 @@ window.DG_AULAS_DADOS={
       2437,
       2590,
       2590
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Ater+ Restauração de Ecossistemas",
+       "fonte": "Embrapa",
+       "url": "https://www.atermaisdigital.cnptia.embrapa.br/web/restauracao-de-ecossistemas",
+       "tipo": "pagina"
+      },
+      {
+       "titulo": "Restauração ecológica e proteção da biodiversidade",
+       "fonte": "IPA-SP",
+       "url": "https://www.infraestruturameioambiente.sp.gov.br/ipa/2023/04/restauracao-ecologica-e-protecao-da-biodiversidade/",
+       "tipo": "pagina"
+      }
      ]
     },
     {
@@ -1292,6 +1589,26 @@ window.DG_AULAS_DADOS={
       2333,
       2477,
       2477
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Plano Nacional de Recuperação da Vegetação Nativa (Planaveg)",
+       "fonte": "MMA",
+       "url": "https://www.gov.br/mma/pt-br/composicao/sbio/dflo/plano-nacional-de-recuperacao-da-vegetacao-nativa-planaveg/plano-nacional-de-recuperacao-da-vegetacao-nativa-planaveg",
+       "tipo": "pagina"
+      },
+      {
+       "titulo": "Lei nº 15.684/2015 — Programa de Regularização Ambiental (PRA) e CAR em São Paulo",
+       "fonte": "Assembleia Legislativa de São Paulo",
+       "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei/2015/original-lei-15684-14.01.2015.html",
+       "tipo": "documento"
+      },
+      {
+       "titulo": "O Instituto — ICMBio e o SNUC",
+       "fonte": "ICMBio",
+       "url": "https://www.gov.br/icmbio/pt-br/acesso-a-informacao/institucional/o-instituto",
+       "tipo": "pagina"
+      }
      ]
     },
     {
@@ -1372,6 +1689,20 @@ window.DG_AULAS_DADOS={
       2436,
       2575,
       2575
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Estudo aponta indicadores para guiar projetos de restauração ecológica de campos naturais e savanas",
+       "fonte": "IPA-SP",
+       "url": "https://www.infraestruturameioambiente.sp.gov.br/ipa/2025/04/estudo-aponta-indicadores-para-guiar-projetos-de-restauracao-ecologica-de-campos-naturais-e-savanas/",
+       "tipo": "pagina"
+      },
+      {
+       "titulo": "Novo sistema regulamenta a recuperação da vegetação nativa brasileira",
+       "fonte": "Embrapa",
+       "url": "https://www.embrapa.br/busca-de-noticias/-/noticia/146081335/novo-sistema-regulamenta-a-recuperacao-da-vegetacao-nativa-brasileira",
+       "tipo": "pagina"
+      }
      ]
     },
     {
@@ -1451,6 +1782,20 @@ window.DG_AULAS_DADOS={
       2382,
       2539,
       2539
+     ],
+     "linksExternos": [
+      {
+       "titulo": "WebAmbiente — Manejo com plantio de mudas",
+       "fonte": "Embrapa",
+       "url": "https://www.webambiente.cnptia.embrapa.br/webambiente/wiki/doku.php?id=webambiente:plantio_mudas",
+       "tipo": "pagina"
+      },
+      {
+       "titulo": "Bananais abandonados apresentam boa regeneração e indicam restauração florestal de baixo custo",
+       "fonte": "IPA-SP",
+       "url": "https://www.infraestruturameioambiente.sp.gov.br/ipa/2023/10/bananais-abandonados-apresentam-boa-regeneracao-de-especies-nativas-e-indicam-alternativa-de-restauracao-florestal-de-baixo-custo/",
+       "tipo": "pagina"
+      }
      ]
     },
     {
@@ -1529,6 +1874,20 @@ window.DG_AULAS_DADOS={
       2344,
       2496,
       2496
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Nota técnica — recomposição florestal e lista de espécies indicadas para restauração ecológica em São Paulo",
+       "fonte": "IPA-SP",
+       "url": "https://www.infraestruturameioambiente.sp.gov.br/ipa/2023/03/nota-tecnica-recomposicao-das-formacoes-florestais-em-areas-de-escorregamentos-da-serra-do-mar-parte-2-2/",
+       "tipo": "pagina"
+      },
+      {
+       "titulo": "WebAmbiente — espécies para recomposição no roteiro do PRADA",
+       "fonte": "Embrapa",
+       "url": "https://www.webambiente.cnptia.embrapa.br/webambiente/wiki/doku.php?id=webambiente:roteiroprada7",
+       "tipo": "pagina"
+      }
      ]
     },
     {
@@ -1610,6 +1969,20 @@ window.DG_AULAS_DADOS={
       2344,
       2498,
       2498
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Ética e Serviço Público",
+       "fonte": "ENAP / Escola Virtual de Governo",
+       "url": "https://www.escolavirtual.gov.br/cursos/etica-e-servico-publico",
+       "tipo": "curso"
+      },
+      {
+       "titulo": "Introdução a Conceitos de Computação — Software (Univesp)",
+       "fonte": "Univesp",
+       "url": "https://www.youtube.com/watch?v=vwFRx9rvhAA",
+       "tipo": "video"
+      }
      ]
     },
     {
@@ -1684,6 +2057,14 @@ window.DG_AULAS_DADOS={
       2452,
       2564,
       2452
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Leitura e produção de texto — Aula 1 (Univesp)",
+       "fonte": "Univesp",
+       "url": "https://www.youtube.com/watch?v=XSlhDmmIlfY",
+       "tipo": "video"
+      }
      ]
     }
    ]
@@ -1730,6 +2111,20 @@ window.DG_AULAS_DADOS={
       2719,
       2854,
       2974
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Gramática da Língua Portuguesa I — Norma culta, norma-padrão e norma gramatical",
+       "fonte": "Univesp",
+       "url": "https://www.youtube.com/watch?v=RFsw_txQILo",
+       "tipo": "video"
+      },
+      {
+       "titulo": "Cursinho Univesp — ENEM 2022: gênero discursivo e interpretação de texto",
+       "fonte": "Univesp",
+       "url": "https://www.youtube.com/watch?v=m_PJxwp6_ns",
+       "tipo": "video"
+      }
      ]
     },
     {
@@ -1770,6 +2165,14 @@ window.DG_AULAS_DADOS={
       2542,
       2668,
       2781
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Plano de Ensino — LET120 — Gramática da Língua Portuguesa I (classes de palavras, sintaxe do período simples e composto, vozes verbais e figuras de linguagem)",
+       "fonte": "Univesp",
+       "url": "https://assets.univesp.br/blackboard/plano-de-ensino/disciplinas/LET120.pdf",
+       "tipo": "documento"
+      }
      ]
     },
     {
@@ -1810,6 +2213,20 @@ window.DG_AULAS_DADOS={
       2457,
       2579,
       2687
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Matemática Básica — Noções iniciais de Conjuntos – Parte 1",
+       "fonte": "Univesp",
+       "url": "https://www.youtube.com/watch?v=yzpiMJW3CzM",
+       "tipo": "video"
+      },
+      {
+       "titulo": "Matemática Básica — Conjuntos numéricos – Parte 2",
+       "fonte": "Univesp",
+       "url": "https://www.youtube.com/watch?v=VWFaoQPaxmk",
+       "tipo": "video"
+      }
      ]
     },
     {
@@ -1850,6 +2267,20 @@ window.DG_AULAS_DADOS={
       2289,
       2403,
       2504
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Geometria Espacial — apresentação e playlist da disciplina",
+       "fonte": "Univesp",
+       "url": "https://www.youtube.com/watch?v=SInJeGt9ZUk&list=PLxI8Can9yAHfNyvX-yLFWjeDPoTUW0sAe",
+       "tipo": "playlist"
+      },
+      {
+       "titulo": "Geometria Analítica — Parábola",
+       "fonte": "Univesp",
+       "url": "https://www.youtube.com/watch?v=F8z-rgjN3a8",
+       "tipo": "video"
+      }
      ]
     },
     {
@@ -1890,6 +2321,20 @@ window.DG_AULAS_DADOS={
       2504,
       2629,
       2739
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Sistemas Operacionais – Aula 01 — Conceito de SO e Histórico",
+       "fonte": "Univesp",
+       "url": "https://www.youtube.com/watch?v=CCHZ_06DoEA",
+       "tipo": "video"
+      },
+      {
+       "titulo": "Tutorial como acessar o Microsoft Office 365 e Word",
+       "fonte": "Univesp",
+       "url": "https://youtu.be/IQen5Erssa8",
+       "tipo": "video"
+      }
      ]
     },
     {
@@ -1930,6 +2375,20 @@ window.DG_AULAS_DADOS={
       2439,
       2560,
       2668
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Licenciatura em Biologia — Ecologia — 13º Bimestre",
+       "fonte": "Univesp",
+       "url": "https://www.youtube.com/playlist?list=PLxI8Can9yAHdcNx2ZVBgz61DTqVBQXGI-",
+       "tipo": "playlist"
+      },
+      {
+       "titulo": "Manual Técnico da Vegetação Brasileira",
+       "fonte": "IBGE",
+       "url": "https://biblioteca.ibge.gov.br/visualizacao/livros/liv63011.pdf",
+       "tipo": "documento"
+      }
      ]
     },
     {
@@ -1970,6 +2429,26 @@ window.DG_AULAS_DADOS={
       2277,
       2391,
       2491
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Sistema Brasileiro de Classificação de Solos",
+       "fonte": "Embrapa",
+       "url": "http://www.infoteca.cnptia.embrapa.br/infoteca/handle/doc/1094003",
+       "tipo": "pagina"
+      },
+      {
+       "titulo": "Acesso e uso de dados geoespaciais",
+       "fonte": "IBGE",
+       "url": "https://biblioteca.ibge.gov.br/index.php/biblioteca-catalogo?view=detalhes&id=2101675",
+       "tipo": "pagina"
+      },
+      {
+       "titulo": "Inventário Florestal Nacional — Metodologia",
+       "fonte": "Serviço Florestal Brasileiro",
+       "url": "https://www.gov.br/florestal/pt-br/assuntos/ifn/metodologia",
+       "tipo": "pagina"
+      }
      ]
     },
     {
@@ -2010,6 +2489,20 @@ window.DG_AULAS_DADOS={
       2319,
       2434,
       2537
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Manual de viveiro e produção de mudas: espécies arbóreas nativas do Cerrado",
+       "fonte": "Embrapa",
+       "url": "https://www.embrapa.br/busca-de-publicacoes/-/publicacao/1042301/manual-de-viveiro-e-producao-de-mudas-especies-arboreas-nativas-do-cerrado",
+       "tipo": "pagina"
+      },
+      {
+       "titulo": "Manual para Elaboração do Plano Municipal de Arborização Urbana",
+       "fonte": "Embrapa",
+       "url": "https://www.infoteca.cnptia.embrapa.br/bitstream/doc/942537/1/2013SergioAManualPMARB.pdf",
+       "tipo": "documento"
+      }
      ]
     },
     {
@@ -2050,6 +2543,26 @@ window.DG_AULAS_DADOS={
       2311,
       2426,
       2528
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Técnicas para conservação dos solos e da água",
+       "fonte": "Embrapa",
+       "url": "https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1149693/1/CPACT-Doc527-pag49.pdf",
+       "tipo": "documento"
+      },
+      {
+       "titulo": "Quantidade da água — ciclo hidrológico e monitoramento hidrológico",
+       "fonte": "ANA",
+       "url": "https://conjuntura2025.ana.gov.br/quantidade-de-agua.html",
+       "tipo": "pagina"
+      },
+      {
+       "titulo": "Roteiro para a elaboração de Projeto de Recomposição de Áreas Degradadas ou Alteradas (PRADA) no âmbito do Programa de Regularização Ambiental",
+       "fonte": "Embrapa",
+       "url": "https://www.webambiente.cnptia.embrapa.br/webambiente/wiki/lib/exe/fetch.php?media=webambiente:roteiro_prada_setembro2020.pdf",
+       "tipo": "documento"
+      }
      ]
     },
     {
@@ -2090,6 +2603,26 @@ window.DG_AULAS_DADOS={
       3022,
       3172,
       3305
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Lei nº 12.651/2012 — proteção da vegetação nativa",
+       "fonte": "Planalto",
+       "url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12651.htm",
+       "tipo": "pagina"
+      },
+      {
+       "titulo": "Deliberação Normativa CONSEMA nº 01/2024 — tipologia para o licenciamento ambiental municipal",
+       "fonte": "CONSEMA-SP",
+       "url": "https://smastr16.blob.core.windows.net/2001/2024/02/DELIBERACAO_NORMATIVA_CONSEMA_01_2024.pdf",
+       "tipo": "documento"
+      },
+      {
+       "titulo": "Licenciamento Ambiental",
+       "fonte": "CETESB",
+       "url": "https://www2.cetesb.sp.gov.br/licenciamentoambiental/",
+       "tipo": "pagina"
+      }
      ]
     }
    ]
@@ -2192,6 +2725,20 @@ window.DG_AULAS_DADOS={
       2940,
       3068,
       3195
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Licenciamento sujeito à avaliação de impacto ambiental",
+       "fonte": "CETESB",
+       "url": "https://cetesb.sp.gov.br/licenciamentoambiental/roteiros/licenciamento-sujeito-a-avaliacao-de-impacto-ambiental/",
+       "tipo": "pagina"
+      },
+      {
+       "titulo": "Resolução CONAMA 1/86, de 23 de janeiro de 1986",
+       "fonte": "CETESB",
+       "url": "https://www2.cetesb.sp.gov.br/licenciamento/documentos/1986_Res_CONAMA_1_86.pdf",
+       "tipo": "documento"
+      }
      ]
     },
     {
@@ -2286,6 +2833,20 @@ window.DG_AULAS_DADOS={
       2971,
       3100,
       3229
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Serviço Florestal Brasileiro e Embrapa lançam curso sobre recomposição da vegetação nativa",
+       "fonte": "Embrapa",
+       "url": "https://www.embrapa.br/busca-de-noticias/-/noticia/89919730/servico-florestal-brasileiro-e-embrapa-lancam-curso-sobre-recomposicao-da-vegetacao-nativa",
+       "tipo": "pagina"
+      },
+      {
+       "titulo": "Recuperação de áreas degradadas - Embrapa Agrobiologia",
+       "fonte": "Embrapa",
+       "url": "https://www.embrapa.br/web/agrobiologia/recuperacao-de-areas-degradadas",
+       "tipo": "pagina"
+      }
      ]
     },
     {
@@ -2378,6 +2939,20 @@ window.DG_AULAS_DADOS={
       2745,
       2864,
       2983
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Logística reversa",
+       "fonte": "CETESB",
+       "url": "https://www2.cetesb.sp.gov.br/logisticareversa/",
+       "tipo": "pagina"
+      },
+      {
+       "titulo": "ANA oferece novos cursos gratuitos sobre saneamento básico e recursos hídricos",
+       "fonte": "ANA",
+       "url": "https://www.gov.br/ana/pt-br/assuntos/noticias-e-eventos/noticias/ana-oferece-novos-cursos-gratuitos-sobre-saneamento-basico-e-recursos-hidricos",
+       "tipo": "pagina"
+      }
      ]
     },
     {
@@ -2470,6 +3045,26 @@ window.DG_AULAS_DADOS={
       2578,
       2690,
       2802
+     ],
+     "linksExternos": [
+      {
+       "titulo": "O que tem no ar que você respira? Entenda o monitoramento feito pela Cetesb",
+       "fonte": "CETESB",
+       "url": "https://www.youtube.com/watch?v=Q0HtafiBz9s",
+       "tipo": "video"
+      },
+      {
+       "titulo": "Decreto nº 59.263, de 5 de junho de 2013 - proteção da qualidade do solo e gerenciamento de áreas contaminadas",
+       "fonte": "CETESB",
+       "url": "https://cetesb.sp.gov.br/areas-contaminadas/wp-content/uploads/sites/17/2013/11/decreto-59-263-05062013.pdf",
+       "tipo": "documento"
+      },
+      {
+       "titulo": "Curso da ANA a distância sobre mudanças climáticas e gestão de recursos hídricos está com inscrições abertas",
+       "fonte": "ANA",
+       "url": "https://www.gov.br/ana/pt-br/assuntos/noticias-e-eventos/noticias/curso-da-ana-a-distancia-sobre-mudancas-climaticas-e-gestao-de-recursos-hidricos-esta-com-inscricoes-abertas/",
+       "tipo": "pagina"
+      }
      ]
     },
     {
@@ -2562,6 +3157,20 @@ window.DG_AULAS_DADOS={
       2499,
       2608,
       2717
+     ],
+     "linksExternos": [
+      {
+       "titulo": "XXIV Curso de Uso Escolar do Sensoriamento Remoto no Estudo do Meio Ambiente",
+       "fonte": "INPE",
+       "url": "https://www.gov.br/inpe/pt-br/assuntos/eventos/xxvi-curso-de-uso-escolar-do-sensoriamento-remoto-no-estudo-do-meio-ambiente",
+       "tipo": "curso"
+      },
+      {
+       "titulo": "Geotecnologias no planejamento e ordenamento territorial",
+       "fonte": "Embrapa",
+       "url": "https://ainfo.cnptia.embrapa.br/digital/bitstream/item/162042/1/MengatoJr-XVIIISBSR-2017.pdf",
+       "tipo": "documento"
+      }
      ]
     },
     {
@@ -2691,6 +3300,20 @@ window.DG_AULAS_DADOS={
       2983,
       3113,
       3243
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Semana 1: Administração Pública - ADM010",
+       "fonte": "Univesp",
+       "url": "https://cursos.univesp.br/courses/1049/pages/semana-1?module_item_id=60833",
+       "tipo": "pagina"
+      },
+      {
+       "titulo": "Administração Pública e Contexto Institucional Contemporâneo",
+       "fonte": "Enap",
+       "url": "https://www.escolavirtual.gov.br/cursos/administracao-publica-e-contexto-institucional-contemporaneo",
+       "tipo": "curso"
+      }
      ]
     },
     {
@@ -2799,6 +3422,20 @@ window.DG_AULAS_DADOS={
       2191,
       2286,
       2381
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Português - Interpretação de Texto e Emprego de Regras Gramaticais",
+       "fonte": "Enap",
+       "url": "https://www.escolavirtual.gov.br/curso/477",
+       "tipo": "curso"
+      },
+      {
+       "titulo": "Manual de Redação da Presidência da República",
+       "fonte": "Presidência da República",
+       "url": "https://portaldalegislacao.presidencia.gov.br/assets/docs/manual-de-redacao.pdf",
+       "tipo": "documento"
+      }
      ]
     }
    ]
@@ -2866,6 +3503,20 @@ window.DG_AULAS_DADOS={
       2386,
       2570,
       2754
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Português - Interpretação de Texto e Emprego de Regras Gramaticais",
+       "fonte": "ENAP",
+       "url": "https://www.escolavirtual.gov.br/curso/477",
+       "tipo": "curso"
+      },
+      {
+       "titulo": "Gramática da Língua Portuguesa I - Norma culta, norma-padrão e norma gramatical",
+       "fonte": "Univesp",
+       "url": "https://www.youtube.com/watch?v=RFsw_txQILo",
+       "tipo": "video"
+      }
      ]
     },
     {
@@ -2929,6 +3580,20 @@ window.DG_AULAS_DADOS={
       2423,
       2585,
       2746
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Enunciação - Cursos Livres Univesp TV",
+       "fonte": "Univesp",
+       "url": "https://www.youtube.com/playlist?list=PL78E2EE496FE72765",
+       "tipo": "playlist"
+      },
+      {
+       "titulo": "Semântica - As pesquisas na área de semântica da enunciação no Brasil",
+       "fonte": "Univesp",
+       "url": "https://www.youtube.com/watch?v=QwxZXdpxvIA",
+       "tipo": "video"
+      }
      ]
     },
     {
@@ -2988,6 +3653,20 @@ window.DG_AULAS_DADOS={
       2363,
       2578,
       2793
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Parte especial de Direito Penal - crimes praticados por funcionário público contra a administração pública",
+       "fonte": "EPM/TJSP",
+       "url": "https://epm.tjsp.jus.br/Noticias/Noticia/112987",
+       "tipo": "curso"
+      },
+      {
+       "titulo": "Código Penal - texto compilado (crimes contra a fé pública e contra a administração pública)",
+       "fonte": "Planalto",
+       "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm",
+       "tipo": "documento"
+      }
      ]
     },
     {
@@ -3037,6 +3716,20 @@ window.DG_AULAS_DADOS={
       2168,
       2409,
       2650
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Processo Penal - conteúdo programático (princípios, inquérito, ação penal, competência, prova e prisão)",
+       "fonte": "CNJ",
+       "url": "https://www.cnj.jus.br/formacao-e-capacitacao/processo-penal/",
+       "tipo": "curso"
+      },
+      {
+       "titulo": "Código de Processo Penal - Decreto-Lei nº 3.689/1941",
+       "fonte": "Planalto",
+       "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del3689.htm",
+       "tipo": "documento"
+      }
      ]
     },
     {
@@ -3096,6 +3789,26 @@ window.DG_AULAS_DADOS={
       2109,
       2301,
       2492
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Saber Direito TV Justiça - curso sobre Tribunal do Júri",
+       "fonte": "TJDFT/TV Justiça",
+       "url": "https://www.tjdft.jus.br/institucional/imprensa/noticias/2020/novembro/tv-justica-juiz-do-tjdft-ministra-curso-sobre-tribunal-do-juri",
+       "tipo": "pagina"
+      },
+      {
+       "titulo": "Lei nº 9.099/1995 - Juizados Especiais Cíveis e Criminais",
+       "fonte": "Planalto",
+       "url": "https://www.planalto.gov.br/ccivil_03/leis/l9099.htm",
+       "tipo": "documento"
+      },
+      {
+       "titulo": "Código de Processo Penal - procedimento, júri e recursos",
+       "fonte": "Planalto",
+       "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del3689.htm",
+       "tipo": "documento"
+      }
      ]
     },
     {
@@ -3156,6 +3869,20 @@ window.DG_AULAS_DADOS={
       2163,
       2343,
       2523
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Código de Processo Civil - Lei nº 13.105/2015 (atos, prazos e citação)",
+       "fonte": "Planalto",
+       "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13105.htm",
+       "tipo": "documento"
+      },
+      {
+       "titulo": "Saber Direito TV Justiça - Processo Judicial Eletrônico, prazos processuais e CPC",
+       "fonte": "TJDFT/TV Justiça",
+       "url": "https://www.tjdft.jus.br/institucional/imprensa/noticias/2022/janeiro/servidor-do-tjdft-participa-do-programa-saber-direito-da-tv-justica",
+       "tipo": "pagina"
+      }
      ]
     },
     {
@@ -3215,6 +3942,20 @@ window.DG_AULAS_DADOS={
       2048,
       2234,
       2420
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Lei nº 9.099/1995 - Juizados Especiais Cíveis e Criminais",
+       "fonte": "Planalto",
+       "url": "https://www.planalto.gov.br/ccivil_03/leis/l9099.htm",
+       "tipo": "documento"
+      },
+      {
+       "titulo": "Súmula 203 do STJ - recurso especial e órgão de segundo grau dos Juizados Especiais",
+       "fonte": "STJ",
+       "url": "https://scon.stj.jus.br/SCON/sumstj/toc.jsp?sumula=203.num.",
+       "tipo": "pagina"
+      }
      ]
     },
     {
@@ -3276,6 +4017,20 @@ window.DG_AULAS_DADOS={
       2442,
       2630,
       2818
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Constituição da República Federativa do Brasil de 1988 - texto compilado",
+       "fonte": "Planalto",
+       "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+       "tipo": "documento"
+      },
+      {
+       "titulo": "Saber Direito - direitos sociais e direitos fundamentais na Constituição de 1988 (Aula 1)",
+       "fonte": "TV Justiça/STF",
+       "url": "https://www.youtube.com/watch?v=dGbNqLRt0uc",
+       "tipo": "video"
+      }
      ]
     },
     {
@@ -3335,6 +4090,20 @@ window.DG_AULAS_DADOS={
       2056,
       2243,
       2430
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Lei nº 8.429/1992 - improbidade administrativa, texto compilado",
+       "fonte": "Planalto",
+       "url": "https://www.planalto.gov.br/ccivil_03/leis/l8429compilada.htm",
+       "tipo": "documento"
+      },
+      {
+       "titulo": "Lei nº 10.261/1968 - Estatuto dos Funcionários Públicos Civis do Estado de São Paulo",
+       "fonte": "ALESP",
+       "url": "https://www.al.sp.gov.br/repositorio/legislacao/lei/1968/lei-10261-28.10.1968.html",
+       "tipo": "documento"
+      }
      ]
     },
     {
@@ -3388,6 +4157,20 @@ window.DG_AULAS_DADOS={
       1927,
       2141,
       2355
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Corregedoria-Geral da Justiça do TJSP - apresentação e atribuições",
+       "fonte": "TJSP",
+       "url": "https://www.tjsp.jus.br/corregedoria",
+       "tipo": "pagina"
+      },
+      {
+       "titulo": "Lei nº 13.146/2015 - Lei Brasileira de Inclusão da Pessoa com Deficiência",
+       "fonte": "Senado",
+       "url": "https://legis.senado.gov.br/norma/584958",
+       "tipo": "documento"
+      }
      ]
     },
     {
@@ -3451,6 +4234,20 @@ window.DG_AULAS_DADOS={
       1913,
       2087,
       2261
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Pré-Cálculo Unicamp - Capítulo 1 (frações, razões, porcentagem e potências)",
+       "fonte": "Unicamp",
+       "url": "https://ime.unicamp.br/~chico/pre-calculo/cap1.htm",
+       "tipo": "curso"
+      },
+      {
+       "titulo": "Pré-Cálculo Unicamp - Capítulo 2 (equações, regra de três, sistemas e conjuntos)",
+       "fonte": "Unicamp",
+       "url": "https://ime.unicamp.br/~chico/pre-calculo/cap2.htm",
+       "tipo": "curso"
+      }
      ]
     },
     {
@@ -3512,6 +4309,20 @@ window.DG_AULAS_DADOS={
       2083,
       2243,
       2404
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Como Trabalhar com Computadores e Dispositivos Móveis - sistemas operacionais, Word e Excel",
+       "fonte": "ENAP",
+       "url": "https://www.escolavirtual.gov.br/curso/1130",
+       "tipo": "curso"
+      },
+      {
+       "titulo": "Otimização de trabalho com o Microsoft 365 - Teams, Word e mala direta",
+       "fonte": "ENAP",
+       "url": "https://www.escolavirtual.gov.br/cursos/otimizacao-de-trabalho-com-o-microsoft-365",
+       "tipo": "curso"
+      }
      ]
     },
     {
@@ -3570,6 +4381,20 @@ window.DG_AULAS_DADOS={
       1836,
       2020,
       2204
+     ],
+     "linksExternos": [
+      {
+       "titulo": "Manual de Redação da Presidência da República - 3ª edição",
+       "fonte": "Presidência da República",
+       "url": "https://portaldalegislacao.presidencia.gov.br/assets/docs/manual-de-redacao.pdf",
+       "tipo": "documento"
+      },
+      {
+       "titulo": "Português - Interpretação de Texto e Emprego de Regras Gramaticais (redação oficial)",
+       "fonte": "ENAP",
+       "url": "https://www.escolavirtual.gov.br/curso/477",
+       "tipo": "curso"
+      }
      ]
     }
    ]
