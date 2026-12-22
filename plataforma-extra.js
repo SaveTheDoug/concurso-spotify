@@ -49,9 +49,13 @@ function seekBarHTML(id,label){
 function wireSeekBar(el,opts){
  if(!el)return null;
  const fill=el.querySelector(".dg-seek-fill"),knob=el.querySelector(".dg-seek-knob");
- let dragging=false,ratio=0;
+ let dragging=false,ratio=0,lastPaintKey="";
  const paint=(r,pos,dur)=>{
   ratio=clamp01(r);
+  /* Tocando, só repinta quando o segundo muda: timeupdate dispara
+     várias vezes por segundo e cada escrita força layout no celular. */
+  const key=Math.floor(pos||0)+"|"+Math.floor(dur||0)+"|"+(dragging?Math.round(ratio*1000):"");
+  if(key===lastPaintKey)return;lastPaintKey=key;
   if(fill)fill.style.width=(ratio*100)+"%";
   if(knob)knob.style.left=(ratio*100)+"%";
   el.setAttribute("aria-valuenow",String(Math.round(ratio*100)));
@@ -137,8 +141,9 @@ function wireSlimProgress(el,onRatio,onDelta,onPreview){
 }
 function syncSlimProgress(el,fill,pos,dur){
  const pct=dur?Math.min(100,Math.max(0,pos/dur*100)):0;
- if(fill)fill.style.width=pct+"%";
- if(el)el.setAttribute("aria-valuenow",String(Math.round(pct)));
+ const key=Math.round(pct*2); /* só escreve a cada 0,5% de avanço */
+ if(fill&&fill._dgPct!==key){fill._dgPct=key;fill.style.width=pct+"%"}
+ if(el&&el._dgPct!==key){el._dgPct=key;el.setAttribute("aria-valuenow",String(Math.round(pct)))}
 }
 const SLIM_CORES={"sp-aguas":"linear-gradient(145deg,#0f766e,#052e2b)",
  "camara":"linear-gradient(145deg,#6d28d9,#312e81)","ipa-sp":"linear-gradient(145deg,#15803d,#052e16)",
@@ -150,9 +155,12 @@ const CAPA_SLUG={"Câmara dos Deputados":"camara","SP Águas":"sp-aguas","IPA-SP
  "Jandira":"jandira","CETESB":"cetesb","TJ-SP":"tj-sp","Receita Federal":"receita",
  "Extrema/MG":"extrema","ANPD":"anpd"};
 function decorateCovers(){
+ /* Só capas ainda sem decoração: evita varrer o DOM inteiro a cada
+    mutação (o player atualiza texto várias vezes por segundo). */
  $$(".card .cover,.hero .cover").forEach(c=>{
+  if(c.dataset.art)return;
   const t=((c.querySelector("b,strong")||{}).textContent||"").trim();
-  if(!c.dataset.art)c.dataset.art=ART[t]||"DG";
+  c.dataset.art=ART[t]||"DG";
   if(CAPA_SLUG[t])c.classList.add("dg-capa-"+CAPA_SLUG[t]);
  });
 }
@@ -182,7 +190,21 @@ if(!$(".topbar .brand")&&$(".player")&&$(".topbar")&&!$(".topbar .dg-mark"))
  $(".topbar").insertAdjacentHTML("afterbegin",DG_MARK);
 const qInput=$("#q");
 if(qInput&&window.innerWidth&&window.innerWidth<640)qInput.placeholder="Buscar concurso…";
-new MutationObserver(decorateCovers).observe(document.body,{childList:true,subtree:true});
+/* Observer leve: só agenda decoração quando entra nó com capa nova.
+   Antes qualquer mutação (timeupdate do player, contador) disparava
+   varredura completa do documento e a plataforma travava no celular. */
+let decorateQueued=false;
+function queueDecorate(){
+ if(decorateQueued)return;decorateQueued=true;
+ requestAnimationFrame(()=>{decorateQueued=false;decorateCovers()});
+}
+new MutationObserver(muts=>{
+ for(const m of muts)for(const n of m.addedNodes){
+  if(n.nodeType!==1)continue;
+  if((n.classList&&n.classList.contains("cover"))||
+     (n.querySelector&&n.querySelector(".cover"))){queueDecorate();return}
+ }
+}).observe(document.body,{childList:true,subtree:true});
 decorateCovers();
 
 /* ---------- Players limpos: barra, anterior/próxima, velocidade, capítulos, marcar, fechar ---------- */
@@ -279,6 +301,7 @@ if(audio&&$("#list")){
   if(playerSub)playerSub.insertBefore(markBtn,$("#playerClose"));
   const extras=$("#playerExtras");
   if(extras)extras.appendChild(box);else head.before(box);
+  let capsAtivoTotal=-1;
   const renderCaps=()=>{
    const rows=$$("#list .ep");
    $("#dgCaps").innerHTML=rows.map((r,i)=>{
@@ -292,7 +315,15 @@ if(audio&&$("#list")){
     if(r){r.click();setSlimExpanded(playerEl,expandBtn,false);
      window.scrollTo({top:0,behavior:"smooth"})}});
   };
-  new MutationObserver(renderCaps).observe($("#list"),{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+  let capsQueued=false,capsAtivo=-2;
+  new MutationObserver(()=>{
+   const rows=$$("#list .ep");
+   const ativo=rows.findIndex(r=>r.classList.contains("active"));
+   if(ativo===capsAtivo&&rows.length===capsAtivoTotal)return;
+   capsAtivo=ativo;capsAtivoTotal=rows.length;
+   if(capsQueued)return;capsQueued=true;
+   requestAnimationFrame(()=>{capsQueued=false;renderCaps()});
+  }).observe($("#list"),{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
   renderCaps();
   $("#dgMark").onclick=()=>{setSlimExpanded(playerEl,expandBtn,true);
    let p={eps:{},last:null};
@@ -397,16 +428,16 @@ function aulasRender(){
    if(!rows.length)return "";
    const ouvidas=g.aulas.filter(a=>aulasProg[a.id]&&aulasProg[a.id].done).length;
    const gm=AULA_META[g.slug]||{data:"",glifo:"DG",icone:""};
-   return `<div class="dg-aulas-grupo"><img class="grupo-logo" src="assets/logos/${esc(g.slug)}.png" alt="Logo ${esc(g.nome)}" loading="lazy"><h2>${esc(g.nome)}</h2>
+   return `<div class="dg-aulas-grupo"><img class="grupo-logo" src="assets/logos/${esc(g.slug)}.png" alt="Logo ${esc(g.nome)}" loading="lazy" decoding="async"><h2>${esc(g.nome)}</h2>
      <span class="pill count">${g.aulas.length} aulas</span>
      <span class="pill">${ouvidas} ouvida${ouvidas===1?"":"s"}</span>
      ${gm.data?`<span class="pill">Prova ${gm.data}</span>`:""}</div>
     <div class="dg-aulas-grid">${rows.map(a=>{
      const p=aulasProg[a.id]||{};
      const pct=p.done?100:(p.dur&&p.pos?Math.min(100,Math.round(p.pos/p.dur*100)):0);
-     return `<article class="dg-aula-item dg-aula-tile ${aulasAtual&&aulasAtual.id===a.id?"atual":""} ${p.done?"ouvida":""}" data-aula="${esc(a.id)}">
+     return `<article class="dg-aula-item dg-aula-tile ${aulasAtual&&aulasAtual.id===a.id?"atual":""} ${p.done?"ouvida":""}" data-aula="${esc(a.id)}" tabindex="0" aria-label="Ouvir ${esc(g.nome)} aula ${a.numero}: ${esc(a.titulo)}">
       <div class="dg-aula-cover dg-capa-${esc(g.slug)}" style="background:${SLIM_CORES[g.slug]||""}" data-art="${esc(gm.glifo)}">
-       <span class="org-logo dg-aula-logo"><img src="assets/logos/${esc(g.slug)}.png" alt="Logo ${esc(g.nome)}" loading="lazy"></span>
+       <span class="org-logo dg-aula-logo"><img src="assets/logos/${esc(g.slug)}.png" alt="Logo ${esc(g.nome)}" loading="lazy" decoding="async"></span>
        <span class="dg-aula-cover-txt"><small>Aula ${String(a.numero).padStart(2,"0")}</small><b>${esc(g.nome)}</b></span>
        ${p.done?'<span class="dg-aula-check" aria-label="Ouvida">✓</span>':""}
       </div>
@@ -439,12 +470,55 @@ function aulasRender(){
   <div class="stat"><b>${emAndamento}</b><span>em andamento</span></div>
   <div class="stat"><b>${Math.floor((AULAS_DADOS.duracaoTotalSeg||0)/3600)}h${String(Math.floor(((AULAS_DADOS.duracaoTotalSeg||0)%3600)/60)).padStart(2,"0")}</b><span>de aula</span></div>`;
 }
+/* Atualização direcionada de um card + placar, sem reconstruir os 57
+   cards (e recarregar 57 logos) a cada play, pausa ou marcação. */
+function aulasScoreAtualizar(){
+ const ouvidas=AULAS_FLAT.filter(a=>aulasProg[a.id]&&aulasProg[a.id].done).length;
+ const emAndamento=AULAS_FLAT.filter(a=>{const p=aulasProg[a.id];return p&&!p.done&&p.pos>30}).length;
+ const stats=$$("#aulasScore .stat b");
+ if(stats[1])stats[1].textContent=ouvidas;
+ if(stats[2])stats[2].textContent=emAndamento;
+}
+function aulasAtualizarCard(id){
+ const card=document.querySelector(`.dg-aula-item[data-aula="${id}"]`);
+ const a=AULAS_FLAT.find(x=>x.id===id);
+ if(card&&a){
+  const p=aulasProg[id]||{};
+  const pct=p.done?100:(p.dur&&p.pos?Math.min(100,Math.round(p.pos/p.dur*100)):0);
+  card.classList.toggle("ouvida",!!p.done);
+  card.classList.toggle("atual",!!(aulasAtual&&aulasAtual.id===id));
+  const barra=card.querySelector(".dg-aula-barra");
+  if(barra){barra.setAttribute("aria-valuenow",pct);
+   const fill=barra.querySelector("i");if(fill)fill.style.width=pct+"%"}
+  const pills=card.querySelectorAll(".dg-aula-pills .pill");
+  const status=pills[pills.length-1];
+  if(status)status.textContent=p.done?"✓ ouvido":pct?pct+"% ouvido":"Nova";
+  const ouvir=card.querySelector("[data-aulas-play]");
+  if(ouvir)ouvir.textContent="▶ "+(pct&&!p.done?"Continuar":"Ouvir");
+  const marcar=card.querySelector("[data-aulas-mark]");
+  if(marcar){marcar.textContent=p.done?"✓ Ouvido":"✓ Marcar";
+   marcar.setAttribute("aria-pressed",p.done?"true":"false")}
+  const cover=card.querySelector(".dg-aula-cover");
+  if(cover){let check=cover.querySelector(".dg-aula-check");
+   if(p.done&&!check){check=document.createElement("span");
+    check.className="dg-aula-check";check.setAttribute("aria-label","Ouvida");
+    check.textContent="✓";cover.appendChild(check)}
+   else if(!p.done&&check)check.remove()}
+ }
+ aulasScoreAtualizar();
+}
+function aulasMarcarAtual(){
+ $$(".dg-aula-item.atual").forEach(c=>c.classList.remove("atual"));
+ if(aulasAtual){const card=document.querySelector(
+  `.dg-aula-item[data-aula="${aulasAtual.id}"]`);
+  if(card)card.classList.add("atual")}
+}
 const aulasAudio=$("#aulasAudio");
 const aulasCloseBtn=$("#aulasClose");
 wireSlim($("#aulasPlayer"),$("#aulasExpand"));
 if(aulasCloseBtn)aulasCloseBtn.addEventListener("click",()=>{aulasSavePos();if(aulasAudio)aulasAudio.pause();
  setSlimExpanded($("#aulasPlayer"),$("#aulasExpand"),false);
- $("#aulasPlayer").hidden=true;document.body.classList.remove("dg-aulas-tocando");aulasRender();
+ $("#aulasPlayer").hidden=true;document.body.classList.remove("dg-aulas-tocando");if(aulasAtual)aulasAtualizarCard(aulasAtual.id);
  if(typeof miniRender==="function")miniRender()});
 function aulasSyncPlay(){
  const playing=aulasAudio&&!aulasAudio.paused&&!aulasAudio.ended;
@@ -482,7 +556,7 @@ function aulasPlay(id,autoplay=true){
  document.body.classList.add("dg-aulas-tocando");
  const athumb=$("#aulasThumb");
  athumb.style.background=SLIM_CORES[a.slug]||SLIM_CORES["sp-aguas"];
- athumb.innerHTML=`<img src="assets/logos/${a.slug}.png" alt="">`;athumb.classList.add("org-thumb");
+ athumb.innerHTML=`<img src="assets/logos/${a.slug}.png" alt="" decoding="async">`;athumb.classList.add("org-thumb");
  syncSlimProgress($("#aulasProgress"),$("#aulasProgressFill"),p.pos||0,p.dur||a.duracaoSeg||0);
  if(aulasSeekBar)aulasSeekBar.sync(p.pos||0,p.dur||a.duracaoSeg||0);
  $("#aulasPlayerTitulo").textContent=`${a.concurso} · Aula ${String(a.numero).padStart(2,"0")} — ${a.titulo}`;
@@ -498,7 +572,7 @@ function aulasPlay(id,autoplay=true){
   if(b.dataset.aulasCap!==""){aulasAudio.currentTime=+b.dataset.aulasCap;aulasAudio.play()}});
  if(autoplay)aulasAudio.play();
  syncAulaNav();
- aulasRender();
+ aulasMarcarAtual();
 }
 /* Anterior/próxima dentro do mesmo concurso, na ordem da série */
 function aulaVizinha(atual,delta){
@@ -530,14 +604,35 @@ if(aulasAudio){
    p.done=!p.done;if(p.done&&aulasAtual&&aulasAtual.id===id)p.pos=aulasAudio.duration||p.pos||0;
    aulasProg[id]=p;aulasSave();
    if(aulasAtual&&aulasAtual.id===id)$("#aulasMark").textContent=p.done?"✓ Ouvido":"✓ Marcar ouvido";
-   aulasRender()}
+   aulasAtualizarCard(id);return}
+  /* Card inteiro clicável: abre o player e toca. Botões internos
+     (Slides/Roteiro/Marcar/Ouvir) já foram tratados ou são <button>,
+     então não disparam o card. */
+  if(e.target.closest("button,a,input,select,[data-pdf]"))return;
+  const card=e.target.closest(".dg-aula-item[data-aula]");
+  if(card){
+   const id=card.dataset.aula;
+   if(aulasAtual&&aulasAtual.id===id&&aulasAudio.src){
+    $("#aulasPlayer").hidden=false;
+    setSlimExpanded($("#aulasPlayer"),$("#aulasExpand"),true);
+    if(aulasAudio.paused)aulasAudio.play();
+   }else aulasPlay(id);
+  }
+ });
+ aulasSec.addEventListener("keydown",e=>{
+  if(e.key!=="Enter"&&e.key!==" ")return;
+  const card=e.target.closest&&e.target.closest(".dg-aula-item[data-aula]");
+  if(card&&e.target===card){e.preventDefault();aulasPlay(card.dataset.aula)}
  });
  $$("[data-aulas-filtro]").forEach(b=>b.onclick=()=>{
   aulasFiltro=b.dataset.aulasFiltro;
   $$("[data-aulas-filtro]").forEach(x=>{const on=x===b;x.classList.toggle("on",on);
    x.setAttribute("aria-pressed",on?"true":"false")});
   aulasRender()});
- $("#aulasBusca").addEventListener("input",e=>{aulasBusca=e.target.value;aulasRender()});
+ let aulasBuscaT=null;
+ $("#aulasBusca").addEventListener("input",e=>{
+  clearTimeout(aulasBuscaT);
+  aulasBuscaT=setTimeout(()=>{aulasBusca=e.target.value;aulasRender()},160)});
  $("#aulasPlay").onclick=e=>{if(aulasAtual)aulasPlay(aulasAtual.id);if(e.detail>0)e.currentTarget.blur()};
  $("#aulasPrev").onclick=()=>aulasGo(-1);
  $("#aulasNext").onclick=()=>aulasGo(1);
@@ -549,7 +644,7 @@ if(aulasAudio){
   const p=aulasProg[aulasAtual.id]||{};p.done=!p.done;
   if(p.done)p.pos=aulasAudio.duration||p.pos||0;
   aulasProg[aulasAtual.id]=p;aulasSave();
-  $("#aulasMark").textContent=p.done?"✓ Ouvido":"✓ Marcar ouvido";aulasRender()};
+  $("#aulasMark").textContent=p.done?"✓ Ouvido":"✓ Marcar ouvido";aulasAtualizarCard(aulasAtual.id)};
  aulasSeekBar=wireSeekBar($("#aulasSeek"),{
   curEl:$("#aulasSeekCur"),totEl:$("#aulasSeekTot"),
   getDur:()=>aulasAudio.duration||(aulasAtual||{}).duracaoSeg||0,
@@ -566,12 +661,14 @@ if(aulasAudio){
  aulasAudio.addEventListener("timeupdate",()=>{
   if(aulasSeekBar&&!aulasSeekBar.isDragging())
    aulasSeekBar.sync(aulasAudio.currentTime,aulasAudio.duration||(aulasAtual||{}).duracaoSeg||0);
-  if(!aulasSeekBar||!aulasSeekBar.isDragging())
-   $("#aulasPlayerTempo").textContent=fmtTempo(aulasAudio.currentTime)+" de "+fmtTempo(aulasAudio.duration|| (aulasAtual||{}).duracaoSeg);
+  if(!aulasSeekBar||!aulasSeekBar.isDragging()){
+   const tempoTxt=fmtTempo(aulasAudio.currentTime)+" de "+fmtTempo(aulasAudio.duration|| (aulasAtual||{}).duracaoSeg);
+   const tempoEl=$("#aulasPlayerTempo");
+   if(tempoEl.textContent!==tempoTxt)tempoEl.textContent=tempoTxt;}
   syncSlimProgress($("#aulasProgress"),$("#aulasProgressFill"),aulasAudio.currentTime,aulasAudio.duration||(aulasAtual||{}).duracaoSeg||0);
   if(Date.now()-lastSave>5000){lastSave=Date.now();aulasSavePos()}});
  ["play","pause","ended"].forEach(ev=>aulasAudio.addEventListener(ev,()=>{
-  aulasSyncPlay();aulasSavePos();if(ev!=="play")aulasRender();
+  aulasSyncPlay();aulasSavePos();if(ev!=="play"&&aulasAtual)aulasAtualizarCard(aulasAtual.id);
   /* Fila da série: terminou, entra a próxima aula do concurso */
   if(ev==="ended")aulasGo(1)}));
  aulasSyncPlay();
@@ -623,6 +720,33 @@ miniEl.innerHTML=`
   aria-label="Progresso da aula" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="dgMiniBar"></i></div>
  <audio id="dgMiniAudio" preload="metadata"></audio>`;
 document.body.appendChild(miniEl);
+/* Mini quadradinho sobre os slides/PDF aberto: canto inferior direito,
+   bem pequeno para não cobrir a leitura. Play/pause verde, barra de
+   evolução e tempo atual/total, atualizando enquanto toca. O mini
+   grande some enquanto o PDF está aberto (CSS body.dg-pdf-open). */
+const pdfMiniEl=document.createElement("div");
+pdfMiniEl.className="dg-pdf-mini";pdfMiniEl.id="dgPdfMini";
+pdfMiniEl.setAttribute("role","region");
+pdfMiniEl.setAttribute("aria-label","Player reduzido sobre os slides");
+pdfMiniEl.innerHTML=`
+ <button type="button" class="dg-pdf-mini-play" id="dgPdfMiniPlay"
+  aria-pressed="false" aria-label="Ouvir aula">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path class="dg-mini-ico-play" d="M8 5v14l11-7z"/>
+  <path class="dg-mini-ico-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+ </button>
+ <span class="dg-pdf-mini-tempo" id="dgPdfMiniTempo">0:00 / 0:00</span>
+ <span class="dg-pdf-mini-bar" aria-hidden="true"><i id="dgPdfMiniBar"></i></span>`;
+document.body.appendChild(pdfMiniEl);
+function pdfMiniSync(pos,dur,playing){
+ const tempo=$("#dgPdfMiniTempo");
+ const txt=fmtTempo(pos||0)+" / "+fmtTempo(dur||0);
+ if(tempo&&tempo.textContent!==txt)tempo.textContent=txt;
+ syncSlimProgress(null,$("#dgPdfMiniBar"),pos||0,dur||0);
+ const b=$("#dgPdfMiniPlay");
+ if(b){b.classList.toggle("is-playing",!!playing);
+  b.setAttribute("aria-pressed",playing?"true":"false");
+  b.setAttribute("aria-label",playing?"Pausar aula":"Ouvir aula")}
+}
 const miniAudio=$("#dgMiniAudio");
 function miniPick(){
  if(aulasAtual)return aulasAtual;
@@ -646,16 +770,25 @@ function miniRender(){
  const pos=(au===aulasAudio||miniAudio.src)?au.currentTime:(p.pos||0);
  const dur=au.duration||p.dur||a.duracaoSeg||0;
  const playing=au&&!au.paused&&!au.ended;
- $("#dgMiniThumb").style.background=MINI_CORES[a.slug]||MINI_CORES["sp-aguas"];
- $("#dgMiniThumb").innerHTML=`<img src="assets/logos/${a.slug}.png" alt="">`;$("#dgMiniThumb").classList.add("org-thumb");
- $("#dgMiniTitulo").textContent=a.titulo;
- $("#dgMiniSub").textContent=`${a.concurso} · Aula ${String(a.numero).padStart(2,"0")}`+
+ /* Thumb e título só mudam quando troca a aula: recriar a <img> a cada
+    timeupdate forçava decode da logo várias vezes por segundo. */
+ const thumb=$("#dgMiniThumb");
+ if(thumb.dataset.slug!==a.slug){thumb.dataset.slug=a.slug;
+  thumb.style.background=MINI_CORES[a.slug]||MINI_CORES["sp-aguas"];
+  thumb.innerHTML=`<img src="assets/logos/${a.slug}.png" alt="" decoding="async">`;
+  thumb.classList.add("org-thumb");
+  $("#dgMiniTitulo").textContent=a.titulo;}
+ const subTxt=`${a.concurso} · Aula ${String(a.numero).padStart(2,"0")}`+
   (pos>5&&dur?` · ${fmtTempo(pos)} de ${fmtTempo(dur)}`:` · ${a.duracao}`);
+ const subEl=$("#dgMiniSub");
+ if(subEl.textContent!==subTxt)subEl.textContent=subTxt;
  syncSlimProgress($("#dgMiniProgress"),$("#dgMiniBar"),pos,dur);
+ pdfMiniSync(pos,dur,playing);
  if(miniSeekBar&&!miniSeekBar.isDragging())miniSeekBar.sync(pos,dur);
  syncAulaNav();
  const mk=$("#dgMiniMark");
- if(mk)mk.textContent=p.done?"✓ Ouvido":"✓ Marcar ouvido";
+ const mkTxt=p.done?"✓ Ouvido":"✓ Marcar ouvido";
+ if(mk&&mk.textContent!==mkTxt)mk.textContent=mkTxt;
  if(miniCapsTrackId!==a.id){miniCapsTrackId=a.id;miniRenderCaps(a)}
  const b=$("#dgMiniPlay");
  b.classList.toggle("is-playing",!!playing);
@@ -737,6 +870,9 @@ function miniToggle(){
 $("#dgMiniPlay").addEventListener("click",e=>{
  miniToggle();if(e.detail>0)e.currentTarget.blur();
 });
+$("#dgPdfMiniPlay").addEventListener("click",e=>{
+ miniToggle();if(e.detail>0)e.currentTarget.blur();
+});
 wireSlim(miniEl,$("#dgMiniMain"));
 wireSlimProgress($("#dgMiniProgress"),miniSeekRatio,miniSeekBy,
  r=>syncSlimProgress($("#dgMiniProgress"),$("#dgMiniBar"),r*100,100));
@@ -754,7 +890,7 @@ function miniGo(delta){
  if(!alvo)return false;
  miniSave();miniTrack=alvo;miniCapsTrackId=null;
  const au=miniEnsureAudio();if(au)au.play();
- miniRender();aulasRender();
+ miniRender();aulasMarcarAtual();
  return true;
 }
 $("#dgMiniPrev").addEventListener("click",()=>miniGo(-1));
@@ -768,19 +904,24 @@ $("#dgMiniMark").addEventListener("click",()=>{
  if(!miniTrack)miniTrack=miniPick();if(!miniTrack)return;
  const p=aulasProg[miniTrack.id]||{};p.done=!p.done;
  if(p.done)p.pos=miniAudioAtivo().duration||miniTrack.duracaoSeg||p.pos||0;
- aulasProg[miniTrack.id]=p;aulasSave();miniRender();aulasRender();});
+ aulasProg[miniTrack.id]=p;aulasSave();miniRender();aulasAtualizarCard(miniTrack.id);});
 $("#dgMiniX").addEventListener("click",()=>{
  setSlimExpanded(miniEl,$("#dgMiniMain"),false);
  miniDismissed=true;
  try{sessionStorage.setItem("dg:mini-dismissed","1")}catch(e){}
  miniRender();
 });
-let miniLastSave=0;
+let miniLastSave=0,miniLastRender=0;
 ["play","pause","ended","timeupdate","loadedmetadata"].forEach(ev=>
  miniAudio.addEventListener(ev,()=>{
-  if(ev==="timeupdate"&&Date.now()-miniLastSave<5000){miniRender();return}
+  /* timeupdate: render no máximo ~2x/s (barra/contador), salvar a cada 5s */
+  if(ev==="timeupdate"){
+   if(Date.now()-miniLastRender<450)return;
+   miniLastRender=Date.now();
+   if(Date.now()-miniLastSave>=5000){miniLastSave=Date.now();miniSave()}
+   miniRender();return}
   miniLastSave=Date.now();miniSave();miniRender();
-  if(ev==="ended"||ev==="pause")aulasRender();
+  if((ev==="ended"||ev==="pause")&&miniTrack)aulasAtualizarCard(miniTrack.id);
   if(ev==="ended")miniGo(1);
  }));
 if(aulasAudio){
@@ -790,7 +931,10 @@ if(aulasAudio){
   miniRender();
  });
  ["pause","ended","timeupdate"].forEach(ev=>
-  aulasAudio.addEventListener(ev,()=>{if(aulasAtual)miniTrack=aulasAtual;miniRender()}));
+  aulasAudio.addEventListener(ev,()=>{
+   if(ev==="timeupdate"&&Date.now()-miniLastRender<450)return;
+   miniLastRender=Date.now();
+   if(aulasAtual)miniTrack=aulasAtual;miniRender()}));
 }
 document.addEventListener("click",e=>{
  if(e.target.closest&&e.target.closest("[data-tab],[data-go]"))setTimeout(miniRender,0);

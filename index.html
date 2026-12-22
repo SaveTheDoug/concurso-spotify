@@ -240,7 +240,7 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
  .grid{grid-template-columns:repeat(3,1fr)} .cals{grid-template-columns:repeat(4,1fr)}
 }
 </style>
-<link rel="stylesheet" href="plataforma-extra.css?v=20261222204158">
+<link rel="stylesheet" href="plataforma-extra.css?v=20261222211341">
 </head>
 <body>
 
@@ -329,7 +329,7 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
 
 <nav class="bottomnav" id="bottomNav" aria-label="Navegação principal"></nav>
 
-<script src="pdf-viewer.js?v=20261222204158"></script>
+<script src="pdf-viewer.js?v=20261222211341"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -496,7 +496,7 @@ function card(e,kind){
  const n=daysTo(e.date);
  return `<article class="card ${e.inscrito?"":"nao"}">
   <div class="cover" style="background:${e.bg}">
-   <span class="org-logo"><img src="assets/logos/${e.slug}.png" alt="Logo ${esc(e.n)}" loading="lazy"></span><div></div>
+   <span class="org-logo"><img src="assets/logos/${e.slug}.png" alt="Logo ${esc(e.n)}" loading="lazy" decoding="async"></span><div></div>
    <div><small>${kind==="book"?"Apostila":"Podcast"}</small><b>${esc(e.n)}</b></div>
   </div>
   <div class="org"><span class="dot ${e.inscrito?"":"empty"}" style="${e.inscrito?"background:"+e.color:"color:"+e.color}" title="${e.inscrito?"Inscrito":"Não inscrito"}"></span>${esc(e.org)}</div>
@@ -520,7 +520,7 @@ function gridInto(id,list,kind){
 function stripCard(e){
  const n=daysTo(e.date);
  return `<button class="strip-card ${e.inscrito?"":"nao"} ${n>=0&&n<=7&&e.inscrito?"urgent":""}" data-exam="${e.slug}" aria-label="Ver ${esc(e.n)} no painel">
-  <span class="nm"><img class="strip-logo" src="assets/logos/${e.slug}.png" alt="" loading="lazy"><span class="dot ${e.inscrito?"":"empty"}" style="${e.inscrito?"background:"+e.color:"color:"+e.color}"></span>${esc(e.n)}</span>
+  <span class="nm"><img class="strip-logo" src="assets/logos/${e.slug}.png" alt="" loading="lazy" decoding="async"><span class="dot ${e.inscrito?"":"empty"}" style="${e.inscrito?"background:"+e.color:"color:"+e.color}"></span>${esc(e.n)}</span>
   <span class="days">${n>=0?n:"—"}</span>
   <span class="dt">${n>=0?(n===1?"dia · amanhã":n===0?"é hoje":"dias"):"já foi"} · prova ${fmtDM(e.date)}</span>
  </button>`;
@@ -537,7 +537,7 @@ function examCard(e){
    <p class="detail-txt"><b>Específicos.</b> ${esc(e.caiE)}</p></details>`:"";
  return `<article class="exam ${e.inscrito?"":"nao"}" id="exam-${e.slug}">
   <div class="exam-head">
-   <div class="exam-ico org-logo-box"><img src="assets/logos/${e.slug}.png" alt="Logo ${esc(e.n)}" loading="lazy"></div>
+   <div class="exam-ico org-logo-box"><img src="assets/logos/${e.slug}.png" alt="Logo ${esc(e.n)}" loading="lazy" decoding="async"></div>
    <div style="min-width:0">
     <div class="org" style="margin:0">${esc(e.org)}</div>
     <h3>${esc(e.n)}</h3><p class="cargo">${esc(e.cargo)} · ${esc(e.when)}</p>
@@ -659,13 +659,15 @@ document.addEventListener("click",e=>{
    document.querySelectorAll("[data-filter]").forEach(b=>{const on=b.dataset.filter===filter;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});render();const cards=document.querySelector(".section.on .grid");if(cards)cards.scrollIntoView({behavior:"smooth",block:"start"});return}
  const s=e.target.closest("[data-exam]");if(s){go("concursos",s.dataset.exam);return}
 });
-$("q").addEventListener("input",e=>{query=e.target.value.trim();render()});
+let qT=null;
+$("q").addEventListener("input",e=>{clearTimeout(qT);
+ qT=setTimeout(()=>{query=e.target.value.trim();render()},160)});
 render();
 const start=location.hash.slice(1);
 go((TABS.some(t=>t[0]===start)||["questoes","revisao","aulas"].includes(start))?start:"inicio");
 </script>
-<script src="dados-questoes.js?v=20261222204158"></script>
-<script src="dados-aulas.js?v=20261222204158"></script>
-<script src="plataforma-extra.js?v=20261222204158"></script>
+<script src="dados-questoes.js?v=20261222211341"></script>
+<script src="dados-aulas.js?v=20261222211341"></script>
+<script src="plataforma-extra.js?v=20261222211341"></script>
 </body>
 </html>

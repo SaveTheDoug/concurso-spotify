@@ -1183,3 +1183,73 @@ body.dg-mini-on .main{padding-bottom:calc(var(--nav-h,68px) + 132px + env(safe-a
 @media(prefers-reduced-motion:reduce){
  .dg-player-main .dg-nav-btn{transition:none}
  .dg-player-main .dg-nav-btn:active{transform:none}}
+
+/* ===== Performance + card clicável + mini sobre slides (22/12/2026) =====
+   Relato do Douglas: plataforma travando no celular. Causas tratadas:
+   backdrop-blur em dezenas de cards/chips/botões, fundo fixo repintando
+   a cada rolagem, animação de entrada em todos os cards a cada troca de
+   aba e listas longas sempre renderizadas por inteiro. Visual mantido:
+   superfícies um pouco mais opacas no lugar do blur removido. */
+.dg-aula-tile{cursor:pointer}
+.dg-aula-tile:focus-visible{outline:2px solid rgba(165,221,126,.8);outline-offset:2px}
+/* Fora da tela, o navegador pula layout/pintura do card */
+.dg-aula-tile{content-visibility:auto;contain-intrinsic-size:auto 430px}
+.card,.exam{content-visibility:auto;contain-intrinsic-size:auto 380px}
+@media(max-width:759px){
+ .dg-aula-tile{contain-intrinsic-size:auto 400px}
+ .card{contain-intrinsic-size:auto 340px}
+}
+@media(max-width:979px){
+ /* Fundo rola com a página: fixed força repintura dos gradientes */
+ body{background-attachment:scroll}
+ /* Blur só onde é uma superfície por vez (topo, nav, players) e menor */
+ .card,.exam,.dg-q,.dg-capitulos,.stat,.cal,.milestones,.matrix-wrap,
+ details.links,.strip-card,.dg-aula-tile,.dg-aula-badge,.cover .badge,
+ .chip,.btn.soft,.btn.ghost,.back,.search,.dg-aulas-busca,.dg-select{
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+ .card,.exam,.dg-q,.stat,.cal,.strip-card{background:rgba(243,239,227,.075)}
+ .dg-aula-tile{background:rgba(255,255,255,.06)}
+ .chip,.btn.soft,.btn.ghost,.back{background:rgba(243,239,227,.14)}
+ .search,.dg-aulas-busca,.dg-select{background:rgba(243,239,227,.13)}
+ .topbar{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+ .bottomnav,.dg-mini,.player,.dg-aulas-player{
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+ /* Entrada de aba sem animar dezenas de cards de uma vez */
+ .section.on .card,.section.on .exam,.section.on .dg-aula-item{animation:none}
+ .dg-aula-tile:hover{transform:none}
+}
+/* Mini quadradinho sobre os slides/PDF: canto inferior direito, por cima
+   do visualizador (z 80), pequeno para não cobrir a leitura. */
+.dg-pdf-mini{display:none}
+body.dg-pdf-open .dg-mini{display:none!important}
+body.dg-pdf-open .dg-pdf-mini{
+ position:fixed;right:10px;z-index:90;
+ bottom:calc(10px + env(safe-area-inset-bottom));
+ display:grid;grid-template-columns:auto auto;align-items:center;
+ column-gap:8px;row-gap:6px;padding:8px 10px;border-radius:14px;
+ background:linear-gradient(140deg,rgba(29,74,46,.94),rgba(10,24,15,.96));
+ border:1px solid rgba(165,221,126,.35);
+ box-shadow:0 12px 32px rgba(0,0,0,.55);color:#fff}
+.dg-pdf-mini-play{width:40px;height:40px;border:0;border-radius:11px;cursor:pointer;
+ background:linear-gradient(180deg,#7ccf57,#57ab3c);color:#0d2412;
+ display:grid;place-items:center;box-shadow:0 6px 16px rgba(87,171,60,.4)}
+.dg-pdf-mini-play:active{transform:scale(.93)}
+.dg-pdf-mini-play svg{width:20px;height:20px;fill:currentColor}
+.dg-pdf-mini-play .dg-mini-ico-pause{display:none}
+.dg-pdf-mini-play.is-playing .dg-mini-ico-play{display:none}
+.dg-pdf-mini-play.is-playing .dg-mini-ico-pause{display:block}
+.dg-pdf-mini-tempo{font-size:13px;font-weight:800;white-space:nowrap;
+ font-variant-numeric:tabular-nums}
+.dg-pdf-mini-bar{grid-column:1/-1;height:4px;border-radius:999px;
+ background:rgba(255,255,255,.2);overflow:hidden}
+.dg-pdf-mini-bar i{display:block;height:100%;width:0;border-radius:999px;
+ background:var(--dg-sprout,#8bc34a);transition:width .4s linear}
+@media(prefers-reduced-motion:reduce){
+ .dg-pdf-mini-play,.dg-pdf-mini-bar i{transition:none}
+ .dg-pdf-mini-play:active{transform:none}}
+/* Apostila aberta numa página de podcast: player encolhe para o canto
+   inferior direito, por cima do PDF, sem cobrir a leitura */
+body.dg-pdf-open .player{left:auto;right:10px;width:min(300px,78vw);
+ z-index:90;bottom:calc(10px + env(safe-area-inset-bottom))}
+body.dg-pdf-open .player .dg-slim-thumb,
+body.dg-pdf-open .player .dg-slim-chev{display:none}

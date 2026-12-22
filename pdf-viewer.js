@@ -17,7 +17,10 @@
   var CDN_FALLBACK = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174";
 
   var CSS = [
-    ".dgpdf{position:fixed;inset:0 0 0 auto;z-index:80;width:min(840px,97vw);background:#062023;",
+    ".dgpdf-back{position:fixed;inset:0;z-index:79;background:rgba(2,10,8,.5);",
+    " opacity:0;visibility:hidden;transition:opacity .25s ease}",
+    ".dgpdf-back.open{opacity:1;visibility:visible}",
+    ".dgpdf{position:fixed;inset:0 0 0 auto;z-index:80;width:min(840px,94vw);background:#062023;",
     " border-left:1px solid rgba(167,243,208,.16);box-shadow:-24px 0 60px rgba(0,0,0,.55);",
     " display:flex;flex-direction:column;transform:translateX(105%);transition:transform .3s ease;visibility:hidden;",
     " font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#f2fdf9}",
@@ -49,10 +52,10 @@
     " display:flex;gap:10px;align-items:center;flex-wrap:wrap}",
     ".dgpdf-foot .dgpdf-pg{font-variant-numeric:tabular-nums;font-weight:750;color:#f2fdf9}",
     ".dgpdf-foot a{color:#4ade80;font-weight:800;text-decoration:none;margin-left:auto}",
-    "@media (prefers-reduced-motion:reduce){.dgpdf{transition:none}}"
+    "@media (prefers-reduced-motion:reduce){.dgpdf,.dgpdf-back{transition:none}}"
   ].join("\n");
 
-  var root = null, scrollEl = null, titleEl = null, barEl = null,
+  var root = null, backEl = null, scrollEl = null, titleEl = null, barEl = null,
       pageEl = null, zoomEl = null, openTabEl = null, footOpenEl = null;
   var libPromise = null;
   var doc = null, docUrl = "", pages = [], observer = null;
@@ -69,6 +72,12 @@
     if (root) return;
     var style = el("style"); style.textContent = CSS;
     document.head.appendChild(style);
+
+    /* Fundo fora dos slides: tocar/clicar nele fecha (sem precisar do X) */
+    backEl = el("div", "dgpdf-back");
+    backEl.setAttribute("aria-hidden", "true");
+    backEl.addEventListener("click", hide);
+    document.body.appendChild(backEl);
 
     root = el("aside", "dgpdf");
     root.setAttribute("aria-label", "Apostila em PDF");
@@ -215,8 +224,8 @@
   function refreshVisible() {
     /* Redesenha na hora o que está perto da tela (ex.: depois do zoom,
        quando o IntersectionObserver não dispara de novo). */
-    var top = scrollEl.scrollTop - 900;
-    var bottom = scrollEl.scrollTop + scrollEl.clientHeight + 900;
+    var top = scrollEl.scrollTop - 650;
+    var bottom = scrollEl.scrollTop + scrollEl.clientHeight + 650;
     pages.forEach(function (p) {
       if (p.dirty && p.wrap.offsetTop + p.wrap.offsetHeight > top &&
           p.wrap.offsetTop < bottom) renderPage(p);
@@ -232,7 +241,7 @@
       p.ratio = vp1.height / vp1.width;
       var cssW = pageWidth();
       p.wrap.style.height = Math.round(cssW * p.ratio) + "px";
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var dpr = Math.min(window.devicePixelRatio || 1, 1.6);
       var scale = (cssW / vp1.width) * dpr;
       var vp = page.getViewport({ scale: scale });
       var canvas = p.canvas;
@@ -338,7 +347,7 @@
           p.renderedZoom = 0; p.dirty = true;
         }
       });
-    }, { root: scrollEl, rootMargin: "900px 0px" });
+    }, { root: scrollEl, rootMargin: "650px 0px" });
 
     for (var i = 1; i <= num; i++) {
       var wrap = el("div", "dgpdf-page");
@@ -373,6 +382,8 @@
     openTabEl.href = url;
     footOpenEl.href = url;
     root.classList.add("open");
+    if (backEl) backEl.classList.add("open");
+    document.body.classList.add("dg-pdf-open");
     root.setAttribute("aria-hidden", "false");
     if (doc && docUrl === url && pages.length) {
       layout(true); /* já estava aberta: só mostra de novo, na mesma página */
@@ -386,7 +397,10 @@
   function hide() {
     if (!root) return;
     root.classList.remove("open");
+    if (backEl) backEl.classList.remove("open");
+    document.body.classList.remove("dg-pdf-open");
     root.setAttribute("aria-hidden", "true");
+    if (document.fullscreenElement) document.exitFullscreen();
   }
 
   window.DGPdf = { open: open, close: hide };
