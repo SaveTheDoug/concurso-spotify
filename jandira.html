@@ -4,6 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08130c">
+<script>
+/* Anti-cache: confere versao.json sem cache; se a pagina aberta nao e a
+   versao atual, recarrega uma unica vez com ?v=<versao> (hash preservado).
+   Limite: o CDN do GitHub Pages pode levar alguns minutos para servir a
+   versao nova apos publicar; depois que ele atualiza, o navegador nao
+   fica preso numa versao antiga. */
+(function(){
+  try{
+    fetch("versao.json?ts="+Date.now(),{cache:"no-store"})
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(d){
+        if(!d||d.versao==null)return;
+        var v=String(d.versao), salvo=null, tentou=null;
+        try{salvo=localStorage.getItem("dg:versao");}catch(e){}
+        try{tentou=sessionStorage.getItem("dg:versao-tentou");}catch(e){}
+        var url=new URL(location.href);
+        if(url.searchParams.get("v")===v){
+          try{localStorage.setItem("dg:versao",v);}catch(e){}
+          try{sessionStorage.removeItem("dg:versao-tentou");}catch(e){}
+          return;
+        }
+        if(tentou===v)return; /* ja recarregou nesta sessao: sem loop */
+        try{localStorage.setItem("dg:versao",v);}catch(e){}
+        try{sessionStorage.setItem("dg:versao-tentou",v);}catch(e){}
+        url.searchParams.set("v",v); /* hash e demais parametros ficam */
+        location.replace(url.toString());
+      })
+      .catch(function(){});
+  }catch(e){}
+})();
+</script>
 <title>Jandira — Podcasts por bloco | Plataforma DG Concursos</title>
 <meta name="description" content="6 episódios de estudo para o concurso Jandira, Engenheiro Florestal. Material confeccionado pela DG Engenharia e Soluções Ambientais.">
 <style>
@@ -146,7 +177,7 @@ input[type=range]{flex:1;accent-color:var(--green);cursor:pointer;min-width:70px
 }
 @media(max-width:759px){.speeds{order:5;width:100%}.topbar img{display:none}}
 </style>
-<link rel="stylesheet" href="plataforma-extra.css?v=20261222n">
+<link rel="stylesheet" href="plataforma-extra.css?v=20261222135653">
 </head>
 <body>
 <div class="wrap">
@@ -223,7 +254,7 @@ input[type=range]{flex:1;accent-color:var(--green);cursor:pointer;min-width:70px
 <nav class="bottomnav" id="bottomNav" aria-label="Navegação principal"></nav>
 <audio id="audio" preload="metadata" playsinline></audio>
 
-<script src="pdf-viewer.js"></script>
+<script src="pdf-viewer.js?v=20261222135653"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -419,6 +450,6 @@ $("bottomNav").innerHTML=[["inicio","home","Início"],["audios","headphones","Á
 const resumeIdx=prog.last?EPISODES.findIndex(e=>e.block===prog.last.block):0;
 load(resumeIdx>=0?resumeIdx:0,false);
 </script>
-<script src="plataforma-extra.js?v=20261222n"></script>
+<script src="plataforma-extra.js?v=20261222135653"></script>
 </body>
 </html>

@@ -66,3 +66,18 @@ https://savethedoug.github.io/concurso-spotify/
 
 Os arquivos usam só caminhos relativos (`index.html`, `sp-aguas.html`,
 `audio/...`, `assets/...`), então nada quebra com a troca de nome.
+
+## Anti-cache (versao.json)
+
+Toda publicação que mexer em HTML/CSS/JS precisa, no mesmo commit:
+1. Atualizar `versao.json` com um timestamp novo (`{"versao":"AAAAMMDDHHMMSS"}`).
+2. Trocar o `?v=` de `plataforma-extra.css`, `plataforma-extra.js`,
+   `dados-questoes.js`, `dados-aulas.js` e `pdf-viewer.js` nas 7 páginas
+   (index + 6 players) para o mesmo valor.
+
+As páginas buscam `versao.json?ts=...` com `cache:"no-store"`; se a URL
+aberta não está na versão atual, recarregam uma única vez com
+`?v=<versao>` preservando o hash (guard em sessionStorage, sem loop).
+Limite: o CDN do GitHub Pages pode levar alguns minutos para servir a
+versão nova depois do commit; depois que ele atualiza, o navegador não
+fica preso numa versão antiga.
