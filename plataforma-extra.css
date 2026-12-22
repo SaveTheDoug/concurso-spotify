@@ -1169,10 +1169,10 @@ body.dg-mini-on .main{padding-bottom:calc(var(--nav-h,68px) + 132px + env(safe-a
  font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;
  box-shadow:none;cursor:pointer}
 .dg-speed-btn:hover{background:rgba(255,255,255,.17)}
-.dg-mark-btn,.dg-close-btn{min-height:38px;padding:7px 14px;border-radius:999px;
+.dg-mark-btn,.dg-close-btn,.dg-pdf-btn{min-height:38px;padding:7px 14px;border-radius:999px;
  background:transparent;border:1px solid rgba(255,255,255,.14);
  color:rgba(243,239,227,.88);font-size:13px;font-weight:750;box-shadow:none}
-.dg-mark-btn:hover,.dg-close-btn:hover{background:rgba(255,255,255,.08);color:#fff}
+.dg-mark-btn:hover,.dg-close-btn:hover,.dg-pdf-btn:hover{background:rgba(255,255,255,.08);color:#fff}
 .dg-slim-close{margin-left:0}
 .dg-slim .dg-capitulos{background:transparent;border:0;border-top:1px solid rgba(255,255,255,.1);
  border-radius:0;padding:10px 2px 2px;margin-top:8px}
@@ -1311,3 +1311,7 @@ body.dg-pdf-open .player .dg-slim-chev{display:none}
   bottom:calc(var(--nav-h,61px) + 8px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){.side nav a{transition:none}}
+
+/* Botão discreto Slides/Apostila no player maximizado */
+.dg-pdf-btn{padding:7px 12px;border-radius:999px;background:transparent;border:1px solid rgba(255,255,255,.14);color:rgba(243,239,227,.88);font-size:13px;font-weight:750;box-shadow:none;cursor:pointer;white-space:nowrap}
+@media(max-width:420px){.dg-player-sub{flex-wrap:wrap}}

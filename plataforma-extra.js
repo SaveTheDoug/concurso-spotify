@@ -327,6 +327,16 @@ if(audio&&$("#list")){
   markBtn.textContent="✓ Marcar ouvido";
   const playerSub=$("#playerSub");
   if(playerSub)playerSub.insertBefore(markBtn,$("#playerClose"));
+  /* Apostila direto do player maximizado, sem pausar o episódio:
+     reaproveita o botão da página (mesmo PDF e título). */
+  if(playerSub&&!$("#playerApostila")){
+   const apoBtn=document.createElement("button");
+   apoBtn.type="button";apoBtn.className="btn soft dg-pdf-btn";apoBtn.id="playerApostila";
+   apoBtn.textContent="▤ Apostila";
+   apoBtn.setAttribute("aria-label","Abrir apostila sem pausar o episódio");
+   apoBtn.onclick=()=>{const b=$("#apostilaBtn");if(b)b.click()};
+   playerSub.insertBefore(apoBtn,$("#playerClose"));
+  }
   const extras=$("#playerExtras");
   if(extras)extras.appendChild(box);else head.before(box);
   let capsAtivoTotal=-1;
@@ -425,6 +435,8 @@ const aulasSec=addSection("aulas",`
     </div>
     <div class="dg-player-sub">
      <button type="button" class="btn soft dg-mark-btn" id="aulasMark">✓ Marcar ouvido</button>
+     <button type="button" class="btn soft dg-pdf-btn" id="aulasSlides"
+      aria-label="Abrir slides sem pausar a aula">▤ Slides</button>
      <button type="button" class="btn soft dg-close-btn" id="aulasClose" aria-label="Fechar player">✕ Fechar</button>
     </div>
    </div>
@@ -576,12 +588,18 @@ function aulasSavePos(){
  if(p.dur&&p.pos>=p.dur-5)p.done=true;
  aulasProg[aulasAtual.id]=p;aulasSave();
 }
+function aulasSyncSlidesBtn(){
+ const b=$("#aulasSlides");if(!b||!aulasAtual)return;
+ b.dataset.pdf=aulasAtual.acompanhamento;
+ b.dataset.pdfAula=aulasAtual.id;
+ b.dataset.pdfTitle=`Acompanhamento · ${aulasAtual.concurso} · Aula ${aulasAtual.numero}`;
+}
 function aulasPlay(id,autoplay=true,alternar=false){
  const a=AULAS_FLAT.find(x=>x.id===id);if(!a||!aulasAudio)return;
  if(aulasAtual&&aulasAtual.id===id&&aulasAudio.src){
   /* Mesmo áudio já carregado: nunca reseta. Continuar/Ouvir só toca;
      só o botão do player alterna play/pause. */
-  $("#aulasPlayer").hidden=false;
+  $("#aulasPlayer").hidden=false;aulasSyncSlidesBtn();
   if(!autoplay)return;
   if(!aulasAudio.paused){if(alternar)aulasAudio.pause();return}
   const p=aulasProg[id]||{};
@@ -619,6 +637,7 @@ function aulasPlay(id,autoplay=true,alternar=false){
  $("#aulasPlayerTitulo").textContent=`${a.concurso} · Aula ${String(a.numero).padStart(2,"0")} — ${a.titulo}`;
  $("#aulasPlayerRotulo").textContent=p.pos&&!p.done?"Continuando de onde parou":"Tocando agora";
  $("#aulasMark").textContent=p.done?"✓ Ouvido":"✓ Marcar ouvido";
+ aulasSyncSlidesBtn();
  const caps=(a.capitulos||[]).filter(c=>c.titulo);
  $("#aulasCaps").innerHTML=caps.length?`<h3>Capítulos da aula</h3>`+caps.map(c=>{
   const m=/(\d+):(\d{2})/.exec(c.tempo||"");
@@ -769,6 +788,8 @@ miniEl.innerHTML=`
    </div>
    <div class="dg-player-sub">
     <button type="button" class="btn soft dg-mark-btn" id="dgMiniMark">✓ Marcar ouvido</button>
+    <button type="button" class="btn soft dg-pdf-btn" id="dgMiniSlides"
+     aria-label="Abrir slides sem pausar a aula">▤ Slides</button>
     <button type="button" class="btn soft dg-close-btn" id="dgMiniX" aria-label="Esconder mini-player">✕ Fechar</button>
    </div>
   </div>
@@ -846,6 +867,10 @@ function miniRender(){
  pdfMiniSync(pos,dur,playing);
  if(miniSeekBar&&!miniSeekBar.isDragging())miniSeekBar.sync(pos,dur);
  syncAulaNav();
+ const sl=$("#dgMiniSlides");
+ if(sl&&sl.dataset.pdfAula!==a.id){sl.dataset.pdf=a.acompanhamento;
+  sl.dataset.pdfAula=a.id;
+  sl.dataset.pdfTitle=`Acompanhamento · ${a.concurso} · Aula ${a.numero}`}
  const mk=$("#dgMiniMark");
  const mkTxt=p.done?"✓ Ouvido":"✓ Marcar ouvido";
  if(mk&&mk.textContent!==mkTxt)mk.textContent=mkTxt;
