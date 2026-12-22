@@ -256,7 +256,7 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
  .grid{grid-template-columns:repeat(3,1fr)} .cals{grid-template-columns:repeat(4,1fr)}
 }
 </style>
-<link rel="stylesheet" href="plataforma-extra.css?v=20261222215807">
+<link rel="stylesheet" href="plataforma-extra.css?v=20261222220107">
 </head>
 <body>
 
@@ -283,6 +283,8 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
   <div class="stats" id="stats"></div>
   <h2>Suas playlists</h2>
     <div class="grid" id="homeCards"></div>
+  <h2>Suas aulas</h2>
+    <div class="grid" id="homeAulas"></div>
   <h2>Próximas provas</h2>
     <div class="strip" id="homeStrip"></div>
  </section>
@@ -345,7 +347,7 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
 
 <nav class="bottomnav" id="bottomNav" aria-label="Navegação principal"></nav>
 
-<script src="pdf-viewer.js?v=20261222215807"></script>
+<script src="pdf-viewer.js?v=20261222220107"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -541,7 +543,8 @@ function gridInto(id,list,kind){
 function stripCard(e){
  const n=daysTo(e.date);
  return `<button class="strip-card ${e.inscrito?"":"nao"} ${n>=0&&n<=7&&e.inscrito?"urgent":""}" data-exam="${e.slug}" aria-label="Ver ${esc(e.n)} no painel">
-  <span class="nm"><img class="strip-logo" src="assets/logos/${e.slug}.png" alt="" loading="lazy" decoding="async"><span class="dot ${e.inscrito?"":"empty"}" style="${e.inscrito?"background:"+e.color:"color:"+e.color}"></span>${esc(e.n)}</span>
+  <span class="strip-logo-box"><img class="strip-logo" src="assets/logos/${e.slug}.png" alt="" loading="lazy" decoding="async"></span>
+  <span class="nm"><span class="dot ${e.inscrito?"":"empty"}" style="${e.inscrito?"background:"+e.color:"color:"+e.color}"></span><span class="strip-nome">${esc(e.n)}</span></span>
   <span class="days">${n>=0?n:"—"}</span>
   <span class="dt">${n>=0?(n===1?"dia · amanhã":n===0?"é hoje":"dias"):"já foi"} · prova ${fmtDM(e.date)}</span>
  </button>`;
@@ -702,8 +705,8 @@ render();
 const start=location.hash.slice(1)==="podcasts"?"audios":location.hash.slice(1);
 go((TABS.some(t=>t[0]===start)||["questoes","revisao","aulas"].includes(start))?start:"inicio");
 </script>
-<script src="dados-questoes.js?v=20261222215807"></script>
-<script src="dados-aulas.js?v=20261222215807"></script>
-<script src="plataforma-extra.js?v=20261222215807"></script>
+<script src="dados-questoes.js?v=20261222220107"></script>
+<script src="dados-aulas.js?v=20261222220107"></script>
+<script src="plataforma-extra.js?v=20261222220107"></script>
 </body>
 </html>

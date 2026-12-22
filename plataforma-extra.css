@@ -1277,8 +1277,8 @@ body.dg-pdf-open .player .dg-slim-chev{display:none}
 .card .cargo{min-height:2.8em}
 .card .meta,.dg-aula-pills{min-height:53px;align-content:flex-start}
 .card-prog-vazio{visibility:hidden}
-.card[data-card-href],.card[data-card-pdf]{cursor:pointer}
-.card[data-card-href]:focus-visible,.card[data-card-pdf]:focus-visible{
+.card[data-card-href],.card[data-card-pdf],.card[data-home-aulas]{cursor:pointer}
+.card[data-card-href]:focus-visible,.card[data-card-pdf]:focus-visible,.card[data-home-aulas]:focus-visible{
  outline:2px solid rgba(165,221,126,.8);outline-offset:2px}
 .strip{align-items:stretch}
 .strip-card{display:flex;flex-direction:column}
@@ -1315,3 +1315,37 @@ body.dg-pdf-open .player .dg-slim-chev{display:none}
 /* Botão discreto Slides/Apostila no player maximizado */
 .dg-pdf-btn{padding:7px 12px;border-radius:999px;background:transparent;border:1px solid rgba(255,255,255,.14);color:rgba(243,239,227,.88);font-size:13px;font-weight:750;box-shadow:none;cursor:pointer;white-space:nowrap}
 @media(max-width:420px){.dg-player-sub{flex-wrap:wrap}}
+
+/* ===== Próximas provas padronizadas (Início e Concursos) =====
+   Antes: faixa rolando de lado, cards de largura fixa curta, logo larga
+   espremendo e nome cortado com reticências. Agora: grade de colunas
+   iguais (mesma largura e altura por linha), logo menor numa placa de
+   altura fixa, nome inteiro quebrando em até duas linhas reservadas e
+   dias/data legíveis. Celular 2 colunas, tablet 3, PC 5. */
+.strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+ overflow:visible;padding:12px 0 4px;align-items:stretch;scroll-snap-type:none}
+@media(min-width:640px){.strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:980px){.strip{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.strip-card{flex:none;width:100%;height:100%;min-width:0;box-sizing:border-box;
+ display:flex;flex-direction:column;align-items:flex-start;text-align:left;
+ padding:12px;border-radius:14px;scroll-snap-align:none}
+.strip-logo-box{display:grid;place-items:center;width:100%;height:38px;
+ background:rgba(252,251,247,.94);border-radius:9px;padding:5px 8px;
+ box-sizing:border-box;overflow:hidden}
+.strip-logo{height:auto;max-height:28px;width:auto;max-width:min(96px,100%);
+ object-fit:contain;background:none;padding:0;margin:0;border-radius:0}
+.strip-card .nm{display:flex;align-items:flex-start;gap:7px;margin-top:10px;
+ font-size:13.5px;line-height:1.25;font-weight:800;white-space:normal;
+ overflow:visible;text-overflow:clip;min-height:2.5em}
+.strip-card .nm .dot{flex:none;margin-top:4px}
+.strip-nome{overflow-wrap:break-word}
+.strip-card .days{font-size:32px;line-height:1.05;margin:6px 0 0;
+ font-variant-numeric:tabular-nums}
+.strip-card .dt{font-size:12.5px;line-height:1.35;white-space:normal;
+ overflow:visible;text-overflow:clip;margin-top:2px}
+@media(max-width:420px){
+ .strip{gap:8px}
+ .strip-card{padding:10px}
+ .strip-card .nm{font-size:13px}
+ .strip-card .days{font-size:28px}
+}

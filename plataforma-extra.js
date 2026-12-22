@@ -451,12 +451,12 @@ const aulasSave=()=>store.set("dg:aulas-progress",JSON.stringify(aulasProg));
 let aulasFiltro="",aulasBusca="",aulasAtual=null,aulasSeekBar=null;
 let aulasResumePendente=null; /* {id,pos}: seek de retomada aguardando metadados */
 const fmtTempo=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
-const AULA_META={"sp-aguas":{data:"31/01",glifo:"≋",icone:'<path d="M12 3c3.2 4.2 6 7.4 6 10.6A6 6 0 0 1 6 13.6C6 10.4 8.8 7.2 12 3z"/>'},
-"camara":{data:"17/01",glifo:"§",icone:'<path d="M4 21h16M6 21V10M10 21V10M14 21V10M18 21V10M3 10l9-6 9 6z"/>'},
-"ipa-sp":{data:"14/02",glifo:"❦",icone:'<path d="M5 19C5 10 12 4 20 4c0 8-5 15-14 15"/><path d="M5 19c3-6 7-9 11-11"/>'},
-"jandira":{data:"21/02",glifo:"♣",icone:'<path d="M12 3l5 7h-3l4 6H6l4-6H7z"/><path d="M12 16v5"/>'},
-"cetesb":{data:"07/03",glifo:"⚙",icone:'<path d="M4 21V10l6 4v-4l6 4V6h4v15z"/><path d="M4 21h16"/>'},
-"tj-sp":{data:"14/03",glifo:"⚖",icone:'<path d="M12 4v16M7 20h10M12 6H5m7 0h7"/><path d="M5 6l-2.5 6a3.5 3.5 0 0 0 5 0zM19 6l-2.5 6a3.5 3.5 0 0 0 5 0z"/>'}};
+const AULA_META={"sp-aguas":{data:"31/01",prova:"2027-01-31",cor:"#f47230",org:"SP Águas · Agência de Águas do Estado de São Paulo",glifo:"≋",icone:'<path d="M12 3c3.2 4.2 6 7.4 6 10.6A6 6 0 0 1 6 13.6C6 10.4 8.8 7.2 12 3z"/>'},
+"camara":{data:"17/01",prova:"2027-01-17",cor:"#257de0",org:"Câmara dos Deputados",glifo:"§",icone:'<path d="M4 21h16M6 21V10M10 21V10M14 21V10M18 21V10M3 10l9-6 9 6z"/>'},
+"ipa-sp":{data:"14/02",prova:"2027-02-14",cor:"#00b894",org:"IPA-SP · Instituto de Pesquisas Ambientais",glifo:"❦",icone:'<path d="M5 19C5 10 12 4 20 4c0 8-5 15-14 15"/><path d="M5 19c3-6 7-9 11-11"/>'},
+"jandira":{data:"21/02",prova:"2027-02-21",cor:"#ee7fac",org:"Prefeitura de Jandira",glifo:"♣",icone:'<path d="M12 3l5 7h-3l4 6H6l4-6H7z"/><path d="M12 16v5"/>'},
+"cetesb":{data:"07/03",prova:"2027-03-07",cor:"#f2a600",org:"CETESB · Companhia Ambiental do Estado de São Paulo",glifo:"⚙",icone:'<path d="M4 21V10l6 4v-4l6 4V6h4v15z"/><path d="M4 21h16"/>'},
+"tj-sp":{data:"14/03",prova:"2027-03-14",cor:"#6a4ce2",org:"TJ-SP · Tribunal de Justiça de São Paulo",glifo:"⚖",icone:'<path d="M12 4v16M7 20h10M12 6H5m7 0h7"/><path d="M5 6l-2.5 6a3.5 3.5 0 0 0 5 0zM19 6l-2.5 6a3.5 3.5 0 0 0 5 0z"/>'}};
 function aulasRender(){
  const lista=$("#aulasLista");if(!lista)return;
  const q=aulasBusca.trim().toLowerCase();
@@ -547,6 +547,7 @@ function aulasAtualizarCard(id){
    else if(!p.done&&check)check.remove()}
  }
  aulasScoreAtualizar();
+ renderHomeAulas();
 }
 function aulasMarcarAtual(){
  $$(".dg-aula-item.atual").forEach(c=>c.classList.remove("atual"));
@@ -554,6 +555,95 @@ function aulasMarcarAtual(){
   `.dg-aula-item[data-aula="${aulasAtual.id}"]`);
   if(card)card.classList.add("atual")}
 }
+/* Suas aulas no Início: um card por concurso, no mesmo padrão visual e
+   de tamanho dos cards de playlist (.grid + .card). Clicar em qualquer
+   área abre a aba Aulas filtrada naquele concurso e toca de onde parou
+   (aula em andamento mais recente, senão a primeira não ouvida). */
+function homeAulaContinuar(g){
+ let best=null;
+ g.aulas.forEach(a=>{const p=aulasProg[a.id];
+  if(p&&!p.done&&p.pos>30&&(!best||(p.at||0)>best.at))best={a,at:p.at||0}});
+ if(best)return best.a;
+ return g.aulas.find(a=>!(aulasProg[a.id]&&aulasProg[a.id].done))||g.aulas[0];
+}
+function renderHomeAulas(){
+ const el=$("#homeAulas");if(!el)return;
+ const q=(($("#q")||{}).value||"").trim().toLowerCase();
+ const grupos=AULAS_DADOS.grupos.slice().sort((a,b)=>{
+  const pa=(AULA_META[a.slug]||{}).prova||"9999",pb=(AULA_META[b.slug]||{}).prova||"9999";
+  return pa<pb?-1:pa>pb?1:0});
+ const visiveis=grupos.filter(g=>{
+  if(!q)return true;
+  const gm=AULA_META[g.slug]||{};
+  const hay=(g.nome+" "+(gm.org||"")+" "+g.slug).toLowerCase();
+  return q.split(/\s+/).every(w=>hay.includes(w))});
+ el.innerHTML=visiveis.length?visiveis.map(g=>{
+  const gm=AULA_META[g.slug]||{};
+  const totalSeg=g.aulas.reduce((s,a)=>s+(a.duracaoSeg||0),0);
+  let ouvidoSeg=0,ouvidas=0;
+  g.aulas.forEach(a=>{const p=aulasProg[a.id]||{};
+   if(p.done){ouvidas++;ouvidoSeg+=a.duracaoSeg||0}
+   else ouvidoSeg+=Math.min(p.pos||0,a.duracaoSeg||0)});
+  const pct=totalSeg?Math.min(100,Math.round(ouvidoSeg/totalSeg*100)):0;
+  const todas=ouvidas===g.aulas.length;
+  const alvo=homeAulaContinuar(g);
+  const durTxt=Math.floor(totalSeg/3600)+"h"+String(Math.round(totalSeg%3600/60)).padStart(2,"0")+"min";
+  let provaPill="";
+  if(gm.prova){const p=gm.prova.split("-");
+   const dias=Math.round((new Date(+p[0],+p[1]-1,+p[2])-
+    new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()))/86400000);
+   const lab=dias>1?dias+" dias":dias===1?"amanhã":dias===0?"hoje":"já foi";
+   provaPill=`<span class="pill count">Prova ${p[2]}/${p[1]}/${p[0]} · ${lab}</span>`}
+  return `<article class="card" data-home-aulas="${esc(g.slug)}" tabindex="0" role="button"
+    aria-label="Abrir aulas de ${esc(g.nome)} e ${pct&&!todas?"continuar":"ouvir"}">
+   <div class="cover" style="background:${SLIM_CORES[g.slug]||""}">
+    <span class="org-logo"><img src="assets/logos/${esc(g.slug)}.png" alt="Logo ${esc(g.nome)}" loading="lazy" decoding="async"></span><div></div>
+    <div><small>Aulas</small><b>${esc(g.nome)}</b></div>
+   </div>
+   <div class="org"><span class="dot" style="background:${gm.cor||"#8bc34a"}"></span>${esc(gm.org||g.nome)}</div>
+   <h3>${esc(g.nome)}</h3>
+   <p class="cargo">${todas?"Todas ouvidas":pct?"Continue":"Comece"}: Aula ${String(alvo.numero).padStart(2,"0")} — ${esc(alvo.titulo)}</p>
+   <div class="meta">
+    <span class="pill ready">Pronto</span>
+    ${provaPill}
+    <span class="pill">${g.aulas.length} aulas · ${durTxt}</span>
+   </div>
+   ${pct>0?`<div class="progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso das aulas"><i style="width:${pct}%"></i></div>
+   <div class="progress-lab"><span>${ouvidas} de ${g.aulas.length} aulas ouvidas</span><span>${pct}%</span></div>`
+   :`<div class="progress card-prog-vazio" aria-hidden="true"><i style="width:0"></i></div>
+   <div class="progress-lab card-prog-vazio" aria-hidden="true"><span>0 de ${g.aulas.length} aulas ouvidas</span><span>0%</span></div>`}
+   <div class="spacer"></div>
+   <button type="button" class="btn" data-home-aulas-btn="${esc(g.slug)}">▶ ${todas?"Ouvir de novo":pct?"Continuar aulas":"Ouvir aulas"}</button>
+  </article>`}).join("")
+  :`<div class="empty-msg">Nenhuma aula por aqui com essa busca.<br>Limpe a busca para ver suas aulas.</div>`;
+}
+function abrirHomeAulas(slug){
+ const g=AULAS_DADOS.grupos.find(x=>x.slug===slug);if(!g)return;
+ aulasFiltro=slug;
+ $$("[data-aulas-filtro]").forEach(x=>{const on=x.dataset.aulasFiltro===slug;
+  x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false")});
+ aulasRender();
+ showTab("aulas");
+ const alvo=homeAulaContinuar(g);
+ if(alvo)aulasPlay(alvo.id);
+}
+document.addEventListener("click",e=>{
+ const card=e.target.closest&&e.target.closest("[data-home-aulas]");
+ if(card){abrirHomeAulas(card.dataset.homeAulas);return}
+ const t=e.target.closest&&e.target.closest('[data-tab="inicio"]');
+ if(t)renderHomeAulas();
+});
+document.addEventListener("keydown",e=>{
+ if(e.key!=="Enter"&&e.key!==" ")return;
+ const card=e.target&&e.target.closest?e.target.closest("[data-home-aulas]"):null;
+ if(card&&e.target===card){e.preventDefault();abrirHomeAulas(card.dataset.homeAulas)}
+});
+let homeAulasBuscaT=null;
+const homeQ=$("#q");
+if(homeQ)homeQ.addEventListener("input",()=>{
+ clearTimeout(homeAulasBuscaT);
+ homeAulasBuscaT=setTimeout(renderHomeAulas,160)});
+renderHomeAulas();
 const aulasAudio=$("#aulasAudio");
 const aulasCloseBtn=$("#aulasClose");
 wireSlim($("#aulasPlayer"),$("#aulasExpand"));
