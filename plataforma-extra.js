@@ -409,6 +409,7 @@ let aulasProg={};
 try{aulasProg=JSON.parse(store.get("dg:aulas-progress")||"{}")}catch(e){}
 const aulasSave=()=>store.set("dg:aulas-progress",JSON.stringify(aulasProg));
 let aulasFiltro="",aulasBusca="",aulasAtual=null,aulasSeekBar=null;
+let aulasResumePendente=null; /* {id,pos}: seek de retomada aguardando metadados */
 const fmtTempo=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 const AULA_META={"sp-aguas":{data:"31/01",glifo:"≋",icone:'<path d="M12 3c3.2 4.2 6 7.4 6 10.6A6 6 0 0 1 6 13.6C6 10.4 8.8 7.2 12 3z"/>'},
 "camara":{data:"17/01",glifo:"§",icone:'<path d="M4 21h16M6 21V10M10 21V10M14 21V10M18 21V10M3 10l9-6 9 6z"/>'},
@@ -532,25 +533,53 @@ function aulasSyncPlay(){
 }
 function aulasSavePos(){
  if(!aulasAtual||!aulasAudio)return;
+ if(aulasAudio.dataset.trackId&&aulasAudio.dataset.trackId!==aulasAtual.id)return;
  const p=aulasProg[aulasAtual.id]||{};
+ /* Retomada pendente: play/timeupdate disparam com currentTime~0 antes de
+    o loadedmetadata aplicar o seek. Gravar esse ~0 apagava a posição
+    salva (mesmo objeto) e a aula voltava do começo. Mantém a pendente. */
+ if(aulasResumePendente&&aulasResumePendente.id===aulasAtual.id&&
+    aulasAudio.currentTime<aulasResumePendente.pos-2){
+  p.pos=aulasResumePendente.pos;
+  p.dur=p.dur||aulasAtual.duracaoSeg||0;p.at=Date.now();
+  aulasProg[aulasAtual.id]=p;aulasSave();return;}
  p.pos=aulasAudio.currentTime;p.dur=aulasAudio.duration||aulasAtual.duracaoSeg||p.dur||0;
  p.at=Date.now();
  if(p.dur&&p.pos>=p.dur-5)p.done=true;
  aulasProg[aulasAtual.id]=p;aulasSave();
 }
-function aulasPlay(id,autoplay=true){
+function aulasPlay(id,autoplay=true,alternar=false){
  const a=AULAS_FLAT.find(x=>x.id===id);if(!a||!aulasAudio)return;
  if(aulasAtual&&aulasAtual.id===id&&aulasAudio.src){
-  if(!autoplay){$("#aulasPlayer").hidden=false;return}
-  if(aulasAudio.paused)aulasAudio.play();else aulasAudio.pause();return;
+  /* Mesmo áudio já carregado: nunca reseta. Continuar/Ouvir só toca;
+     só o botão do player alterna play/pause. */
+  $("#aulasPlayer").hidden=false;
+  if(!autoplay)return;
+  if(!aulasAudio.paused){if(alternar)aulasAudio.pause();return}
+  const p=aulasProg[id]||{};
+  if(!aulasResumePendente&&aulasAudio.currentTime<1&&p.pos>10&&!p.done&&
+     aulasAudio.readyState>=1&&p.pos<(aulasAudio.duration||0)-10)
+   aulasAudio.currentTime=p.pos;
+  aulasAudio.play();return;
  }
  aulasSavePos();
+ /* Mini com esta ou outra aula: salva a posição dele e pausa antes de
+    trocar, senão o pause do mini gravava o currentTime~0 daqui por cima. */
+ if(miniTrack)miniSave(miniAudio);
+ if(miniAudio&&!miniAudio.paused)miniAudio.pause();
  aulasAtual=a;
- aulasAudio.src=a.mp3;
  const p=aulasProg[a.id]||{};
- aulasAudio.addEventListener("loadedmetadata",()=>{
-  if(p.pos&&!p.done&&p.pos<(aulasAudio.duration||0)-10)aulasAudio.currentTime=p.pos;
- },{once:true});
+ const posSalva=(!p.done&&p.pos>0)?p.pos:0;
+ aulasResumePendente=posSalva?{id:a.id,pos:posSalva}:null;
+ aulasAudio.dataset.trackId=a.id;
+ aulasAudio.src=a.mp3;
+ const aplicarRetomada=()=>{
+  if(!aulasResumePendente||aulasResumePendente.id!==a.id)return;
+  const pos=aulasResumePendente.pos;aulasResumePendente=null;
+  if(pos<(aulasAudio.duration||0)-10)aulasAudio.currentTime=pos;
+  aulasSavePos();};
+ if(aulasAudio.readyState>=1)aplicarRetomada();
+ else aulasAudio.addEventListener("loadedmetadata",aplicarRetomada,{once:true});
  $("#aulasPlayer").hidden=false;
  setSlimExpanded($("#aulasPlayer"),$("#aulasExpand"),false);
  document.body.classList.add("dg-aulas-tocando");
@@ -569,7 +598,7 @@ function aulasPlay(id,autoplay=true){
   return `<button type="button" class="dg-cap" ${seg===null?"disabled":""} data-aulas-cap="${seg??""}">
    <span style="flex:1">${esc(c.titulo)}</span><span>${esc(c.tempo||"")}</span></button>`}).join(""):"";
  $$("#aulasCaps [data-aulas-cap]").forEach(b=>b.onclick=()=>{
-  if(b.dataset.aulasCap!==""){aulasAudio.currentTime=+b.dataset.aulasCap;aulasAudio.play()}});
+  if(b.dataset.aulasCap!==""){aulasResumePendente=null;aulasAudio.currentTime=+b.dataset.aulasCap;aulasAudio.play()}});
  if(autoplay)aulasAudio.play();
  syncAulaNav();
  aulasMarcarAtual();
@@ -633,7 +662,7 @@ if(aulasAudio){
  $("#aulasBusca").addEventListener("input",e=>{
   clearTimeout(aulasBuscaT);
   aulasBuscaT=setTimeout(()=>{aulasBusca=e.target.value;aulasRender()},160)});
- $("#aulasPlay").onclick=e=>{if(aulasAtual)aulasPlay(aulasAtual.id);if(e.detail>0)e.currentTarget.blur()};
+ $("#aulasPlay").onclick=e=>{if(aulasAtual)aulasPlay(aulasAtual.id,true,true);if(e.detail>0)e.currentTarget.blur()};
  $("#aulasPrev").onclick=()=>aulasGo(-1);
  $("#aulasNext").onclick=()=>aulasGo(1);
  const speeds=[1,1.25,1.5,1.75,2,0.75];let speedIdx=0;
@@ -648,14 +677,14 @@ if(aulasAudio){
  aulasSeekBar=wireSeekBar($("#aulasSeek"),{
   curEl:$("#aulasSeekCur"),totEl:$("#aulasSeekTot"),
   getDur:()=>aulasAudio.duration||(aulasAtual||{}).duracaoSeg||0,
-  onSeek:r=>seekAudioRatio(aulasAudio,r,()=>{aulasSavePos();
+  onSeek:r=>{aulasResumePendente=null;seekAudioRatio(aulasAudio,r,()=>{aulasSavePos();
    $("#aulasPlayerTempo").textContent=fmtTempo(aulasAudio.currentTime)+" de "+
-    fmtTempo(aulasAudio.duration||(aulasAtual||{}).duracaoSeg)}),
-  onDelta:d=>{aulasAudio.currentTime=Math.min(aulasAudio.duration||0,Math.max(0,aulasAudio.currentTime+d))},
+    fmtTempo(aulasAudio.duration||(aulasAtual||{}).duracaoSeg)})},
+  onDelta:d=>{aulasResumePendente=null;aulasAudio.currentTime=Math.min(aulasAudio.duration||0,Math.max(0,aulasAudio.currentTime+d))},
   onCancel:()=>aulasSeekBar.sync(aulasAudio.currentTime,aulasAudio.duration||(aulasAtual||{}).duracaoSeg||0)});
  wireSlimProgress($("#aulasProgress"),
-  r=>seekAudioRatio(aulasAudio,r,aulasSavePos),
-  d=>{aulasAudio.currentTime=Math.min(aulasAudio.duration||0,Math.max(0,aulasAudio.currentTime+d))},
+  r=>{aulasResumePendente=null;seekAudioRatio(aulasAudio,r,aulasSavePos)},
+  d=>{aulasResumePendente=null;aulasAudio.currentTime=Math.min(aulasAudio.duration||0,Math.max(0,aulasAudio.currentTime+d))},
   r=>syncSlimProgress($("#aulasProgress"),$("#aulasProgressFill"),r*100,100));
  let lastSave=0;
  aulasAudio.addEventListener("timeupdate",()=>{
@@ -683,6 +712,7 @@ if(aulasAudio){
    e, se for a mesma aula, o mini comanda o próprio aulasAudio. */
 const MINI_CORES=SLIM_CORES;
 let miniTrack=null,miniDismissed=false,miniCapsTrackId=null,miniSpeedIdx=0,miniSeekBar=null;
+let miniResumePendente=null; /* {id,pos}: seek de retomada aguardando metadados */
 const MINI_SPEEDS=[1,1.25,1.5,1.75,2,0.75];
 try{miniDismissed=sessionStorage.getItem("dg:mini-dismissed")==="1"}catch(e){}
 const miniEl=document.createElement("div");
@@ -803,10 +833,18 @@ function miniRender(){
  miniEl.hidden=miniDismissed||(aulasAberta&&playerAberto);
  document.body.classList.toggle("dg-mini-on",!miniEl.hidden);
 }
-function miniSave(){
+function miniSave(origem){
  if(!miniTrack)return;
- const au=miniAudioAtivo();
- const pos=au.currentTime||0,dur=au.duration||miniTrack.duracaoSeg||0;
+ const au=origem||miniAudioAtivo();
+ if(!au||!au.src)return;
+ /* Só grava do elemento que realmente guarda esta faixa: o pause do
+    mini ao abrir a mesma aula no player grande gravava o ~0 dele. */
+ if(au.dataset.trackId&&au.dataset.trackId!==miniTrack.id)return;
+ if(au===aulasAudio&&(!aulasAtual||aulasAtual.id!==miniTrack.id))return;
+ const pendente=(au===miniAudio&&miniResumePendente&&miniResumePendente.id===miniTrack.id)?miniResumePendente:
+  (au===aulasAudio&&aulasResumePendente&&aulasResumePendente.id===miniTrack.id)?aulasResumePendente:null;
+ const pos=(pendente&&au.currentTime<pendente.pos-2)?pendente.pos:(au.currentTime||0);
+ const dur=au.duration||miniTrack.duracaoSeg||0;
  const p=aulasProg[miniTrack.id]||{};
  p.pos=pos;p.dur=dur;p.at=Date.now();
  if(dur&&pos>=dur-5)p.done=true;
@@ -827,24 +865,49 @@ function miniRenderCaps(a){
 function miniEnsureAudio(){
  if(!miniTrack)miniTrack=miniPick();if(!miniTrack)return null;
  const a=miniTrack;
- if(aulasAtual&&aulasAtual.id===a.id&&aulasAudio.src)return aulasAudio;
- if(aulasAudio&&!aulasAudio.paused)aulasAudio.pause();
- if(!miniAudio.src||!miniAudio.src.endsWith(a.mp3)){
-  miniAudio.src=a.mp3;
+ if(aulasAtual&&aulasAtual.id===a.id&&aulasAudio.src){
   const p=aulasProg[a.id]||{};
-  miniAudio.addEventListener("loadedmetadata",()=>{
-   if(p.pos&&!p.done&&p.pos<(miniAudio.duration||0)-10&&!miniAudio.dataset.seekPendente)
-    miniAudio.currentTime=p.pos;
-   miniRender();
-  },{once:true});
- }
+  if(!aulasResumePendente&&aulasAudio.paused&&aulasAudio.currentTime<1&&p.pos>10&&!p.done&&
+     aulasAudio.readyState>=1&&p.pos<(aulasAudio.duration||0)-10)
+   aulasAudio.currentTime=p.pos;
+  return aulasAudio;}
+ if(aulasAudio&&!aulasAudio.paused){aulasSavePos();aulasAudio.pause()}
+ if(miniAudio.dataset.trackId===a.id&&miniAudio.src){
+  /* Mesmo áudio já carregado no mini: não reseta o src nem a posição. */
+  const p=aulasProg[a.id]||{};
+  if(!miniResumePendente&&miniAudio.paused&&miniAudio.currentTime<1&&p.pos>10&&!p.done&&
+     miniAudio.readyState>=1&&p.pos<(miniAudio.duration||0)-10)
+   miniAudio.currentTime=p.pos;
+  miniAudio.playbackRate=MINI_SPEEDS[miniSpeedIdx];
+  return miniAudio;}
+ /* Troca de faixa no mini: salva a posição da faixa anterior antes. */
+ if(miniAudio.dataset.trackId&&miniAudio.dataset.trackId!==a.id&&!miniResumePendente){
+  const anterior=AULAS_FLAT.find(x=>x.id===miniAudio.dataset.trackId);
+  if(anterior){const pa=aulasProg[anterior.id]||{};
+   pa.pos=miniAudio.currentTime;
+   pa.dur=miniAudio.duration||anterior.duracaoSeg||pa.dur||0;pa.at=Date.now();
+   aulasProg[anterior.id]=pa;aulasSave()}}
+ const p=aulasProg[a.id]||{};
+ const posSalva=(!p.done&&p.pos>0)?p.pos:0;
+ miniResumePendente=posSalva?{id:a.id,pos:posSalva}:null;
+ miniAudio.dataset.trackId=a.id;
+ miniAudio.src=a.mp3;
+ const aplicarRetomada=()=>{
+  if(!miniResumePendente||miniResumePendente.id!==a.id)return;
+  const pos=miniResumePendente.pos;miniResumePendente=null;
+  if(pos<(miniAudio.duration||0)-10)miniAudio.currentTime=pos;
+  miniSave(miniAudio);miniRender();};
+ if(miniAudio.readyState>=1)aplicarRetomada();
+ else miniAudio.addEventListener("loadedmetadata",aplicarRetomada,{once:true});
  miniAudio.playbackRate=MINI_SPEEDS[miniSpeedIdx];
  return miniAudio;
 }
 function miniSeekTo(seg,tocar){
  const au=miniEnsureAudio();if(!au)return;
+ if(au===miniAudio)miniResumePendente=null;
+ if(au===aulasAudio)aulasResumePendente=null;
  const aplicar=()=>{au.currentTime=Math.min(au.duration||seg,Math.max(0,seg));
-  delete au.dataset.seekPendente;miniSave();miniRender();
+  delete au.dataset.seekPendente;miniSave(au);miniRender();
   if(tocar)au.play();};
  if(au.duration)aplicar();
  else{au.dataset.seekPendente="1";
@@ -861,11 +924,6 @@ function miniSeekRatio(r){
 }
 function miniToggle(){
  if(!miniTrack)miniTrack=miniPick();if(!miniTrack)return;
- const a=miniTrack;
- if(aulasAtual&&aulasAtual.id===a.id&&aulasAudio.src){
-  if(aulasAudio.paused)aulasAudio.play();else aulasAudio.pause();
-  return;
- }
  const au=miniEnsureAudio();if(!au)return;
  if(au.paused)au.play();else au.pause();
 }
@@ -908,6 +966,7 @@ $("#dgMiniMark").addEventListener("click",()=>{
  if(p.done)p.pos=miniAudioAtivo().duration||miniTrack.duracaoSeg||p.pos||0;
  aulasProg[miniTrack.id]=p;aulasSave();miniRender();aulasAtualizarCard(miniTrack.id);});
 $("#dgMiniX").addEventListener("click",()=>{
+ miniSave();
  setSlimExpanded(miniEl,$("#dgMiniMain"),false);
  miniDismissed=true;
  try{sessionStorage.setItem("dg:mini-dismissed","1")}catch(e){}
@@ -920,9 +979,9 @@ let miniLastSave=0,miniLastRender=0;
   if(ev==="timeupdate"){
    if(Date.now()-miniLastRender<450)return;
    miniLastRender=Date.now();
-   if(Date.now()-miniLastSave>=5000){miniLastSave=Date.now();miniSave()}
+   if(Date.now()-miniLastSave>=5000){miniLastSave=Date.now();miniSave(miniAudio)}
    miniRender();return}
-  miniLastSave=Date.now();miniSave();miniRender();
+  miniLastSave=Date.now();miniSave(miniAudio);miniRender();
   if((ev==="ended"||ev==="pause")&&miniTrack)aulasAtualizarCard(miniTrack.id);
   if(ev==="ended")miniGo(1);
  }));
@@ -941,6 +1000,11 @@ if(aulasAudio){
 document.addEventListener("click",e=>{
  if(e.target.closest&&e.target.closest("[data-tab],[data-go]"))setTimeout(miniRender,0);
 });
+const salvarPosicoes=()=>{aulasSavePos();miniSave(miniAudio);
+ if(miniTrack&&aulasAtual&&aulasAtual.id===miniTrack.id)miniSave(aulasAudio)};
+window.addEventListener("pagehide",salvarPosicoes);
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState==="hidden")salvarPosicoes()});
 const miniObs=new MutationObserver(miniRender);
 miniObs.observe(aulasSec,{attributes:true,attributeFilter:["class"]});
 miniObs.observe($("#aulasPlayer"),{attributes:true,attributeFilter:["hidden"]});
