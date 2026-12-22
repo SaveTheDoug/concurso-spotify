@@ -177,7 +177,7 @@ input[type=range]{flex:1;accent-color:var(--green);cursor:pointer;min-width:70px
 }
 @media(max-width:759px){.speeds{order:5;width:100%}.topbar img{display:none}}
 </style>
-<link rel="stylesheet" href="plataforma-extra.css?v=20261222183026">
+<link rel="stylesheet" href="plataforma-extra.css?v=20261222183550">
 </head>
 <body>
 <div class="wrap">
@@ -255,7 +255,7 @@ input[type=range]{flex:1;accent-color:var(--green);cursor:pointer;min-width:70px
 <nav class="bottomnav" id="bottomNav" aria-label="Navegação principal"></nav>
 <audio id="audio" preload="metadata" playsinline></audio>
 
-<script src="pdf-viewer.js?v=20261222183026"></script>
+<script src="pdf-viewer.js?v=20261222183550"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -468,14 +468,14 @@ $("apostilaBtn").onclick=()=>DGPdf.open(CONFIG.book,"Apostila · Pesquisador Cie
 
 
 $("searchIco").innerHTML=icon("search");
-$("bottomNav").innerHTML=[["inicio","home","Início"],["audios","headphones","Áudios"],
+$("bottomNav").innerHTML=[["inicio","home","Início"],["audios","headphones","Podcasts"],
  ["concursos","calendar","Concursos"],["apostilas","book","Apostilas"]]
  .map(t=>`<a href="index.html#${t[0]}" class="${t[0]==="audios"?"on":""}">${icon(t[1])}<span>${t[2]}</span></a>`).join("");
 
-/* Abre no episódio onde parou, sem tocar sozinho */
+/* Abre no episódio onde parou; ?play=1 (clique no card) já toca */
 const resumeIdx=prog.last?EPISODES.findIndex(e=>e.block===prog.last.block):0;
-load(resumeIdx>=0?resumeIdx:0,false);
+load(resumeIdx>=0?resumeIdx:0,new URLSearchParams(location.search).get("play")==="1");
 </script>
-<script src="plataforma-extra.js?v=20261222183026"></script>
+<script src="plataforma-extra.js?v=20261222183550"></script>
 </body>
 </html>

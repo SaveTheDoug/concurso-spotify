@@ -1257,3 +1257,57 @@ body.dg-pdf-open .player .dg-slim-thumb,
 body.dg-pdf-open .player .dg-slim-chev{display:none}
 /* Barra lateral fixa sem blur pesado rolando junto */
 @media(min-width:980px){.side{position:fixed;top:0;left:0;bottom:0;height:100dvh;overflow:hidden;backdrop-filter:none;-webkit-backdrop-filter:none;background:#07120c}}
+
+/* ===== Cards iguais + card clicável + navegação na playlist (22/12/2026) =====
+   Relato do Douglas: cards de tamanhos diferentes na grade, clique só no
+   botão verde e, ao abrir a playlist, os botões de navegação sumiam.
+   Largura: colunas minmax(0,1fr) para nenhum conteúdo (órgão longo,
+   pills) esticar a coluna. Altura: stretch + height:100% e blocos
+   internos com altura reservada; content-visibility sai dos cards
+   porque a contenção de tamanho quebrava a igualdade da linha. */
+.grid,.dg-aulas-grid{align-items:stretch}
+.grid{grid-template-columns:minmax(0,1fr)}
+@media(min-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:980px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card,.dg-aula-tile{height:100%;width:100%;min-width:0;box-sizing:border-box;
+ content-visibility:visible;contain-intrinsic-size:none}
+.card .cover{height:158px;min-height:158px;box-sizing:border-box}
+.dg-aula-cover{height:148px;min-height:148px;box-sizing:border-box}
+.card h3{min-height:1.3em}
+.card .cargo{min-height:2.8em}
+.card .meta,.dg-aula-pills{min-height:53px;align-content:flex-start}
+.card-prog-vazio{visibility:hidden}
+.card[data-card-href],.card[data-card-pdf]{cursor:pointer}
+.card[data-card-href]:focus-visible,.card[data-card-pdf]:focus-visible{
+ outline:2px solid rgba(165,221,126,.8);outline-offset:2px}
+.strip{align-items:stretch}
+.strip-card{display:flex;flex-direction:column}
+@media(max-width:759px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .card .cover{height:124px;min-height:124px}
+ .dg-aula-cover{height:116px;min-height:116px}
+}
+/* Playlist com a mesma navegação do Início: lateral no PC/tablet largo
+   (links, não botões de aba), inferior fixa abaixo de 980px. */
+.side nav a{display:flex;align-items:center;gap:13px;width:100%;min-height:46px;
+ padding:0 14px;border:1px solid transparent;border-radius:999px;
+ color:rgba(243,239,227,.72);font-size:14.5px;font-weight:700;text-decoration:none;
+ box-sizing:border-box;transition:background .18s ease,color .18s ease,border-color .18s ease}
+.side nav a svg.ic{width:21px;height:21px;stroke-width:1.7;flex:none}
+.side nav a:hover{background:rgba(243,239,227,.08);color:#f3efe3}
+.side nav a.on{background:rgba(243,239,227,.14);border-color:rgba(243,239,227,.10);color:#fff}
+.side nav a.on svg.ic{color:#a8d86a}
+@media(min-width:980px){
+ .dg-playlist-side{z-index:40}
+ .dg-playlist-page .wrap{margin:0 auto 0 var(--side,264px);max-width:1160px;
+  padding:26px 34px 10px;box-sizing:border-box}
+ .dg-playlist-page .player{left:calc(var(--side,264px) + 16px);right:16px;bottom:16px}
+}
+@media(max-width:979px){
+ .dg-playlist-side{display:none!important}
+ /* Player acima da barra inferior também no tablet estreito (760–979px),
+    onde a página escondia a nav e o player encostava no rodapé. */
+ .dg-playlist-page .player.dg-slim{
+  bottom:calc(var(--nav-h,61px) + 8px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){.side nav a{transition:none}}

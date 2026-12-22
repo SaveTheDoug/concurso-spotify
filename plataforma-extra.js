@@ -1,7 +1,7 @@
 /* Plataforma DG Concursos — camada extra (22/12/2026).
    Questões reais (dados-questoes.js), Revisão, série Aulas, capas ilustradas,
    continuar de onde parou, documentos do dia da prova e capítulos nos players.
-   Não apaga nem substitui áudios/apostilas atuais. Filtros seguem só em Áudios/Apostilas. */
+   Não apaga nem substitui áudios/apostilas atuais. Filtros seguem só em Podcasts/Apostilas. */
 "use strict";
 (function(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -288,6 +288,34 @@ if(audio&&$("#list")){
   if(apo)apo.insertAdjacentHTML("beforebegin",extra);else pnav.insertAdjacentHTML("beforeend",extra);
   const on=pnav.querySelector("a.on");if(on)on.setAttribute("aria-current","page");
  }
+ /* Navegação sempre presente na playlist: no PC/tablet largo a mesma
+    barra lateral do Início (antes sumia e só restava "Todas as
+    playlists"); no celular/tablet estreito vale a barra inferior de
+    7 itens, que o CSS mantém fixa abaixo de 980px. */
+ document.body.classList.add("dg-playlist-page");
+ if(!$(".side")){
+  const NI={inicio:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',
+   audios:'<path d="M4 15v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="7" rx="2"/><rect x="17" y="14" width="4" height="7" rx="2"/><path d="M19 21a4 4 0 0 1-4 0"/>',
+   aulas:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l5 2.5-5 2.5zM8 21h8"/>',
+   apostilas:'<path d="M5 4a2 2 0 0 1 2-2h13v18H7a2 2 0 0 0-2 2z"/><path d="M5 18a2 2 0 0 1 2-2h13"/>',
+   questoes:'<path d="M9 9a3 3 0 1 1 4.6 2.3c-.9.5-1.6 1-1.6 2.2"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/><circle cx="12" cy="12" r="9"/>',
+   revisao:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13M9 7h6M9 11h4"/>',
+   concursos:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'};
+  const item=(id,label)=>`<a href="index.html#${id}"${id==="audios"?' class="on" aria-current="page"':""}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${NI[id]}</svg><span>${label}</span></a>`;
+  const side=document.createElement("aside");
+  side.className="side dg-playlist-side";
+  side.innerHTML=`<div class="side-brand">${DG_MARK}<div class="brand">DG Concursos<small>Plataforma de estudos</small></div></div>
+   <nav aria-label="Navegação principal">
+    <p class="side-sec">Estudar</p>
+    ${item("inicio","Início")}${item("audios","Podcasts")}${item("aulas","Aulas")}${item("apostilas","Apostilas")}
+    <p class="side-sec">Treinar</p>
+    ${item("questoes","Questões")}${item("revisao","Revisão")}
+    <p class="side-sec">Acompanhar</p>
+    ${item("concursos","Concursos")}
+   </nav>
+   <p class="foot">Progresso salvo neste navegador.</p>`;
+  document.body.insertBefore(side,document.body.firstChild);
+ }
  const slug=(document.title||"").toLowerCase().includes("sp águas")?"sp-aguas":
    location.pathname.split("/").pop().replace(".html","");
  const head=$(".section-head");
@@ -356,7 +384,7 @@ function addSection(id,html){
    binários em aulas/<concurso>/. Player próprio da aba, progresso e ouvido
    em localStorage (dg:aulas-progress), PDF no visualizador de ladinho
    pelo data-pdf que o index já trata. Filtros próprios da aba, sem tocar
-   nos filtros de Áudios/Apostilas. */
+   nos filtros de Podcasts/Apostilas. */
 const AULAS_DADOS=window.DG_AULAS_DADOS||{grupos:[],totalAulas:0};
 const AULAS_FLAT=AULAS_DADOS.grupos.flatMap(g=>g.aulas.map(a=>({...a,concurso:g.nome,slug:g.slug})));
 const aulasSec=addSection("aulas",`

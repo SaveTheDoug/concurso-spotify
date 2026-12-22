@@ -36,7 +36,7 @@
 })();
 </script>
 <title>Plataforma DG Concursos — Painel de estudos | DG Engenharia e Soluções Ambientais</title>
-<meta name="description" content="Áudios por bloco, apostilas e painel de concursos num lugar só. Material confeccionado pela DG Engenharia e Soluções Ambientais.">
+<meta name="description" content="Podcasts por bloco, apostilas e painel de concursos num lugar só. Material confeccionado pela DG Engenharia e Soluções Ambientais.">
 <style>
 :root{
  --bg:#041414;--bg2:#062626;--surface:#0a2e2c;--surface2:#0e3a37;--line:rgba(167,243,208,.16);
@@ -240,7 +240,7 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
  .grid{grid-template-columns:repeat(3,1fr)} .cals{grid-template-columns:repeat(4,1fr)}
 }
 </style>
-<link rel="stylesheet" href="plataforma-extra.css?v=20261222183026">
+<link rel="stylesheet" href="plataforma-extra.css?v=20261222183550">
 </head>
 <body>
 
@@ -271,12 +271,12 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
     <div class="strip" id="homeStrip"></div>
  </section>
 
- <!-- ÁUDIOS -->
+ <!-- PODCASTS (rota #audios) -->
  <section class="section" data-s="audios">
-  <p class="eyebrow">Podcasts de estudo</p>
-  <h1>Áudios</h1>
+  <p class="eyebrow">Um episódio por bloco</p>
+  <h1>Podcasts</h1>
   <p class="lead">Um episódio por bloco da apostila.</p>
-  <div class="chips" data-chips role="group" aria-label="Filtrar áudios"></div>
+  <div class="chips" data-chips role="group" aria-label="Filtrar podcasts"></div>
   <div class="grid" id="audioCards"></div>
  </section>
 
@@ -329,7 +329,7 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
 
 <nav class="bottomnav" id="bottomNav" aria-label="Navegação principal"></nav>
 
-<script src="pdf-viewer.js?v=20261222183026"></script>
+<script src="pdf-viewer.js?v=20261222183550"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -446,7 +446,7 @@ const ICONS={
  check:'<path d="M4 12.5l5 5L20 6.5"/>'
 };
 const icon=(n,cls)=>`<svg class="ic ${cls||""}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||""}</svg>`;
-const TABS=[["inicio","home","Início"],["audios","headphones","Áudios"],["concursos","calendar","Concursos"],["apostilas","book","Apostilas"]];
+const TABS=[["inicio","home","Início"],["audios","headphones","Podcasts"],["concursos","calendar","Concursos"],["apostilas","book","Apostilas"]];
 const FILTERS=[["todos","Todos"],["prontos","Prontos para estudar"],["embreve","Em breve"],["inscritos","Inscritos"],["nao","Não inscritos"]];
 let tab="inicio",filter="todos",query="";
 
@@ -494,7 +494,10 @@ function card(e,kind){
  const meta=kind==="book"?(e.bookMeta||"Apostila em preparação"):(e.audioMeta||"Playlist em preparação");
  const prog=kind==="audio"?progressOf(e):null;
  const n=daysTo(e.date);
- return `<article class="card ${e.inscrito?"":"nao"}">
+ const cardAttrs=ready?(kind==="book"
+   ?` data-card-pdf="${ready}" data-card-pdf-title="Apostila \u00b7 ${esc(e.n)}" tabindex="0" role="button" aria-label="Abrir apostila ${esc(e.n)}"`
+   :` data-card-href="${ready}?play=1" tabindex="0" role="link" aria-label="Ouvir playlist ${esc(e.n)}"`):"";
+ return `<article class="card ${e.inscrito?"":"nao"}"${cardAttrs}>
   <div class="cover" style="background:${e.bg}">
    <span class="org-logo"><img src="assets/logos/${e.slug}.png" alt="Logo ${esc(e.n)}" loading="lazy" decoding="async"></span><div></div>
    <div><small>${kind==="book"?"Apostila":"Podcast"}</small><b>${esc(e.n)}</b></div>
@@ -507,9 +510,11 @@ function card(e,kind){
    <span class="pill">${esc(meta)}</span>
   </div>
   ${prog&&prog.pct>0?`<div class="progress" role="progressbar" aria-valuenow="${prog.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso da playlist"><i style="width:${prog.pct}%"></i></div>
-  <div class="progress-lab"><span>${prog.doneMin} de ${prog.totalMin} min ouvidos</span><span>${prog.pct}%</span></div>`:""}
+  <div class="progress-lab"><span>${prog.doneMin} de ${prog.totalMin} min ouvidos</span><span>${prog.pct}%</span></div>`
+  :`<div class="progress card-prog-vazio" aria-hidden="true"><i style="width:0"></i></div>
+  <div class="progress-lab card-prog-vazio" aria-hidden="true"><span>0 de 0 min ouvidos</span><span>0%</span></div>`}
   <div class="spacer"></div>
-  ${ready?(kind==="book"?`<button type="button" class="btn" data-pdf="${ready}" data-pdf-title="Apostila \u00b7 ${esc(e.n)}">${icon("book")} Abrir apostila</button>`:`<a class="btn" href="${ready}">${icon("play","fill")}${prog&&prog.pct>0?" Continuar playlist":" Ouvir playlist"}</a>`)
+  ${ready?(kind==="book"?`<button type="button" class="btn" data-pdf="${ready}" data-pdf-title="Apostila \u00b7 ${esc(e.n)}">${icon("book")} Abrir apostila</button>`:`<a class="btn" href="${ready}?play=1">${icon("play","fill")}${prog&&prog.pct>0?" Continuar playlist":" Ouvir playlist"}</a>`)
         :`<span class="btn ghost" aria-disabled="true">${icon("clock")} Em preparação</span>`}
  </article>`;
 }
@@ -558,7 +563,7 @@ function examCard(e){
   ${e.note?`<details class="note"><summary>${esc(e.note[0])}</summary><p>${esc(e.note[1])}</p></details>`:""}
   ${weights}
   <div class="actions">
-   ${e.audio?`<a class="btn" href="${e.audio}">${icon("play","fill")} ${prog&&prog.pct>0?"Continuar":"Ouvir"}</a>`:""}
+   ${e.audio?`<a class="btn" href="${e.audio}?play=1">${icon("play","fill")} ${prog&&prog.pct>0?"Continuar":"Ouvir"}</a>`:""}
    ${e.book?`<button type="button" class="btn soft" data-pdf="${e.book}" data-pdf-title="Apostila \u00b7 ${esc(e.n)}">${icon("book")} Apostila</button>`:""}
    ${!e.audio&&!e.book?`<span class="btn ghost">${icon("clock")} Em preparação</span>`:""}
   </div>
@@ -578,7 +583,7 @@ function renderContinue(){
   <div class="progress" role="progressbar" aria-valuenow="${p.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso da playlist"><i style="width:${Math.max(p.pct,2)}%"></i></div>
   <div class="progress-lab"><span>${p.pct>0?p.doneMin+" de "+p.totalMin+" min ouvidos":"Nenhum episódio ouvido ainda neste navegador"}</span><span>${p.pct}%</span></div>
   <div class="actions">
-   <a class="btn" href="${e.audio}">${icon("play","fill")} ${p.pct>0?"Continuar":"Ouvir agora"}</a>
+   <a class="btn" href="${e.audio}?play=1">${icon("play","fill")} ${p.pct>0?"Continuar":"Ouvir agora"}</a>
    ${e.book?`<button type="button" class="btn soft" data-pdf="${e.book}" data-pdf-title="Apostila \u00b7 ${esc(e.n)}">${icon("book")} Apostila</button>`:""}
    ${next?`<button class="btn soft" data-go="concursos">${icon("calendar")} Próxima: ${esc(next.n)} · ${dayLab(daysTo(next.date))}</button>`:""}
   </div></div>`;
@@ -658,16 +663,31 @@ document.addEventListener("click",e=>{
  const f=e.target.closest("[data-filter]");if(f){filter=f.dataset.filter;
    document.querySelectorAll("[data-filter]").forEach(b=>{const on=b.dataset.filter===filter;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});render();const cards=document.querySelector(".section.on .grid");if(cards)cards.scrollIntoView({behavior:"smooth",block:"start"});return}
  const s=e.target.closest("[data-exam]");if(s){go("concursos",s.dataset.exam);return}
+ /* Card inteiro clicável (Início/Podcasts/Apostilas): qualquer área abre a
+    playlist tocando ou a apostila. Botão/link interno age sozinho, sem
+    disparar o card (o clique nele já foi tratado acima ou navega). */
+ const cardEl=e.target.closest("[data-card-href],[data-card-pdf]");
+ if(cardEl&&!e.target.closest("a,button,input,select,textarea,label,summary")){
+  if(cardEl.dataset.cardHref)location.href=cardEl.dataset.cardHref;
+  else DGPdf.open(cardEl.dataset.cardPdf,cardEl.dataset.cardPdfTitle);
+  return}
+});
+document.addEventListener("keydown",e=>{
+ const cardEl=e.target&&e.target.closest?e.target.closest("[data-card-href],[data-card-pdf]"):null;
+ if(!cardEl||e.target!==cardEl)return;
+ if(e.key==="Enter"||e.key===" "){e.preventDefault();
+  if(cardEl.dataset.cardHref)location.href=cardEl.dataset.cardHref;
+  else DGPdf.open(cardEl.dataset.cardPdf,cardEl.dataset.cardPdfTitle);}
 });
 let qT=null;
 $("q").addEventListener("input",e=>{clearTimeout(qT);
  qT=setTimeout(()=>{query=e.target.value.trim();render()},160)});
 render();
-const start=location.hash.slice(1);
+const start=location.hash.slice(1)==="podcasts"?"audios":location.hash.slice(1);
 go((TABS.some(t=>t[0]===start)||["questoes","revisao","aulas"].includes(start))?start:"inicio");
 </script>
-<script src="dados-questoes.js?v=20261222183026"></script>
-<script src="dados-aulas.js?v=20261222183026"></script>
-<script src="plataforma-extra.js?v=20261222183026"></script>
+<script src="dados-questoes.js?v=20261222183550"></script>
+<script src="dados-aulas.js?v=20261222183550"></script>
+<script src="plataforma-extra.js?v=20261222183550"></script>
 </body>
 </html>
