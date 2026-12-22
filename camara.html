@@ -146,7 +146,7 @@ input[type=range]{flex:1;accent-color:var(--green);cursor:pointer;min-width:70px
 }
 @media(max-width:759px){.speeds{order:5;width:100%}.topbar img{display:none}}
 </style>
-<link rel="stylesheet" href="plataforma-extra.css?v=20261222h">
+<link rel="stylesheet" href="plataforma-extra.css?v=20261222j">
 </head>
 <body>
 <div class="wrap">
@@ -193,20 +193,31 @@ input[type=range]{flex:1;accent-color:var(--green);cursor:pointer;min-width:70px
 </div>
 
 
-<div class="player"><div class="player-inner">
- <div class="now"><strong id="nowTitle">Escolha um episódio</strong><span id="nowMeta">Câmara dos Deputados · DG Engenharia</span></div>
- <div class="controls">
-  <button class="ctrl" id="prev" aria-label="Episódio anterior"></button>
-  <button class="ctrl" id="back15" aria-label="Voltar 15 segundos">−15</button>
-  <button class="ctrl main" id="play" aria-label="Ouvir ou pausar"></button>
-  <button class="ctrl" id="fwd30" aria-label="Avançar 30 segundos">+30</button>
-  <button class="ctrl" id="next" aria-label="Próximo episódio"></button>
-  <span class="time" id="cur">0:00</span>
-  <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Progresso do episódio">
-  <span class="time" id="tot">0:00</span>
-  <div class="speeds" id="speeds" aria-label="Velocidade"></div>
+<div class="player dg-slim" id="podcastPlayer" role="region" aria-label="Player do episódio"><div class="player-inner">
+ <div class="dg-slim-row">
+  <button type="button" class="dg-slim-main" id="playerExpand" aria-expanded="false" aria-controls="playerPanel" aria-label="Expandir controles do episódio">
+   <span class="dg-slim-thumb" id="nowThumb" aria-hidden="true"></span>
+   <span class="dg-slim-txt"><strong id="nowTitle">Escolha um episódio</strong><span id="nowMeta">Câmara dos Deputados · DG Engenharia</span></span>
+   <span class="dg-slim-chev" aria-hidden="true">⌃</span>
+  </button>
+  <button class="ctrl main dg-slim-play" id="play" aria-label="Ouvir ou pausar"></button>
  </div>
- <div class="status" id="status" role="status"></div>
+ <div class="dg-slim-panel" id="playerPanel" aria-hidden="true"><div class="dg-slim-panel-in">
+  <div class="dg-slim-seek"><span class="time" id="cur">0:00</span>
+   <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Progresso do episódio">
+   <span class="time" id="tot">0:00</span></div>
+  <div class="controls dg-slim-controls">
+   <button class="ctrl" id="prev" aria-label="Episódio anterior"></button>
+   <button class="ctrl" id="back15" aria-label="Voltar 15 segundos">−15</button>
+   <button class="ctrl" id="fwd30" aria-label="Avançar 15 segundos">+15</button>
+   <button class="ctrl" id="next" aria-label="Próximo episódio"></button>
+   <div class="speeds" id="speeds" aria-label="Velocidade"></div>
+   <button type="button" class="btn soft dg-slim-close" id="playerClose">✕ Fechar</button>
+  </div>
+  <div class="status" id="status" role="status"></div>
+  <div id="playerExtras"></div>
+ </div></div>
+ <div class="dg-slim-progress" id="playerProgress" role="slider" tabindex="0" aria-label="Progresso do episódio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="playerProgressFill"></i></div>
 </div></div>
 
 <nav class="bottomnav" id="bottomNav" aria-label="Navegação principal"></nav>
@@ -323,6 +334,7 @@ function load(i,autoplay){
  audio.src=srcPrimary(ep);audio.load();
  $("nowTitle").textContent=`Bloco ${ep.block} — ${ep.title}`;
  $("nowMeta").textContent=`Episódio ${i+1} de ${EPISODES.length} na ordem sugerida · ${ep.dur}`;
+ const thumb=$("nowThumb");thumb.style.background=`linear-gradient(145deg,${ep.c1},${ep.c2})`;thumb.innerHTML=icon(ep.icon);
  tot.textContent=ep.dur;cur.textContent="0:00";seek.value=0;
  const saved=(prog.eps[ep.block]||{}).pos||0;
  audio.addEventListener("loadedmetadata",function once(){
@@ -407,6 +419,6 @@ $("bottomNav").innerHTML=[["inicio","home","Início"],["audios","headphones","Á
 const resumeIdx=prog.last?EPISODES.findIndex(e=>e.block===prog.last.block):0;
 load(resumeIdx>=0?resumeIdx:0,false);
 </script>
-<script src="plataforma-extra.js?v=20261222h"></script>
+<script src="plataforma-extra.js?v=20261222j"></script>
 </body>
 </html>

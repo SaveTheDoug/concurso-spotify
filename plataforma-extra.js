@@ -8,6 +8,44 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},
  set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+/* Barra fina flutuante (todos os players): thumb + título/subtítulo + play,
+   progresso fino clicável na base e controles extras só no painel expansível. */
+function setSlimExpanded(box,btn,open){
+ if(!box||!btn)return;
+ box.classList.toggle("dg-expanded",!!open);
+ btn.setAttribute("aria-expanded",open?"true":"false");
+ btn.setAttribute("aria-label",open?"Recolher controles":"Expandir controles");
+ const panel=box.querySelector(".dg-slim-panel");
+ if(panel)panel.setAttribute("aria-hidden",open?"false":"true");
+}
+function wireSlim(box,btn){
+ if(!box||!btn)return;
+ btn.addEventListener("click",()=>setSlimExpanded(box,btn,!box.classList.contains("dg-expanded")));
+}
+function wireSlimProgress(el,onRatio,onDelta){
+ if(!el)return;
+ el.addEventListener("click",e=>{
+  const r=el.getBoundingClientRect?el.getBoundingClientRect():null;
+  if(!r||!r.width)return;
+  const x=(e.clientX!==undefined?e.clientX:r.left+r.width/2);
+  onRatio(Math.min(1,Math.max(0,(x-r.left)/r.width)));
+ });
+ el.addEventListener("keydown",e=>{
+  if(e.key==="ArrowRight"){e.preventDefault();onDelta(15)}
+  else if(e.key==="ArrowLeft"){e.preventDefault();onDelta(-15)}
+  else if(e.key==="Home"){e.preventDefault();onRatio(0)}
+  else if(e.key==="End"){e.preventDefault();onRatio(1)}
+ });
+}
+function syncSlimProgress(el,fill,pos,dur){
+ const pct=dur?Math.min(100,Math.max(0,pos/dur*100)):0;
+ if(fill)fill.style.width=pct+"%";
+ if(el)el.setAttribute("aria-valuenow",String(Math.round(pct)));
+}
+const SLIM_CORES={"sp-aguas":"linear-gradient(145deg,#0f766e,#052e2b)",
+ "camara":"linear-gradient(145deg,#6d28d9,#312e81)","ipa-sp":"linear-gradient(145deg,#15803d,#052e16)",
+ "jandira":"linear-gradient(145deg,#65a30d,#365314)","cetesb":"linear-gradient(145deg,#0369a1,#082f49)",
+ "tj-sp":"linear-gradient(145deg,#b45309,#451a03)"};
 const ART={"Câmara dos Deputados":"§","SP Águas":"≋","IPA-SP":"❦","Jandira":"♣","CETESB":"⚙","TJ-SP":"⚖",
  "Receita Federal":"%","Extrema/MG":"△","ANPD":"◈"};
 const CAPA_SLUG={"Câmara dos Deputados":"camara","SP Águas":"sp-aguas","IPA-SP":"ipa-sp",
@@ -73,6 +111,24 @@ if(audio&&$("#list")){
  const fwd=$("#fwd30");
  if(fwd){fwd.textContent="+15";fwd.setAttribute("aria-label","Avançar 15 segundos");
   fwd.onclick=()=>{audio.currentTime=Math.min(audio.duration||0,audio.currentTime+15)};}
+ const playerEl=$("#podcastPlayer"),expandBtn=$("#playerExpand");
+ wireSlim(playerEl,expandBtn);
+ const progEl=$("#playerProgress"),progFill=$("#playerProgressFill");
+ const syncProg=()=>syncSlimProgress(progEl,progFill,audio.currentTime||0,audio.duration||0);
+ ["timeupdate","loadedmetadata","play","pause","ended"].forEach(ev=>audio.addEventListener(ev,syncProg));
+ wireSlimProgress(progEl,
+  r=>{if(audio.duration){audio.currentTime=r*audio.duration;syncProg()}},
+  d=>{audio.currentTime=Math.min(audio.duration||0,Math.max(0,audio.currentTime+d));syncProg()});
+ syncProg();
+ const closeBtn=$("#playerClose");
+ if(closeBtn)closeBtn.onclick=()=>{
+  setSlimExpanded(playerEl,expandBtn,false);
+  playerEl.hidden=true;document.body.classList.add("dg-player-hidden");};
+ const showPlayer=()=>{if(playerEl.hidden){playerEl.hidden=false;
+  document.body.classList.remove("dg-player-hidden")}};
+ document.addEventListener("click",e=>{
+  const t=e.target;
+  if(t.id==="heroPlay"||(t.closest&&t.closest(".ep")))showPlayer();});
  const pnav=$("#bottomNav");
  if(pnav&&!pnav.querySelector('[href="index.html#questoes"]')){
   const PI={questoes:'<path d="M9 9a3 3 0 1 1 4.6 2.3c-.9.5-1.6 1-1.6 2.2"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/><circle cx="12" cy="12" r="9"/>',
@@ -89,8 +145,7 @@ if(audio&&$("#list")){
  const head=$(".section-head");
  if(head){
   const box=document.createElement("div");box.className="dg-capitulos";
-  box.innerHTML=`<h2>Capítulos desta playlist</h2>
-   <p>Toque num bloco para abrir o episódio dele.</p>
+  box.innerHTML=`<h2>Capítulos e ações</h2>
    <div id="dgCaps"></div>
    <div class="dg-extra-actions">
     <button type="button" class="btn" id="dgMark">✓ Marcar episódio atual como ouvido</button>
@@ -100,7 +155,8 @@ if(audio&&$("#list")){
     <a class="btn" href="index.html#revisao">Revisão</a>
     <a class="btn" href="index.html#aulas">Série Aulas</a>
    </div>`;
-  head.before(box);
+  const extras=$("#playerExtras");
+  if(extras)extras.appendChild(box);else head.before(box);
   const renderCaps=()=>{
    const rows=$$("#list .ep");
    $("#dgCaps").innerHTML=rows.map((r,i)=>{
@@ -110,13 +166,15 @@ if(audio&&$("#list")){
      <span class="n">${i+1}</span><span style="flex:1">${esc(t.replace(/comece aqui|✓ concluído/g,"").trim())}</span>
      <span>${esc(d)}</span></button>`}).join("");
    $$("#dgCaps [data-cap]").forEach(b=>b.onclick=()=>{
-    const r=$$("#list .ep")[+b.dataset.cap];if(r){r.click();window.scrollTo({top:0,behavior:"smooth"})}});
+    const r=$$("#list .ep")[+b.dataset.cap];
+    if(r){r.click();setSlimExpanded(playerEl,expandBtn,false);
+     window.scrollTo({top:0,behavior:"smooth"})}});
    const dl=$("#dgDl");const cur=$("#list .ep.active .dl")||$("#list .ep .dl");
    if(cur)dl.href=cur.getAttribute("href");
   };
   new MutationObserver(renderCaps).observe($("#list"),{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
   renderCaps();
-  $("#dgMark").onclick=()=>{
+  $("#dgMark").onclick=()=>{setSlimExpanded(playerEl,expandBtn,true);
    let p={eps:{},last:null};
    try{p=JSON.parse(store.get("cs:progress:"+slug)||JSON.stringify(p))}catch(e){}
    const active=$("#list .ep.active")||$("#list .ep");
@@ -128,7 +186,7 @@ if(audio&&$("#list")){
    $("#dgMark").textContent=cur.done?"✓ Ouvido — toque para desmarcar":"✓ Marcar episódio atual como ouvido";
    const st=$("#status");if(st)st.textContent=cur.done?"Episódio marcado como ouvido. Recarregue para ver o progresso atualizado na lista.":"Marca de ouvido retirada.";
   };
-  $("#dgDlAll").onclick=()=>{
+  $("#dgDlAll").onclick=()=>{setSlimExpanded(playerEl,expandBtn,true);
    const links=$$("#list .ep .dl").map(a=>a.getAttribute("href"));
    links.forEach((href,i)=>setTimeout(()=>{
     const a=document.createElement("a");a.href=href;a.download="";document.body.appendChild(a);a.click();a.remove();
@@ -160,7 +218,7 @@ const AULAS_FLAT=AULAS_DADOS.grupos.flatMap(g=>g.aulas.map(a=>({...a,concurso:g.
 const aulasSec=addSection("aulas",`
  <p class="eyebrow">Aula longa de professor · série separada dos podcasts</p>
  <h1>Aulas</h1>
- <p class="lead">${AULAS_DADOS.totalAulas} aulas longas, uma por bloco, com PDF para acompanhar.</p>
+ <p class="lead">${AULAS_DADOS.totalAulas} aulas longas com PDF.</p>
  <div class="dg-aulas-tools">
   <input type="search" id="aulasBusca" class="dg-aulas-busca" placeholder="Buscar aula por tema…"
    aria-label="Buscar aula por tema">
@@ -173,24 +231,32 @@ const aulasSec=addSection("aulas",`
  <div class="dg-score" id="aulasScore"></div>
  <div id="aulasLista"></div>
  <p class="dg-aulas-vazio" id="aulasVazio" hidden>Nenhuma aula com esse tema neste filtro. Limpe a busca para ver a série inteira.</p>
- <div class="dg-aulas-player" id="aulasPlayer" hidden>
-  <div class="dg-aulas-player-info">
-   <span class="dg-aulas-player-rotulo" id="aulasPlayerRotulo">Tocando agora</span>
-   <b id="aulasPlayerTitulo"></b>
-   <span class="dg-aulas-player-tempo" id="aulasPlayerTempo"></span>
+ <div class="dg-aulas-player dg-slim" id="aulasPlayer" hidden role="region" aria-label="Player da aula">
+  <div class="dg-slim-row">
+   <button type="button" class="dg-slim-main" id="aulasExpand" aria-expanded="false"
+    aria-controls="aulasPanel" aria-label="Expandir controles da aula">
+    <span class="dg-slim-thumb" id="aulasThumb" aria-hidden="true"></span>
+    <span class="dg-slim-txt"><b id="aulasPlayerTitulo"></b>
+     <span class="dg-slim-sub"><span id="aulasPlayerRotulo">Tocando agora</span> · <span id="aulasPlayerTempo"></span></span></span>
+    <span class="dg-slim-chev" aria-hidden="true">⌃</span>
+   </button>
+   <button type="button" class="dg-slim-play" id="aulasPlay" aria-pressed="false" aria-label="Ouvir aula"></button>
   </div>
-  <audio id="aulasAudio" preload="metadata"></audio>
-  <input type="range" id="aulasSeek" min="0" max="1000" value="0" aria-label="Posição da aula">
-  <div class="dg-aulas-controls">
-   <button type="button" class="btn soft" id="aulasBack" aria-label="Voltar 15 segundos">−15</button>
-   <button type="button" class="btn dg-aulas-play" id="aulasPlay" aria-pressed="false" aria-label="Ouvir aula">▶ Ouvir</button>
-   <button type="button" class="btn soft" id="aulasFwd" aria-label="Avançar 15 segundos">+15</button>
-   <button type="button" class="btn soft" id="aulasSpeed" aria-label="Velocidade da aula">1×</button>
-   <button type="button" class="btn soft" id="aulasMark">✓ Marcar ouvido</button>
-   <a class="btn soft" id="aulasDl" href="#" download>⬇ Baixar MP3</a>
-   <button type="button" class="btn soft" id="aulasClose" aria-label="Fechar player">✕ Fechar</button>
-  </div>
-  <div class="dg-aulas-caps" id="aulasCaps"></div>
+  <div class="dg-slim-panel" id="aulasPanel" aria-hidden="true"><div class="dg-slim-panel-in">
+   <audio id="aulasAudio" preload="metadata"></audio>
+   <div class="dg-slim-seek"><input type="range" id="aulasSeek" min="0" max="1000" value="0" aria-label="Posição da aula"></div>
+   <div class="dg-aulas-controls">
+    <button type="button" class="btn soft" id="aulasBack" aria-label="Voltar 15 segundos">−15</button>
+    <button type="button" class="btn soft" id="aulasFwd" aria-label="Avançar 15 segundos">+15</button>
+    <button type="button" class="btn soft" id="aulasSpeed" aria-label="Velocidade da aula">1×</button>
+    <button type="button" class="btn soft" id="aulasMark">✓ Marcar ouvido</button>
+    <a class="btn soft" id="aulasDl" href="#" download>⬇ Baixar MP3</a>
+    <button type="button" class="btn soft" id="aulasClose" aria-label="Fechar player">✕ Fechar</button>
+   </div>
+   <div class="dg-aulas-caps" id="aulasCaps"></div>
+  </div></div>
+  <div class="dg-slim-progress" id="aulasProgress" role="slider" tabindex="0"
+   aria-label="Progresso da aula" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="aulasProgressFill"></i></div>
  </div>`);
 let aulasProg={};
 try{aulasProg=JSON.parse(store.get("dg:aulas-progress")||"{}")}catch(e){}
@@ -223,29 +289,36 @@ function aulasRender(){
        <div class="dg-aula-acoes">
         <button type="button" class="btn" data-aulas-play="${esc(a.id)}">▶ ${pct&&!p.done?"Continuar":"Ouvir"}</button>
         <button type="button" class="btn soft" data-pdf="${esc(a.acompanhamento)}"
-         data-pdf-title="Acompanhamento · ${esc(g.nome)} · Aula ${a.numero}">Acompanhamento</button>
+         data-pdf-title="Acompanhamento · ${esc(g.nome)} · Aula ${a.numero}">Slides</button>
         <button type="button" class="btn soft" data-pdf="${esc(a.roteiro)}"
-         data-pdf-title="Roteiro · ${esc(g.nome)} · Aula ${a.numero}${a.roteiroUnico?" (roteiro único da série)":""}">Roteiro${a.roteiroUnico?" da série":""}</button>
+         data-pdf-title="Roteiro · ${esc(g.nome)} · Aula ${a.numero}${a.roteiroUnico?" (roteiro único da série)":""}">Roteiro</button>
         <button type="button" class="btn soft" data-aulas-mark="${esc(a.id)}"
-         aria-pressed="${p.done?"true":"false"}">${p.done?"✓ Ouvido":"Marcar ouvido"}</button>
+         aria-pressed="${p.done?"true":"false"}" title="${p.done?"Ouvido — toque para desmarcar":"Marcar ouvido"}">${p.done?"✓ Ouvido":"✓ Marcar"}</button>
        </div>
       </div></article>`}).join("")}</div>`}).join("");
  $("#aulasVazio").hidden=visiveis>0;
  const ouvidas=AULAS_FLAT.filter(a=>aulasProg[a.id]&&aulasProg[a.id].done).length;
  const emAndamento=AULAS_FLAT.filter(a=>{const p=aulasProg[a.id];return p&&!p.done&&p.pos>30}).length;
  $("#aulasScore").innerHTML=`
-  <div class="stat"><b>${AULAS_DADOS.totalAulas}</b><span>aulas na série</span></div>
+  <div class="stat"><b>${AULAS_DADOS.totalAulas}</b><span>aulas</span></div>
   <div class="stat"><b>${ouvidas}</b><span>ouvidas</span></div>
   <div class="stat"><b>${emAndamento}</b><span>em andamento</span></div>
-  <div class="stat"><b>${Math.floor((AULAS_DADOS.duracaoTotalSeg||0)/3600)}h${String(Math.floor(((AULAS_DADOS.duracaoTotalSeg||0)%3600)/60)).padStart(2,"0")}</b><span>de aula no total</span></div>`;
+  <div class="stat"><b>${Math.floor((AULAS_DADOS.duracaoTotalSeg||0)/3600)}h${String(Math.floor(((AULAS_DADOS.duracaoTotalSeg||0)%3600)/60)).padStart(2,"0")}</b><span>de aula</span></div>`;
 }
 const aulasAudio=$("#aulasAudio");
 const aulasCloseBtn=$("#aulasClose");
-if(aulasCloseBtn)aulasCloseBtn.addEventListener("click",()=>{aulasSavePos();if(aulasAudio)aulasAudio.pause();$("#aulasPlayer").hidden=true;document.body.classList.remove("dg-aulas-tocando");aulasRender()});
+wireSlim($("#aulasPlayer"),$("#aulasExpand"));
+if(aulasCloseBtn)aulasCloseBtn.addEventListener("click",()=>{aulasSavePos();if(aulasAudio)aulasAudio.pause();
+ setSlimExpanded($("#aulasPlayer"),$("#aulasExpand"),false);
+ $("#aulasPlayer").hidden=true;document.body.classList.remove("dg-aulas-tocando");aulasRender();
+ if(typeof miniRender==="function")miniRender()});
 function aulasSyncPlay(){
  const playing=aulasAudio&&!aulasAudio.paused&&!aulasAudio.ended;
  const b=$("#aulasPlay");
- if(b){b.textContent=playing?"❚❚ Pausar":"▶ Ouvir";b.classList.toggle("is-playing",!!playing);
+ if(b){b.innerHTML=playing
+   ?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>'
+   :'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  b.classList.toggle("is-playing",!!playing);
   b.setAttribute("aria-pressed",playing?"true":"false");
   b.setAttribute("aria-label",playing?"Pausar aula":"Ouvir aula")}
 }
@@ -270,7 +343,12 @@ function aulasPlay(id){
   if(p.pos&&!p.done&&p.pos<(aulasAudio.duration||0)-10)aulasAudio.currentTime=p.pos;
  },{once:true});
  $("#aulasPlayer").hidden=false;
+ setSlimExpanded($("#aulasPlayer"),$("#aulasExpand"),false);
  document.body.classList.add("dg-aulas-tocando");
+ const athumb=$("#aulasThumb");
+ athumb.style.background=SLIM_CORES[a.slug]||SLIM_CORES["sp-aguas"];
+ athumb.textContent=ART[a.concurso]||"DG";
+ syncSlimProgress($("#aulasProgress"),$("#aulasProgressFill"),p.pos||0,p.dur||a.duracaoSeg||0);
  $("#aulasPlayerTitulo").textContent=`${a.concurso} · Aula ${String(a.numero).padStart(2,"0")} — ${a.titulo}`;
  $("#aulasPlayerRotulo").textContent=p.pos&&!p.done?"Continuando de onde parou":"Tocando agora";
  $("#aulasDl").href=a.mp3;
@@ -316,6 +394,9 @@ if(aulasAudio){
   aulasProg[aulasAtual.id]=p;aulasSave();
   $("#aulasMark").textContent=p.done?"✓ Ouvido — desmarcar":"✓ Marcar ouvido";aulasRender()};
  const seek=$("#aulasSeek");let seeking=false;
+ wireSlimProgress($("#aulasProgress"),
+  r=>{if(aulasAudio.duration){aulasAudio.currentTime=r*aulasAudio.duration;aulasSavePos()}},
+  d=>{aulasAudio.currentTime=Math.min(aulasAudio.duration||0,Math.max(0,aulasAudio.currentTime+d))});
  seek.addEventListener("input",()=>{seeking=true;
   if(aulasAudio.duration)$("#aulasPlayerTempo").textContent=
    fmtTempo(seek.value/1000*aulasAudio.duration)+" de "+fmtTempo(aulasAudio.duration)});
@@ -325,9 +406,11 @@ if(aulasAudio){
  aulasAudio.addEventListener("timeupdate",()=>{
   if(!seeking&&aulasAudio.duration)seek.value=Math.round(aulasAudio.currentTime/aulasAudio.duration*1000);
   $("#aulasPlayerTempo").textContent=fmtTempo(aulasAudio.currentTime)+" de "+fmtTempo(aulasAudio.duration|| (aulasAtual||{}).duracaoSeg);
+  syncSlimProgress($("#aulasProgress"),$("#aulasProgressFill"),aulasAudio.currentTime,aulasAudio.duration||(aulasAtual||{}).duracaoSeg||0);
   if(Date.now()-lastSave>5000){lastSave=Date.now();aulasSavePos()}});
  ["play","pause","ended"].forEach(ev=>aulasAudio.addEventListener(ev,()=>{
   aulasSyncPlay();aulasSavePos();if(ev!=="play")aulasRender()}));
+ aulasSyncPlay();
  aulasRender();
 }
 
@@ -337,26 +420,39 @@ if(aulasAudio){
    Mostra a última aula ouvida ou, sem histórico, o piloto da SP Águas.
    Sincroniza com o player da aba Aulas sem duplicar áudio: um pausa o outro
    e, se for a mesma aula, o mini comanda o próprio aulasAudio. */
-const MINI_CORES={"sp-aguas":"linear-gradient(145deg,#0f766e,#052e2b)",
- "camara":"linear-gradient(145deg,#6d28d9,#312e81)","ipa-sp":"linear-gradient(145deg,#15803d,#052e16)",
- "jandira":"linear-gradient(145deg,#65a30d,#365314)","cetesb":"linear-gradient(145deg,#0369a1,#082f49)",
- "tj-sp":"linear-gradient(145deg,#b45309,#451a03)"};
-let miniTrack=null,miniDismissed=false;
+const MINI_CORES=SLIM_CORES;
+let miniTrack=null,miniDismissed=false,miniCapsTrackId=null,miniSpeedIdx=0;
+const MINI_SPEEDS=[1,1.25,1.5,1.75,2,0.75];
 try{miniDismissed=sessionStorage.getItem("dg:mini-dismissed")==="1"}catch(e){}
 const miniEl=document.createElement("div");
-miniEl.className="dg-mini";miniEl.id="dgMini";miniEl.setAttribute("role","region");
+miniEl.className="dg-mini dg-slim";miniEl.id="dgMini";miniEl.setAttribute("role","region");
 miniEl.setAttribute("aria-label","Mini-player da aula");
 miniEl.innerHTML=`
- <button type="button" class="dg-mini-main" id="dgMiniMain" aria-label="Abrir na aba Aulas">
-  <span class="dg-mini-thumb" id="dgMiniThumb" aria-hidden="true"></span>
-  <span class="dg-mini-txt"><b id="dgMiniTitulo"></b><span id="dgMiniSub"></span></span>
- </button>
- <button type="button" class="dg-mini-play" id="dgMiniPlay" aria-pressed="false" aria-label="Ouvir aula">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path class="dg-mini-ico-play" d="M8 5v14l11-7z"/>
-  <path class="dg-mini-ico-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
- </button>
- <button type="button" class="dg-mini-x" id="dgMiniX" aria-label="Esconder mini-player">✕</button>
- <span class="dg-mini-bar" aria-hidden="true"><i id="dgMiniBar"></i></span>
+ <div class="dg-slim-row">
+  <button type="button" class="dg-mini-main dg-slim-main" id="dgMiniMain" aria-expanded="false"
+   aria-controls="dgMiniPanel" aria-label="Expandir controles da aula">
+   <span class="dg-mini-thumb dg-slim-thumb" id="dgMiniThumb" aria-hidden="true"></span>
+   <span class="dg-mini-txt dg-slim-txt"><b id="dgMiniTitulo"></b><span id="dgMiniSub"></span></span>
+   <span class="dg-slim-chev" aria-hidden="true">⌃</span>
+  </button>
+  <button type="button" class="dg-mini-play dg-slim-play" id="dgMiniPlay" aria-pressed="false" aria-label="Ouvir aula">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path class="dg-mini-ico-play" d="M8 5v14l11-7z"/>
+   <path class="dg-mini-ico-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+  </button>
+ </div>
+ <div class="dg-slim-panel" id="dgMiniPanel" aria-hidden="true"><div class="dg-slim-panel-in">
+  <div class="dg-mini-controls">
+   <button type="button" class="btn soft" id="dgMiniBack" aria-label="Voltar 15 segundos">−15</button>
+   <button type="button" class="btn soft" id="dgMiniFwd" aria-label="Avançar 15 segundos">+15</button>
+   <button type="button" class="btn soft" id="dgMiniSpeed" aria-label="Velocidade da aula">1×</button>
+   <button type="button" class="btn soft" id="dgMiniMark">✓ Marcar ouvido</button>
+   <button type="button" class="btn soft" id="dgMiniOpen">Abrir em Aulas</button>
+   <button type="button" class="btn soft" id="dgMiniX" aria-label="Esconder mini-player">✕ Fechar</button>
+  </div>
+  <div class="dg-mini-caps" id="dgMiniCaps"></div>
+ </div></div>
+ <div class="dg-mini-bar dg-slim-progress" id="dgMiniProgress" role="slider" tabindex="0"
+  aria-label="Progresso da aula" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="dgMiniBar"></i></div>
  <audio id="dgMiniAudio" preload="metadata"></audio>`;
 document.body.appendChild(miniEl);
 const miniAudio=$("#dgMiniAudio");
@@ -387,7 +483,10 @@ function miniRender(){
  $("#dgMiniTitulo").textContent=a.titulo;
  $("#dgMiniSub").textContent=`${a.concurso} · Aula ${String(a.numero).padStart(2,"0")}`+
   (pos>5&&dur?` · ${fmtTempo(pos)} de ${fmtTempo(dur)}`:` · ${a.duracao}`);
- $("#dgMiniBar").style.width=(dur?Math.min(100,pos/dur*100):0)+"%";
+ syncSlimProgress($("#dgMiniProgress"),$("#dgMiniBar"),pos,dur);
+ const mk=$("#dgMiniMark");
+ if(mk)mk.textContent=p.done?"✓ Ouvido — desmarcar":"✓ Marcar ouvido";
+ if(miniCapsTrackId!==a.id){miniCapsTrackId=a.id;miniRenderCaps(a)}
  const b=$("#dgMiniPlay");
  b.classList.toggle("is-playing",!!playing);
  b.setAttribute("aria-pressed",playing?"true":"false");
@@ -409,6 +508,52 @@ function miniSave(){
  aulasProg[miniTrack.id]=p;aulasSave();
  store.set("dg:mini-player",JSON.stringify({id:miniTrack.id,pos,at:Date.now()}));
 }
+function miniRenderCaps(a){
+ const box=$("#dgMiniCaps");if(!box)return;
+ const caps=(a.capitulos||[]).filter(c=>c.titulo);
+ box.innerHTML=caps.length?`<h3>Capítulos da aula</h3>`+caps.map(c=>{
+  const m=/(\d+):(\d{2})/.exec(c.tempo||"");
+  const seg=m?+m[1]*60+ +m[2]:null;
+  return `<button type="button" class="dg-cap" ${seg===null?"disabled":""} data-mini-cap="${seg??""}">
+   <span style="flex:1">${esc(c.titulo)}</span><span>${esc(c.tempo||"")}</span></button>`}).join(""):"";
+ $$("#dgMiniCaps [data-mini-cap]").forEach(b=>b.onclick=()=>{
+  if(b.dataset.miniCap!=="")miniSeekTo(+b.dataset.miniCap,true)});
+}
+function miniEnsureAudio(){
+ if(!miniTrack)miniTrack=miniPick();if(!miniTrack)return null;
+ const a=miniTrack;
+ if(aulasAtual&&aulasAtual.id===a.id&&aulasAudio.src)return aulasAudio;
+ if(aulasAudio&&!aulasAudio.paused)aulasAudio.pause();
+ if(!miniAudio.src||!miniAudio.src.endsWith(a.mp3)){
+  miniAudio.src=a.mp3;
+  const p=aulasProg[a.id]||{};
+  miniAudio.addEventListener("loadedmetadata",()=>{
+   if(p.pos&&!p.done&&p.pos<(miniAudio.duration||0)-10&&!miniAudio.dataset.seekPendente)
+    miniAudio.currentTime=p.pos;
+   miniRender();
+  },{once:true});
+ }
+ miniAudio.playbackRate=MINI_SPEEDS[miniSpeedIdx];
+ return miniAudio;
+}
+function miniSeekTo(seg,tocar){
+ const au=miniEnsureAudio();if(!au)return;
+ const aplicar=()=>{au.currentTime=Math.min(au.duration||seg,Math.max(0,seg));
+  delete au.dataset.seekPendente;miniSave();miniRender();
+  if(tocar)au.play();};
+ if(au.duration)aplicar();
+ else{au.dataset.seekPendente="1";
+  au.addEventListener("loadedmetadata",aplicar,{once:true});}
+}
+function miniSeekBy(delta){
+ const au=miniAudioAtivo();
+ const base=(au&&au.src)?au.currentTime:((aulasProg[(miniTrack||{}).id]||{}).pos||0);
+ miniSeekTo(Math.max(0,base+delta),false);
+}
+function miniSeekRatio(r){
+ const dur=miniAudioAtivo().duration||(miniTrack||{}).duracaoSeg||0;
+ if(dur)miniSeekTo(r*dur,false);
+}
 function miniToggle(){
  if(!miniTrack)miniTrack=miniPick();if(!miniTrack)return;
  const a=miniTrack;
@@ -416,22 +561,30 @@ function miniToggle(){
   if(aulasAudio.paused)aulasAudio.play();else aulasAudio.pause();
   return;
  }
- if(aulasAudio&&!aulasAudio.paused)aulasAudio.pause();
- if(!miniAudio.src||!miniAudio.src.endsWith(a.mp3)){
-  miniAudio.src=a.mp3;
-  const p=aulasProg[a.id]||{};
-  miniAudio.addEventListener("loadedmetadata",()=>{
-   if(p.pos&&!p.done&&p.pos<(miniAudio.duration||0)-10)miniAudio.currentTime=p.pos;
-   miniRender();
-  },{once:true});
- }
- if(miniAudio.paused)miniAudio.play();else miniAudio.pause();
+ const au=miniEnsureAudio();if(!au)return;
+ if(au.paused)au.play();else au.pause();
 }
 $("#dgMiniPlay").addEventListener("click",e=>{
  miniToggle();if(e.detail>0)e.currentTarget.blur();
 });
-$("#dgMiniMain").addEventListener("click",()=>{showTab("aulas")});
+wireSlim(miniEl,$("#dgMiniMain"));
+wireSlimProgress($("#dgMiniProgress"),miniSeekRatio,miniSeekBy);
+$("#dgMiniBack").addEventListener("click",()=>miniSeekBy(-15));
+$("#dgMiniFwd").addEventListener("click",()=>miniSeekBy(15));
+$("#dgMiniSpeed").addEventListener("click",e=>{
+ miniSpeedIdx=(miniSpeedIdx+1)%MINI_SPEEDS.length;
+ const v=MINI_SPEEDS[miniSpeedIdx];
+ miniAudioAtivo().playbackRate=v;miniAudio.playbackRate=v;
+ e.currentTarget.textContent=String(v).replace(".",",")+"×";});
+$("#dgMiniMark").addEventListener("click",()=>{
+ if(!miniTrack)miniTrack=miniPick();if(!miniTrack)return;
+ const p=aulasProg[miniTrack.id]||{};p.done=!p.done;
+ if(p.done)p.pos=miniAudioAtivo().duration||miniTrack.duracaoSeg||p.pos||0;
+ aulasProg[miniTrack.id]=p;aulasSave();miniRender();aulasRender();});
+$("#dgMiniOpen").addEventListener("click",()=>{
+ setSlimExpanded(miniEl,$("#dgMiniMain"),false);showTab("aulas")});
 $("#dgMiniX").addEventListener("click",()=>{
+ setSlimExpanded(miniEl,$("#dgMiniMain"),false);
  miniDismissed=true;
  try{sessionStorage.setItem("dg:mini-dismissed","1")}catch(e){}
  miniRender();
@@ -465,7 +618,7 @@ const QS=window.DG_QUESTOES||[];
 addSection("questoes",`
  <p class="eyebrow">Questões reais das apostilas DG</p>
  <h1>Questões</h1>
- <p class="lead">${QS.length} questões reais. Gabarito só depois de responder.</p>
+ <p class="lead">${QS.length} questões reais.</p>
  <div class="dg-tools">
   <select class="dg-select" id="qConcurso" aria-label="Filtrar por concurso">
    <option value="">Todos os concursos</option>
@@ -559,7 +712,7 @@ const CARDS=[
 addSection("revisao",`
  <p class="eyebrow">Flashcards e lei seca</p>
  <h1>Revisão</h1>
- <p class="lead">Toque no cartão para virar e marque se sabia.</p>
+ <p class="lead">Toque no cartão para virar.</p>
  <div class="dg-tools">
   <select class="dg-select" id="rFiltro" aria-label="Filtrar cartões">
    <option value="">Todos os temas</option>
@@ -670,14 +823,14 @@ function enrichContinue(){
  const lines=[];
  if(best){
   const nome=best.title||("Bloco "+best.block);
-  lines.push(`<span>Último áudio: <b>${esc(nome)}</b>${best.pos?` · parou em ${Math.floor(best.pos/60)} min`:""}</span>`);
+  lines.push(`<span>Último: <b>${esc(nome)}</b>${best.pos?` · ${Math.floor(best.pos/60)} min`:""}</span>`);
   const titles=EP_TITLES[best.slug]||[];
   const nextIdx=titles.findIndex((t,i)=>!(best.eps[i+1]&&best.eps[i+1].done));
-  if(nextIdx>=0)lines.push(`<span>Próximo tema sugerido: <b>Bloco ${nextIdx+1} — ${esc(titles[nextIdx])}</b></span>`);
+  if(nextIdx>=0)lines.push(`<span>Próximo: <b>Bloco ${nextIdx+1} — ${esc(titles[nextIdx])}</b></span>`);
   const page=store.get("dg-pdf-page:"+(BOOKS[best.slug]||""));
-  if(page&&+page>1)lines.push(`<span>Apostila: você parou na <b>página ${esc(page)}</b> e ela reabre ali.</span>`);
+  if(page&&+page>1)lines.push(`<span>Apostila: <b>página ${esc(page)}</b></span>`);
  }else{
-  lines.push(`<span>Seu último áudio e a página da apostila aparecem aqui.</span>`);
+  lines.push(`<span>Seu progresso aparece aqui.</span>`);
  }
  const div=document.createElement("div");div.className="dg-continue-extra";
  div.innerHTML=lines.join("");box.appendChild(div);

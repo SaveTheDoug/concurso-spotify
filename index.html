@@ -209,7 +209,7 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
  .grid{grid-template-columns:repeat(3,1fr)} .cals{grid-template-columns:repeat(4,1fr)}
 }
 </style>
-<link rel="stylesheet" href="plataforma-extra.css?v=20261222i">
+<link rel="stylesheet" href="plataforma-extra.css?v=20261222j">
 </head>
 <body>
 
@@ -260,7 +260,6 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
   <h2>Lembretes e endereços de prova</h2>
   <div class="milestones" id="milestones"></div>
   <h2>Provas</h2>
-  <p class="hint">○ tracejado = ainda não inscrito.</p>
   <div id="examCards"></div>
   <h2>Onde o estudo rende mais</h2>
     <div class="matrix-wrap"><table class="matrix" id="matrix" aria-label="Matérias por concurso"></table></div>
@@ -268,8 +267,7 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
   <div class="cals" id="cals"></div>
   <div class="legend" id="legend"></div>
   <details class="links" id="videoLinks">
-   <summary>Videoaulas gratuitas — clique para abrir as playlists</summary>
-   <p class="hint">Até a Câmara: Português + Linguística. Depois, Matemática e Lógica servem para Jandira, CETESB e TJ-SP.</p>
+   <summary>Videoaulas gratuitas</summary>
    <h4>Português, base de todos</h4>
    <a href="https://www.youtube.com/watch?v=NZNHkq9q6Wg" target="_blank" rel="noopener">Português do Zero para Concursos + Questões, Professor Alê</a>
    <a href="https://loja.escoladeconcursados.com.br/produto/aulas-portugues.html" target="_blank" rel="noopener">Escola de Concursados, Português do Zero</a>
@@ -470,13 +468,12 @@ function card(e,kind){
  return `<article class="card ${e.inscrito?"":"nao"}">
   <div class="cover" style="background:${e.bg}">
    <div class="badge">${icon(kind==="book"?"book":e.icon)}</div><div></div>
-   <div><small>${kind==="book"?"Apostila DG Engenharia":"Podcast de estudo"}</small><b>${esc(e.n)}</b></div>
+   <div><small>${kind==="book"?"Apostila":"Podcast"}</small><b>${esc(e.n)}</b></div>
   </div>
-  <div class="org">${esc(e.org)}</div>
+  <div class="org"><span class="dot ${e.inscrito?"":"empty"}" style="${e.inscrito?"background:"+e.color:"color:"+e.color}" title="${e.inscrito?"Inscrito":"Não inscrito"}"></span>${esc(e.org)}</div>
   <h3>${esc(e.n)}</h3><p class="cargo">${esc(e.cargo)}</p>
   <div class="meta">
    <span class="pill ${ready?"ready":"soon"}">${ready?"Pronto":"Em breve"}</span>
-   <span class="pill">${e.inscrito?"Inscrito":"Não inscrito"}</span>
    <span class="pill count">Prova ${fmtFull(e.date)} · ${dayLab(n)}</span>
    <span class="pill">${esc(meta)}</span>
   </div>
@@ -494,7 +491,7 @@ function gridInto(id,list,kind){
 function stripCard(e){
  const n=daysTo(e.date);
  return `<button class="strip-card ${e.inscrito?"":"nao"} ${n>=0&&n<=7&&e.inscrito?"urgent":""}" data-exam="${e.slug}" aria-label="Ver ${esc(e.n)} no painel">
-  <span class="nm"><span class="dot ${e.inscrito?"":"empty"}" style="${e.inscrito?"background:"+e.color:"color:"+e.color}"></span>${esc(e.n)}${e.inscrito?"":" ○"}</span>
+  <span class="nm"><span class="dot ${e.inscrito?"":"empty"}" style="${e.inscrito?"background:"+e.color:"color:"+e.color}"></span>${esc(e.n)}</span>
   <span class="days">${n>=0?n:"—"}</span>
   <span class="dt">${n>=0?(n===1?"dia · amanhã":n===0?"é hoje":"dias"):"já foi"} · prova ${fmtDM(e.date)}</span>
  </button>`;
@@ -521,7 +518,7 @@ function examCard(e){
   <div class="meta">
    <span class="pill ${e.inscrito?"ready":"soon"}"><span class="dot ${e.inscrito?"":"empty"}" style="${e.inscrito?"background:#052e16":"color:var(--sand)"}"></span> ${e.inscrito?"Inscrito":"Não inscrito"}</span>
    <span class="pill">${esc(e.salary)}</span><span class="pill">${esc(e.banca)}</span>
-   <span class="pill">${esc(e.vagas)}</span><span class="pill">${esc(e.tip)}</span>
+   <span class="pill">${esc(e.vagas)}</span>
   </div>
   <div class="facts">
    <div class="fact"><b>Prova</b>${esc(e.provaLocal)}</div>
@@ -532,9 +529,9 @@ function examCard(e){
   ${e.note?`<details class="note"><summary>${esc(e.note[0])}</summary><p>${esc(e.note[1])}</p></details>`:""}
   ${weights}
   <div class="actions">
-   ${e.audio?`<a class="btn" href="${e.audio}">${icon("play","fill")} ${prog&&prog.pct>0?"Continuar áudio":"Ouvir playlist"}</a>`:""}
-   ${e.book?`<button type="button" class="btn soft" data-pdf="${e.book}" data-pdf-title="Apostila \u00b7 ${esc(e.n)}">${icon("book")} Abrir apostila</button>`:""}
-   ${!e.audio&&!e.book?`<span class="btn ghost">${icon("clock")} Áudio e apostila em preparação</span>`:""}
+   ${e.audio?`<a class="btn" href="${e.audio}">${icon("play","fill")} ${prog&&prog.pct>0?"Continuar":"Ouvir"}</a>`:""}
+   ${e.book?`<button type="button" class="btn soft" data-pdf="${e.book}" data-pdf-title="Apostila \u00b7 ${esc(e.n)}">${icon("book")} Apostila</button>`:""}
+   ${!e.audio&&!e.book?`<span class="btn ghost">${icon("clock")} Em preparação</span>`:""}
   </div>
  </article>`;
 }
@@ -552,19 +549,19 @@ function renderContinue(){
   <div class="progress" role="progressbar" aria-valuenow="${p.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso da playlist"><i style="width:${Math.max(p.pct,2)}%"></i></div>
   <div class="progress-lab"><span>${p.pct>0?p.doneMin+" de "+p.totalMin+" min ouvidos":"Nenhum episódio ouvido ainda neste navegador"}</span><span>${p.pct}%</span></div>
   <div class="actions">
-   <a class="btn" href="${e.audio}">${icon("play","fill")} ${p.pct>0?"Continuar de onde parei":"Ouvir agora"}</a>
-   ${e.book?`<button type="button" class="btn soft" data-pdf="${e.book}" data-pdf-title="Apostila \u00b7 ${esc(e.n)}">${icon("book")} Apostila \u00b7 ${esc((e.bookMeta||"").split("\u00b7")[0].trim())}</button>`:""}
-   ${next?`<button class="btn soft" data-go="concursos">${icon("calendar")} Próxima prova: ${esc(next.n)} em ${dayLab(daysTo(next.date))}</button>`:""}
+   <a class="btn" href="${e.audio}">${icon("play","fill")} ${p.pct>0?"Continuar":"Ouvir agora"}</a>
+   ${e.book?`<button type="button" class="btn soft" data-pdf="${e.book}" data-pdf-title="Apostila \u00b7 ${esc(e.n)}">${icon("book")} Apostila</button>`:""}
+   ${next?`<button class="btn soft" data-go="concursos">${icon("calendar")} Próxima: ${esc(next.n)} · ${dayLab(daysTo(next.date))}</button>`:""}
   </div></div>`;
 }
 function renderStats(){
  const ready=EXAMS.filter(e=>e.audio).length,books=EXAMS.filter(e=>e.book).length;
  const insc=EXAMS.filter(e=>e.inscrito).length;
  $("stats").innerHTML=`
-  <div class="stat"><b>${EXAMS.length}</b><span>concursos no painel</span></div>
+  <div class="stat"><b>${EXAMS.length}</b><span>concursos</span></div>
   <div class="stat"><b>${insc} inscritos</b><span>${EXAMS.length-insc} para decidir</span></div>
   <div class="stat"><b>${ready} playlist${ready===1?"":"s"}</b><span>${books} apostila${books===1?"":"s"} pronta${books===1?"":"s"}</span></div>
-  <div class="stat"><b>23h33</b><span>de áudio pronto em 6 concursos</span></div>`;
+  <div class="stat"><b>23h33</b><span>de áudio</span></div>`;
 }
 function renderConcursos(){
  const list=EXAMS.filter(e=>{
@@ -594,18 +591,17 @@ function renderConcursos(){
    for(let d=1;d<=days;d++){
      const k=`2027-${String(mi+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`,list2=ev[k];
      const isToday=new Date(2027,mi,d).getTime()===today.getTime();
-     if(list2){const e=list2[0],nao=list2.every(x=>!x.inscrito);
-       const ring=list2[1]?`box-shadow:0 0 0 2px var(--bg2),0 0 0 4px ${list2[1].color};`:"";
-       cells+=`<span class="d ${nao?"exam-nao":"exam-d"} ${isToday?"today":""}" title="${esc(list2.map(x=>x.n).join(", "))}"
-         style="${nao?`border:2.5px solid ${e.color};color:${e.color}`:`background:${e.color}`};${ring}">${d}</span>`;}
+     if(list2){const nao=list2.every(x=>!x.inscrito);
+       const dots=list2.map(x=>`<span class="cal-dot ${x.inscrito?"":"empty"}" style="${x.inscrito?"background:"+x.color:"color:"+x.color}"></span>`).join("");
+       cells+=`<span class="d ${nao?"exam-nao":"exam-d"} ${isToday?"today":""}" title="${esc(list2.map(x=>x.n+(x.inscrito?"":" (não inscrito)")).join(", "))}">${d}<span class="cal-dots">${dots}</span></span>`;}
      else cells+=`<span class="d ${isToday?"today":""}">${d}</span>`;
    }
    const listTxt=Object.keys(ev).filter(k=>+k.split("-")[1]===mi+1).sort()
-     .map(k=>`${k.split("-")[2]} · ${ev[k].map(x=>x.n+(x.inscrito?"":" ○")).join(", ")}`).join("<br>");
+     .map(k=>`${k.split("-")[2]} · ${ev[k].map(x=>x.n).join(", ")}`).join("<br>");
    return `<div class="cal"><h4>${nm} <span>2027</span></h4><div class="cal-grid">${cells}</div>
      <div class="list">${listTxt||"Sem prova neste mês."}</div></div>`}).join("");
  $("legend").innerHTML=EXAMS.slice().sort(byDate).map(e=>
-   `<span><span class="dot ${e.inscrito?"":"empty"}" style="${e.inscrito?"background:"+e.color:"color:"+e.color}"></span>${esc(e.n)}${e.inscrito?"":" (não inscrito)"}</span>`).join("");
+   `<span><span class="dot ${e.inscrito?"":"empty"}" style="${e.inscrito?"background:"+e.color:"color:"+e.color}"></span>${esc(e.n)}</span>`).join("");
 }
 function render(){
  renderContinue();renderStats();renderConcursos();
@@ -641,6 +637,6 @@ go((TABS.some(t=>t[0]===start)||["questoes","revisao","aulas"].includes(start))?
 </script>
 <script src="dados-questoes.js?v=20261222d"></script>
 <script src="dados-aulas.js?v=20261222d"></script>
-<script src="plataforma-extra.js?v=20261222i"></script>
+<script src="plataforma-extra.js?v=20261222j"></script>
 </body>
 </html>
