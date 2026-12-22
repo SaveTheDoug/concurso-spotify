@@ -909,3 +909,5 @@ body.dg-aulas-tocando .main{padding-bottom:calc(var(--nav-h,68px) + 96px + env(s
  .dg-slim-progress i{transition:none}
  .dg-slim-main:active,.dg-slim-play:active{transform:none}
 }
+/* Bolinha vazada: .empty genérico dava padding 26px e virava círculo gigante */
+.dot.empty,.cal-dot.empty{padding:0!important;margin:0!important}
