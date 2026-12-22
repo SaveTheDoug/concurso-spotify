@@ -192,6 +192,7 @@ const aulasSec=addSection("aulas",`
    <button type="button" class="btn soft" id="aulasSpeed" aria-label="Velocidade da aula">1×</button>
    <button type="button" class="btn soft" id="aulasMark">✓ Marcar ouvido</button>
    <a class="btn soft" id="aulasDl" href="#" download>⬇ Baixar MP3</a>
+   <button type="button" class="btn soft" id="aulasClose" aria-label="Fechar player">✕ Fechar</button>
   </div>
   <div class="dg-aulas-caps" id="aulasCaps"></div>
  </div>`);
@@ -243,6 +244,8 @@ function aulasRender(){
   <div class="stat"><b>${Math.floor((AULAS_DADOS.duracaoTotalSeg||0)/3600)}h${String(Math.floor(((AULAS_DADOS.duracaoTotalSeg||0)%3600)/60)).padStart(2,"0")}</b><span>de aula no total</span></div>`;
 }
 const aulasAudio=$("#aulasAudio");
+const aulasCloseBtn=$("#aulasClose");
+if(aulasCloseBtn)aulasCloseBtn.addEventListener("click",()=>{aulasSavePos();if(aulasAudio)aulasAudio.pause();$("#aulasPlayer").hidden=true;document.body.classList.remove("dg-aulas-tocando");aulasRender()});
 function aulasSyncPlay(){
  const playing=aulasAudio&&!aulasAudio.paused&&!aulasAudio.ended;
  const b=$("#aulasPlay");
