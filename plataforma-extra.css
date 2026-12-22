@@ -1323,38 +1323,41 @@ body.dg-pdf-open .player .dg-slim-chev{display:none}
 .dg-pdf-btn{padding:7px 12px;border-radius:999px;background:transparent;border:1px solid rgba(255,255,255,.14);color:rgba(243,239,227,.88);font-size:13px;font-weight:750;box-shadow:none;cursor:pointer;white-space:nowrap}
 @media(max-width:420px){.dg-player-sub{flex-wrap:wrap}}
 
-/* ===== Próximas provas padronizadas (Início e Concursos) =====
-   Antes: faixa rolando de lado, cards de largura fixa curta, logo larga
-   espremendo e nome cortado com reticências. Agora: grade de colunas
-   iguais (mesma largura e altura por linha), logo menor numa placa de
-   altura fixa, nome inteiro quebrando em até duas linhas reservadas e
-   dias/data legíveis. Celular 2 colunas, tablet 3, PC 5. */
-.strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
- overflow:visible;padding:12px 0 4px;align-items:stretch;scroll-snap-type:none}
-@media(min-width:640px){.strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(min-width:980px){.strip{grid-template-columns:repeat(5,minmax(0,1fr))}}
-.strip-card{flex:none;width:100%;height:100%;min-width:0;box-sizing:border-box;
+/* ===== Próximas provas (Início e Concursos) =====
+   Uma linha só, rolando de lado com barra discreta embaixo: os mais
+   longe aparecem puxando para a direita, sem virar várias linhas e
+   poluir a tela. Cards menores e padronizados (mesma largura e
+   altura), logo menor numa placa de altura fixa, nome inteiro
+   quebrando em até duas linhas reservadas, número de dias menor e
+   tranquilo, sem destaque exagerado. */
+.strip{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;overflow-y:hidden;
+ padding:10px 2px 8px;align-items:stretch;scroll-snap-type:x proximity;
+ scrollbar-width:thin;scrollbar-color:rgba(243,239,227,.28) transparent;
+ -webkit-overflow-scrolling:touch}
+.strip::-webkit-scrollbar{display:block;height:4px}
+.strip::-webkit-scrollbar-track{background:transparent}
+.strip::-webkit-scrollbar-thumb{background:rgba(243,239,227,.28);border-radius:999px}
+.strip-card{flex:0 0 132px;width:132px;height:142px;min-width:0;box-sizing:border-box;
  display:flex;flex-direction:column;align-items:flex-start;text-align:left;
- padding:12px;border-radius:14px;scroll-snap-align:none}
-.strip-logo-box{display:grid;place-items:center;width:100%;height:38px;
- background:rgba(252,251,247,.94);border-radius:9px;padding:5px 8px;
+ padding:10px;border-radius:12px;scroll-snap-align:start}
+.strip-logo-box{display:grid;place-items:center;width:100%;height:30px;
+ background:rgba(252,251,247,.94);border-radius:8px;padding:4px 6px;
  box-sizing:border-box;overflow:hidden}
-.strip-logo{height:auto;max-height:28px;width:auto;max-width:min(96px,100%);
+.strip-logo{height:auto;max-height:22px;width:auto;max-width:min(84px,100%);
  object-fit:contain;background:none;padding:0;margin:0;border-radius:0}
-.strip-card .nm{display:flex;align-items:flex-start;gap:7px;margin-top:10px;
- font-size:13.5px;line-height:1.25;font-weight:800;white-space:normal;
+.strip-card .nm{display:flex;align-items:flex-start;gap:6px;margin-top:8px;
+ font-size:12.5px;line-height:1.25;font-weight:800;white-space:normal;
  overflow:visible;text-overflow:clip;min-height:2.5em}
 .strip-card .nm .dot{flex:none;margin-top:4px}
 .strip-nome{overflow-wrap:break-word}
-.strip-card .days{font-size:32px;line-height:1.05;margin:6px 0 0;
- font-variant-numeric:tabular-nums}
-.strip-card .dt{font-size:12.5px;line-height:1.35;white-space:normal;
- overflow:visible;text-overflow:clip;margin-top:2px}
+.strip-card .days{font-size:22px;font-weight:750;letter-spacing:0;line-height:1.1;
+ margin:4px 0 0;font-variant-numeric:tabular-nums}
+.strip-card .dt{font-size:11.5px;line-height:1.35;white-space:normal;
+ overflow:visible;text-overflow:clip;margin-top:1px}
 @media(max-width:420px){
- .strip{gap:8px}
- .strip-card{padding:10px}
- .strip-card .nm{font-size:13px}
- .strip-card .days{font-size:28px}
+ .strip-card{flex-basis:118px;width:118px;height:136px;padding:9px}
+ .strip-card .nm{font-size:12px}
+ .strip-card .days{font-size:20px}
 }
 
 /* Mais aulas do tema: links externos oficiais no fim do card da aula */
