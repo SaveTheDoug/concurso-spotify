@@ -151,39 +151,186 @@ function addSection(id,html){
  const s=document.createElement("section");s.className="section";s.dataset.s=id;s.innerHTML=html;
  main.insertBefore(s,footer);return s;
 }
-/* Série Aulas: piloto entra aqui quando o MP3 estiver publicado.
-   Para publicar: suba o MP3 e acrescente o episódio em DG_AULAS abaixo. */
-const DG_AULAS=[
- // {titulo:"SP Águas · Aula 1 — ...",src:"audio-aulas/sp-aguas-aula-01.mp3",dur:"",desc:""}
-];
-addSection("aulas",`
- <p class="eyebrow">Nova série · aula longa de professor</p>
+/* Série Aulas longas: dados em dados-aulas.js (window.DG_AULAS_DADOS),
+   binários em aulas/<concurso>/. Player próprio da aba, progresso e ouvido
+   em localStorage (dg:aulas-progress), PDF no visualizador de ladinho
+   pelo data-pdf que o index já trata. Filtros próprios da aba, sem tocar
+   nos filtros de Áudios/Apostilas. */
+const AULAS_DADOS=window.DG_AULAS_DADOS||{grupos:[],totalAulas:0};
+const AULAS_FLAT=AULAS_DADOS.grupos.flatMap(g=>g.aulas.map(a=>({...a,concurso:g.nome,slug:g.slug})));
+const aulasSec=addSection("aulas",`
+ <p class="eyebrow">Aula longa de professor · série separada dos podcasts</p>
  <h1>Aulas</h1>
- <p class="lead">Série separada dos podcasts atuais, que continuam onde estão. Aqui cada episódio é uma aula
- construída, com começo, meio e fim: introdução do tema, aprofundamento em ordem, exemplos, questão real
- comentada, revisão e fechamento ligando com a próxima aula. Fontes de universidade pública, Embrapa, lei e
- material de concurso.</p>
- <div class="dg-aula-card">
-  <p class="eyebrow">Em produção</p>
-  <h3>As aulas longas estão sendo produzidas</h3>
-  <p>Uma aula por concurso, no formato novo. Nenhum arquivo desta série foi publicado ainda, então
-  não há botão quebrado nem promessa de data aqui: quando uma aula estiver pronta e testada, ela
-  aparece nesta aba. Até lá, os podcasts por bloco e as apostilas continuam valendo, sem nada apagado.</p>
-  ${DG_AULAS.length?DG_AULAS.map(a=>`<div class="dg-lei"><b>${esc(a.titulo)}</b> ${esc(a.dur||"")}
-    <p>${esc(a.desc||"")}</p><audio controls preload="metadata" src="${esc(a.src)}" style="width:100%"></audio>
-    <p><a href="${esc(a.src)}" download>⬇ Baixar para ouvir offline</a></p></div>`).join("")
-   :`<p><strong>Status:</strong> série em produção, ainda sem episódio publicado nesta aba.</p>`}
+ <p class="lead">${AULAS_DADOS.totalAulas} aulas construídas, uma por bloco do edital, com começo, meio e fim:
+ introdução, explicação em ordem, exemplo da área, questão real comentada e fechamento ligando com a próxima.
+ Cada aula tem o PDF de acompanhamento em paisagem para seguir junto e o roteiro completo.
+ Os podcasts por bloco continuam onde estão, sem nada apagado.</p>
+ <div class="dg-aulas-tools">
+  <input type="search" id="aulasBusca" class="dg-aulas-busca" placeholder="Buscar aula por tema…"
+   aria-label="Buscar aula por tema">
+  <div class="dg-aulas-chips" role="group" aria-label="Filtrar aulas por concurso">
+   <button type="button" class="chip on" data-aulas-filtro="" aria-pressed="true">Todos</button>
+   ${AULAS_DADOS.grupos.map(g=>`<button type="button" class="chip" data-aulas-filtro="${esc(g.slug)}"
+     aria-pressed="false">${esc(g.nome)} · ${g.aulas.length}</button>`).join("")}
+  </div>
  </div>
- <h2>Como a aula é montada</h2>
- <div class="dg-etapas">
-  ${[["Abertura","O tema da aula e por que ele cai na sua prova."],
-     ["Mapa","O caminho inteiro, para você saber onde está a cada parte."],
-     ["Explicação em ordem","Do simples para o difícil, sem pular etapa e sem termo solto."],
-     ["Exemplo da área","Um caso concreto de campo, órgão ou processo para fixar."],
-     ["Questão real comentada","Questão de prova de verdade, com fonte e gabarito conferido."],
-     ["Revisão e fechamento","O que guardar para a véspera e a ponte para a próxima aula."]]
-    .map((e,i)=>`<div class="dg-etapa"><span class="n">${i+1}</span><span><b>${e[0]}</b>${e[1]}</span></div>`).join("")}
+ <div class="dg-score" id="aulasScore"></div>
+ <div id="aulasLista"></div>
+ <p class="dg-aulas-vazio" id="aulasVazio" hidden>Nenhuma aula com esse tema neste filtro. Limpe a busca para ver a série inteira.</p>
+ <div class="dg-aulas-player" id="aulasPlayer" hidden>
+  <div class="dg-aulas-player-info">
+   <span class="dg-aulas-player-rotulo" id="aulasPlayerRotulo">Tocando agora</span>
+   <b id="aulasPlayerTitulo"></b>
+   <span class="dg-aulas-player-tempo" id="aulasPlayerTempo"></span>
+  </div>
+  <audio id="aulasAudio" preload="metadata"></audio>
+  <input type="range" id="aulasSeek" min="0" max="1000" value="0" aria-label="Posição da aula">
+  <div class="dg-aulas-controls">
+   <button type="button" class="btn soft" id="aulasBack" aria-label="Voltar 15 segundos">−15</button>
+   <button type="button" class="btn dg-aulas-play" id="aulasPlay" aria-pressed="false" aria-label="Ouvir aula">▶ Ouvir</button>
+   <button type="button" class="btn soft" id="aulasFwd" aria-label="Avançar 15 segundos">+15</button>
+   <button type="button" class="btn soft" id="aulasSpeed" aria-label="Velocidade da aula">1×</button>
+   <button type="button" class="btn soft" id="aulasMark">✓ Marcar ouvido</button>
+   <a class="btn soft" id="aulasDl" href="#" download>⬇ Baixar MP3</a>
+  </div>
+  <div class="dg-aulas-caps" id="aulasCaps"></div>
  </div>`);
+let aulasProg={};
+try{aulasProg=JSON.parse(store.get("dg:aulas-progress")||"{}")}catch(e){}
+const aulasSave=()=>store.set("dg:aulas-progress",JSON.stringify(aulasProg));
+let aulasFiltro="",aulasBusca="",aulasAtual=null;
+const fmtTempo=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+function aulasRender(){
+ const lista=$("#aulasLista");if(!lista)return;
+ const q=aulasBusca.trim().toLowerCase();
+ let visiveis=0;
+ lista.innerHTML=AULAS_DADOS.grupos
+  .filter(g=>!aulasFiltro||g.slug===aulasFiltro)
+  .map(g=>{
+   const rows=g.aulas.filter(a=>!q||(a.titulo+" "+a.tema).toLowerCase().includes(q));
+   visiveis+=rows.length;
+   if(!rows.length)return "";
+   const ouvidas=g.aulas.filter(a=>aulasProg[a.id]&&aulasProg[a.id].done).length;
+   return `<h2 class="dg-aulas-grupo">${esc(g.nome)}
+     <span>${g.aulas.length} aulas · ${ouvidas} ouvida${ouvidas===1?"":"s"}</span></h2>
+    <div class="dg-aulas-grid">${rows.map(a=>{
+     const p=aulasProg[a.id]||{};
+     const pct=p.done?100:(p.dur&&p.pos?Math.min(100,Math.round(p.pos/p.dur*100)):0);
+     return `<article class="dg-aula-item ${aulasAtual&&aulasAtual.id===a.id?"atual":""}" data-aula="${esc(a.id)}">
+      <div class="dg-aula-num" aria-hidden="true">${String(a.numero).padStart(2,"0")}</div>
+      <div class="dg-aula-corpo">
+       <h3>${esc(a.titulo)}</h3>
+       ${a.tema?`<p>${esc(a.tema)}</p>`:""}
+       <span class="dg-aula-meta">${esc(a.duracao)}${p.done?" · ✓ ouvido":pct?` · parou em ${fmtTempo(p.pos)} (${pct}%)`:""}</span>
+       <span class="dg-aula-barra" aria-hidden="true"><i style="width:${pct}%"></i></span>
+       <div class="dg-aula-acoes">
+        <button type="button" class="btn" data-aulas-play="${esc(a.id)}">▶ ${pct&&!p.done?"Continuar":"Ouvir"}</button>
+        <button type="button" class="btn soft" data-pdf="${esc(a.acompanhamento)}"
+         data-pdf-title="Acompanhamento · ${esc(g.nome)} · Aula ${a.numero}">Acompanhamento</button>
+        <button type="button" class="btn soft" data-pdf="${esc(a.roteiro)}"
+         data-pdf-title="Roteiro · ${esc(g.nome)} · Aula ${a.numero}${a.roteiroUnico?" (roteiro único da série)":""}">Roteiro${a.roteiroUnico?" da série":""}</button>
+        <button type="button" class="btn soft" data-aulas-mark="${esc(a.id)}"
+         aria-pressed="${p.done?"true":"false"}">${p.done?"✓ Ouvido":"Marcar ouvido"}</button>
+       </div>
+      </div></article>`}).join("")}</div>`}).join("");
+ $("#aulasVazio").hidden=visiveis>0;
+ const ouvidas=AULAS_FLAT.filter(a=>aulasProg[a.id]&&aulasProg[a.id].done).length;
+ const emAndamento=AULAS_FLAT.filter(a=>{const p=aulasProg[a.id];return p&&!p.done&&p.pos>30}).length;
+ $("#aulasScore").innerHTML=`
+  <div class="stat"><b>${AULAS_DADOS.totalAulas}</b><span>aulas na série</span></div>
+  <div class="stat"><b>${ouvidas}</b><span>ouvidas</span></div>
+  <div class="stat"><b>${emAndamento}</b><span>em andamento</span></div>
+  <div class="stat"><b>${Math.floor((AULAS_DADOS.duracaoTotalSeg||0)/3600)}h${String(Math.floor(((AULAS_DADOS.duracaoTotalSeg||0)%3600)/60)).padStart(2,"0")}</b><span>de aula no total</span></div>`;
+}
+const aulasAudio=$("#aulasAudio");
+function aulasSyncPlay(){
+ const playing=aulasAudio&&!aulasAudio.paused&&!aulasAudio.ended;
+ const b=$("#aulasPlay");
+ if(b){b.textContent=playing?"❚❚ Pausar":"▶ Ouvir";b.classList.toggle("is-playing",!!playing);
+  b.setAttribute("aria-pressed",playing?"true":"false");
+  b.setAttribute("aria-label",playing?"Pausar aula":"Ouvir aula")}
+}
+function aulasSavePos(){
+ if(!aulasAtual||!aulasAudio)return;
+ const p=aulasProg[aulasAtual.id]||{};
+ p.pos=aulasAudio.currentTime;p.dur=aulasAudio.duration||aulasAtual.duracaoSeg||p.dur||0;
+ p.at=Date.now();
+ if(p.dur&&p.pos>=p.dur-5)p.done=true;
+ aulasProg[aulasAtual.id]=p;aulasSave();
+}
+function aulasPlay(id){
+ const a=AULAS_FLAT.find(x=>x.id===id);if(!a||!aulasAudio)return;
+ if(aulasAtual&&aulasAtual.id===id&&aulasAudio.src){
+  if(aulasAudio.paused)aulasAudio.play();else aulasAudio.pause();return;
+ }
+ aulasSavePos();
+ aulasAtual=a;
+ aulasAudio.src=a.mp3;
+ const p=aulasProg[a.id]||{};
+ aulasAudio.addEventListener("loadedmetadata",()=>{
+  if(p.pos&&!p.done&&p.pos<(aulasAudio.duration||0)-10)aulasAudio.currentTime=p.pos;
+ },{once:true});
+ $("#aulasPlayer").hidden=false;
+ document.body.classList.add("dg-aulas-tocando");
+ $("#aulasPlayerTitulo").textContent=`${a.concurso} · Aula ${String(a.numero).padStart(2,"0")} — ${a.titulo}`;
+ $("#aulasPlayerRotulo").textContent=p.pos&&!p.done?"Continuando de onde parou":"Tocando agora";
+ $("#aulasDl").href=a.mp3;
+ $("#aulasMark").textContent=p.done?"✓ Ouvido — desmarcar":"✓ Marcar ouvido";
+ const caps=(a.capitulos||[]).filter(c=>c.titulo);
+ $("#aulasCaps").innerHTML=caps.length?`<h3>Capítulos da aula</h3>`+caps.map(c=>{
+  const m=/(\d+):(\d{2})/.exec(c.tempo||"");
+  const seg=m?+m[1]*60+ +m[2]:null;
+  return `<button type="button" class="dg-cap" ${seg===null?"disabled":""} data-aulas-cap="${seg??""}">
+   <span style="flex:1">${esc(c.titulo)}</span><span>${esc(c.tempo||"")}</span></button>`}).join(""):"";
+ $$("#aulasCaps [data-aulas-cap]").forEach(b=>b.onclick=()=>{
+  if(b.dataset.aulasCap!==""){aulasAudio.currentTime=+b.dataset.aulasCap;aulasAudio.play()}});
+ aulasAudio.play();
+ aulasRender();
+}
+if(aulasAudio){
+ aulasSec.addEventListener("click",e=>{
+  const play=e.target.closest("[data-aulas-play]");
+  if(play){aulasPlay(play.dataset.aulasPlay);return}
+  const mark=e.target.closest("[data-aulas-mark]");
+  if(mark){const id=mark.dataset.aulasMark;const p=aulasProg[id]||{};
+   p.done=!p.done;if(p.done&&aulasAtual&&aulasAtual.id===id)p.pos=aulasAudio.duration||p.pos||0;
+   aulasProg[id]=p;aulasSave();
+   if(aulasAtual&&aulasAtual.id===id)$("#aulasMark").textContent=p.done?"✓ Ouvido — desmarcar":"✓ Marcar ouvido";
+   aulasRender()}
+ });
+ $$("[data-aulas-filtro]").forEach(b=>b.onclick=()=>{
+  aulasFiltro=b.dataset.aulasFiltro;
+  $$("[data-aulas-filtro]").forEach(x=>{const on=x===b;x.classList.toggle("on",on);
+   x.setAttribute("aria-pressed",on?"true":"false")});
+  aulasRender()});
+ $("#aulasBusca").addEventListener("input",e=>{aulasBusca=e.target.value;aulasRender()});
+ $("#aulasPlay").onclick=e=>{if(aulasAtual)aulasPlay(aulasAtual.id);if(e.detail>0)e.currentTarget.blur()};
+ $("#aulasBack").onclick=()=>{aulasAudio.currentTime=Math.max(0,aulasAudio.currentTime-15)};
+ $("#aulasFwd").onclick=()=>{aulasAudio.currentTime=Math.min(aulasAudio.duration||0,aulasAudio.currentTime+15)};
+ const speeds=[1,1.25,1.5,1.75,2,0.75];let speedIdx=0;
+ $("#aulasSpeed").onclick=e=>{speedIdx=(speedIdx+1)%speeds.length;
+  aulasAudio.playbackRate=speeds[speedIdx];
+  e.currentTarget.textContent=String(speeds[speedIdx]).replace(".",",")+"×"};
+ $("#aulasMark").onclick=()=>{if(!aulasAtual)return;
+  const p=aulasProg[aulasAtual.id]||{};p.done=!p.done;
+  if(p.done)p.pos=aulasAudio.duration||p.pos||0;
+  aulasProg[aulasAtual.id]=p;aulasSave();
+  $("#aulasMark").textContent=p.done?"✓ Ouvido — desmarcar":"✓ Marcar ouvido";aulasRender()};
+ const seek=$("#aulasSeek");let seeking=false;
+ seek.addEventListener("input",()=>{seeking=true;
+  if(aulasAudio.duration)$("#aulasPlayerTempo").textContent=
+   fmtTempo(seek.value/1000*aulasAudio.duration)+" de "+fmtTempo(aulasAudio.duration)});
+ seek.addEventListener("change",()=>{if(aulasAudio.duration)
+  aulasAudio.currentTime=seek.value/1000*aulasAudio.duration;seeking=false;aulasSavePos()});
+ let lastSave=0;
+ aulasAudio.addEventListener("timeupdate",()=>{
+  if(!seeking&&aulasAudio.duration)seek.value=Math.round(aulasAudio.currentTime/aulasAudio.duration*1000);
+  $("#aulasPlayerTempo").textContent=fmtTempo(aulasAudio.currentTime)+" de "+fmtTempo(aulasAudio.duration|| (aulasAtual||{}).duracaoSeg);
+  if(Date.now()-lastSave>5000){lastSave=Date.now();aulasSavePos()}});
+ ["play","pause","ended"].forEach(ev=>aulasAudio.addEventListener(ev,()=>{
+  aulasSyncPlay();aulasSavePos();if(ev!=="play")aulasRender()}));
+ aulasRender();
+}
 
 /* Questões reais */
 const QS=window.DG_QUESTOES||[];

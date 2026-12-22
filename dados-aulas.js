@@ -1,0 +1,2209 @@
+/* Plataforma DG Concursos — série Aulas longas (57 aulas, 6 concursos).
+   Gerado a partir dos manifests em ~/workspace/your_files/aulas-longas/.
+   Caminhos relativos à raiz do site: aulas/<concurso>/<arquivo>.
+   Publicar só depois que os binários estiverem no repo (ver UPLOAD-BINARIOS.md). */
+window.DG_AULAS_DADOS={
+ "totalAulas": 57,
+ "duracaoTotalSeg": 159630,
+ "grupos": [
+  {
+   "slug": "sp-aguas",
+   "nome": "SP Águas",
+   "aulas": [
+    {
+     "id": "sp-aguas-01",
+     "numero": 1,
+     "titulo": "Da Bacia à Decisão (piloto)",
+     "tema": "Específicos — plano de bacia, enquadramento, outorga, cobrança e fiscalização",
+     "duracao": "62:30",
+     "duracaoSeg": 3750,
+     "mp3": "aulas/sp-aguas/sp-aguas-aula-piloto-longa-da-bacia-a-decisao.mp3",
+     "roteiro": "aulas/sp-aguas/roteiro-sp-aguas-aula-piloto-longa.pdf",
+     "acompanhamento": "aulas/sp-aguas/acompanhamento-sp-aguas-aula-piloto-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Abertura e mapa da aula",
+       "tempo": "00:00"
+      },
+      {
+       "titulo": "A bacia como unidade de gestão",
+       "tempo": "02:50"
+      },
+      {
+       "titulo": "A bacia física: chuva, solo, mata ciliar e aquífero",
+       "tempo": "06:40"
+      },
+      {
+       "titulo": "Quem decide: dominialidade e órgãos",
+       "tempo": "15:50"
+      },
+      {
+       "titulo": "Plano de bacia e enquadramento",
+       "tempo": "18:30"
+      },
+      {
+       "titulo": "Outorga: a conta do saldo",
+       "tempo": "22:10"
+      },
+      {
+       "titulo": "Cobrança e fiscalização",
+       "tempo": "28:35"
+      },
+      {
+       "titulo": "Qualidade, monitoramento e clima",
+       "tempo": "32:30"
+      },
+      {
+       "titulo": "São Paulo: UGRHI, FEHIDRO e manancial",
+       "tempo": "40:10"
+      },
+      {
+       "titulo": "Conflito, alocação negociada e pegadinhas",
+       "tempo": "44:50"
+      },
+      {
+       "titulo": "Saneamento, PSA e síntese",
+       "tempo": "50:50"
+      },
+      {
+       "titulo": "Questão real, revisão e fechamento",
+       "tempo": "57:00"
+      }
+     ]
+    },
+    {
+     "id": "sp-aguas-02",
+     "numero": 2,
+     "titulo": "Pensamento Analítico, Dados e Digital",
+     "tema": "Conhecimentos gerais — pensamento analítico/dados e transformação digital",
+     "duracao": "45:08",
+     "duracaoSeg": 2708,
+     "mp3": "aulas/sp-aguas/sp-aguas-aula02-pensamento-analitico-dados-digital.mp3",
+     "roteiro": "aulas/sp-aguas/roteiro-sp-aguas-aula02-pensamento-analitico-dados-digital.pdf",
+     "acompanhamento": "aulas/sp-aguas/acompanhamento-sp-aguas-aula02-pensamento-analitico-dados-digital-paisagem.pdf",
+     "capitulos": []
+    },
+    {
+     "id": "sp-aguas-03",
+     "numero": 3,
+     "titulo": "Estado, Direito Administrativo e Regulação",
+     "tema": "Conhecimentos gerais — gestão/regulação/legislação e Estado/Direito Administrativo/ética",
+     "duracao": "43:08",
+     "duracaoSeg": 2588,
+     "mp3": "aulas/sp-aguas/sp-aguas-aula03-estado-direito-administrativo-regulacao.mp3",
+     "roteiro": "aulas/sp-aguas/roteiro-sp-aguas-aula03-estado-direito-administrativo-regulacao.pdf",
+     "acompanhamento": "aulas/sp-aguas/acompanhamento-sp-aguas-aula03-estado-direito-administrativo-regulacao-paisagem.pdf",
+     "capitulos": []
+    },
+    {
+     "id": "sp-aguas-04",
+     "numero": 4,
+     "titulo": "Política e Governança Ambiental em SP",
+     "tema": "Conhecimentos específicos — política/governança ambiental no Estado de São Paulo",
+     "duracao": "63:31",
+     "duracaoSeg": 3811,
+     "mp3": "aulas/sp-aguas/sp-aguas-aula04-politica-governanca-ambiental-sp.mp3",
+     "roteiro": "aulas/sp-aguas/roteiro-sp-aguas-aula04-politica-governanca-ambiental-sp.pdf",
+     "acompanhamento": "aulas/sp-aguas/acompanhamento-sp-aguas-aula04-politica-governanca-ambiental-sp-paisagem.pdf",
+     "capitulos": []
+    },
+    {
+     "id": "sp-aguas-05",
+     "numero": 5,
+     "titulo": "Águas, Ecossistemas e Gestão de Bacias",
+     "tema": "Conhecimentos específicos — águas/ecossistemas/gestão integrada de bacias (aprofundado)",
+     "duracao": "57:59",
+     "duracaoSeg": 3479,
+     "mp3": "aulas/sp-aguas/sp-aguas-aula05-aguas-ecossistemas-gestao-bacias.mp3",
+     "roteiro": "aulas/sp-aguas/roteiro-sp-aguas-aula05-aguas-ecossistemas-gestao-bacias.pdf",
+     "acompanhamento": "aulas/sp-aguas/acompanhamento-sp-aguas-aula05-aguas-ecossistemas-gestao-bacias-paisagem.pdf",
+     "capitulos": []
+    },
+    {
+     "id": "sp-aguas-06",
+     "numero": 6,
+     "titulo": "Geoprocessamento e Sensoriamento Remoto",
+     "tema": "Conhecimentos específicos — geoprocessamento e sensoriamento remoto",
+     "duracao": "60:04",
+     "duracaoSeg": 3604,
+     "mp3": "aulas/sp-aguas/sp-aguas-aula06-geoprocessamento-sensoriamento-remoto.mp3",
+     "roteiro": "aulas/sp-aguas/roteiro-sp-aguas-aula06-geoprocessamento-sensoriamento-remoto.pdf",
+     "acompanhamento": "aulas/sp-aguas/acompanhamento-sp-aguas-aula06-geoprocessamento-sensoriamento-remoto-paisagem.pdf",
+     "capitulos": []
+    },
+    {
+     "id": "sp-aguas-07",
+     "numero": 7,
+     "titulo": "Qualidade Ambiental, Poluição e Infrações",
+     "tema": "Conhecimentos específicos — qualidade ambiental, poluição e infrações",
+     "duracao": "63:59",
+     "duracaoSeg": 3839,
+     "mp3": "aulas/sp-aguas/sp-aguas-aula07-qualidade-poluicao-infracoes.mp3",
+     "roteiro": "aulas/sp-aguas/roteiro-sp-aguas-aula07-qualidade-poluicao-infracoes.pdf",
+     "acompanhamento": "aulas/sp-aguas/acompanhamento-sp-aguas-aula07-qualidade-poluicao-infracoes-paisagem.pdf",
+     "capitulos": []
+    },
+    {
+     "id": "sp-aguas-08",
+     "numero": 8,
+     "titulo": "Hidrologia e Mudanças Climáticas",
+     "tema": "Conhecimentos específicos — hidrologia e mudanças climáticas",
+     "duracao": "61:58",
+     "duracaoSeg": 3718,
+     "mp3": "aulas/sp-aguas/sp-aguas-aula08-hidrologia-mudancas-climaticas.mp3",
+     "roteiro": "aulas/sp-aguas/roteiro-sp-aguas-aula08-hidrologia-mudancas-climaticas.pdf",
+     "acompanhamento": "aulas/sp-aguas/acompanhamento-sp-aguas-aula08-hidrologia-mudancas-climaticas-paisagem.pdf",
+     "capitulos": []
+    },
+    {
+     "id": "sp-aguas-09",
+     "numero": 9,
+     "titulo": "Discursiva, Estratégia FGV e Títulos",
+     "tema": "Discursiva da ênfase (2 questões × 40 linhas, 20 pts cada) + estratégia + títulos",
+     "duracao": "38:27",
+     "duracaoSeg": 2307,
+     "mp3": "aulas/sp-aguas/sp-aguas-aula09-discursiva-estrategia-titulos.mp3",
+     "roteiro": "aulas/sp-aguas/roteiro-sp-aguas-aula09-discursiva-estrategia-titulos.pdf",
+     "acompanhamento": "aulas/sp-aguas/acompanhamento-sp-aguas-aula09-discursiva-estrategia-titulos-paisagem.pdf",
+     "capitulos": []
+    }
+   ]
+  },
+  {
+   "slug": "camara",
+   "nome": "Câmara dos Deputados",
+   "aulas": [
+    {
+     "id": "camara-01",
+     "numero": 1,
+     "titulo": "Língua Portuguesa",
+     "tema": "Compreensão, coesão, morfossintaxe, concordância, regência, crase e reescrita",
+     "duracao": "51:10",
+     "duracaoSeg": 3070,
+     "mp3": "aulas/camara/01-lingua-portuguesa.mp3",
+     "roteiro": "aulas/camara/roteiro-camara-aula-01-lingua-portuguesa.pdf",
+     "acompanhamento": "aulas/camara/acompanhamento-camara-aula-01-lingua-portuguesa-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Abertura e mapa da aula",
+       "tempo": "00:00"
+      },
+      {
+       "titulo": "Compreensão e interpretação de texto",
+       "tempo": "04:06"
+      },
+      {
+       "titulo": "Coesão textual",
+       "tempo": "13:20"
+      },
+      {
+       "titulo": "Morfossintaxe do período e pontuação",
+       "tempo": "21:53"
+      },
+      {
+       "titulo": "Concordância, regência, crase e colocação pronominal",
+       "tempo": "29:05"
+      },
+      {
+       "titulo": "Significação, reescrita e formalidade",
+       "tempo": "36:33"
+      },
+      {
+       "titulo": "Itens reais do Cebraspe comentados",
+       "tempo": "41:40"
+      }
+     ]
+    },
+    {
+     "id": "camara-02",
+     "numero": 2,
+     "titulo": "Língua Inglesa",
+     "tema": "Leitura estratégica, conectores, tempos verbais, modais, referência e modalização",
+     "duracao": "45:28",
+     "duracaoSeg": 2728,
+     "mp3": "aulas/camara/02-lingua-inglesa.mp3",
+     "roteiro": "aulas/camara/roteiro-camara-aula-02-lingua-inglesa.pdf",
+     "acompanhamento": "aulas/camara/acompanhamento-camara-aula-02-lingua-inglesa-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Abertura e mapa da aula",
+       "tempo": "00:00"
+      },
+      {
+       "titulo": "Estratégia de leitura em inglês",
+       "tempo": "03:05"
+      },
+      {
+       "titulo": "Conectores e organização do argumento",
+       "tempo": "08:04"
+      },
+      {
+       "titulo": "Tempos verbais, voz passiva e modais",
+       "tempo": "13:24"
+      },
+      {
+       "titulo": "Referência, orações relativas e quantificadores",
+       "tempo": "19:51"
+      },
+      {
+       "titulo": "Vocabulário institucional e modalização",
+       "tempo": "25:36"
+      },
+      {
+       "titulo": "Leitura guiada de texto institucional",
+       "tempo": "31:12"
+      },
+      {
+       "titulo": "Itens reais do Cebraspe comentados",
+       "tempo": "38:29"
+      }
+     ]
+    },
+    {
+     "id": "camara-03",
+     "numero": 3,
+     "titulo": "Direito Administrativo",
+     "tema": "Princípios, organização, ato administrativo, Lei 8.112, improbidade, licitações, LAI e LGPD",
+     "duracao": "49:46",
+     "duracaoSeg": 2986,
+     "mp3": "aulas/camara/03-direito-administrativo.mp3",
+     "roteiro": "aulas/camara/roteiro-camara-aula-03-direito-administrativo.pdf",
+     "acompanhamento": "aulas/camara/acompanhamento-camara-aula-03-direito-administrativo-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Abertura e mapa da aula",
+       "tempo": "00:00"
+      },
+      {
+       "titulo": "Estado, governo, Administração e princípios",
+       "tempo": "03:37"
+      },
+      {
+       "titulo": "Organização administrativa",
+       "tempo": "07:59"
+      },
+      {
+       "titulo": "Ato administrativo e poderes administrativos",
+       "tempo": "11:48"
+      },
+      {
+       "titulo": "Agentes públicos e processo administrativo",
+       "tempo": "20:31"
+      },
+      {
+       "titulo": "Responsabilidade do Estado, improbidade e governança",
+       "tempo": "26:57"
+      },
+      {
+       "titulo": "Licitações, acesso à informação e proteção de dados",
+       "tempo": "32:36"
+      },
+      {
+       "titulo": "Serviços públicos e bens públicos",
+       "tempo": "38:55"
+      },
+      {
+       "titulo": "Itens reais do Cebraspe comentados",
+       "tempo": "42:25"
+      }
+     ]
+    },
+    {
+     "id": "camara-04",
+     "numero": 4,
+     "titulo": "Constitucional e Regimento",
+     "tema": "Constituição, direitos, Poder Legislativo, RICD e Regimento Comum",
+     "duracao": "45:14",
+     "duracaoSeg": 2714,
+     "mp3": "aulas/camara/04-constitucional-e-regimento.mp3",
+     "roteiro": "aulas/camara/roteiro-camara-aula-04-constitucional-regimento.pdf",
+     "acompanhamento": "aulas/camara/acompanhamento-camara-aula-04-constitucional-regimento-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Abertura e mapa da aula",
+       "tempo": "00:00"
+      },
+      {
+       "titulo": "Constituição, supremacia e controle",
+       "tempo": "02:11"
+      },
+      {
+       "titulo": "Direitos fundamentais, sociais, nacionalidade e direitos políticos",
+       "tempo": "08:52"
+      },
+      {
+       "titulo": "Organização do Estado e Poder Legislativo",
+       "tempo": "15:32"
+      },
+      {
+       "titulo": "Poderes Executivo e Judiciário, fiscalização e ordem social",
+       "tempo": "22:00"
+      },
+      {
+       "titulo": "Regimento Interno da Câmara",
+       "tempo": "30:02"
+      },
+      {
+       "titulo": "Itens reais do Cebraspe comentados",
+       "tempo": "38:06"
+      }
+     ]
+    },
+    {
+     "id": "camara-05",
+     "numero": 5,
+     "titulo": "Tecnologia da Informação e Dados",
+     "tema": "Office 365, colaboração, segurança, backup, IA, dados e visualização",
+     "duracao": "46:38",
+     "duracaoSeg": 2798,
+     "mp3": "aulas/camara/05-tecnologia-da-informacao-e-dados.mp3",
+     "roteiro": "aulas/camara/roteiro-camara-aula-05-ti-dados.pdf",
+     "acompanhamento": "aulas/camara/acompanhamento-camara-aula-05-ti-dados-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Abertura e mapa da aula",
+       "tempo": "00:00"
+      },
+      {
+       "titulo": "Ferramentas de escritório em uso profissional",
+       "tempo": "02:23"
+      },
+      {
+       "titulo": "Colaboração, internet e governança documental",
+       "tempo": "06:47"
+      },
+      {
+       "titulo": "Segurança da informação e backup",
+       "tempo": "11:23"
+      },
+      {
+       "titulo": "Inteligência artificial, prompts e ética digital",
+       "tempo": "16:56"
+      },
+      {
+       "titulo": "Dados, métricas e visualização responsável",
+       "tempo": "20:57"
+      },
+      {
+       "titulo": "Governo digital, assinatura eletrônica e acessibilidade",
+       "tempo": "34:37"
+      },
+      {
+       "titulo": "Itens reais do Cebraspe comentados",
+       "tempo": "40:45"
+      }
+     ]
+    },
+    {
+     "id": "camara-06",
+     "numero": 6,
+     "titulo": "Linguística",
+     "tema": "Signo, discurso, gêneros, variação, funções, lógica e técnica legislativa",
+     "duracao": "45:40",
+     "duracaoSeg": 2740,
+     "mp3": "aulas/camara/06-linguistica.mp3",
+     "roteiro": "aulas/camara/roteiro-camara-aula-06-linguistica.pdf",
+     "acompanhamento": "aulas/camara/acompanhamento-camara-aula-06-linguistica-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Abertura e mapa da aula",
+       "tempo": "00:00"
+      },
+      {
+       "titulo": "Signo, linguagem, língua e fala",
+       "tempo": "02:28"
+      },
+      {
+       "titulo": "Abordagens da linguística",
+       "tempo": "07:41"
+      },
+      {
+       "titulo": "Enunciação, discurso e retórica parlamentar",
+       "tempo": "15:36"
+      },
+      {
+       "titulo": "Gêneros, retextualização e variação",
+       "tempo": "20:02"
+      },
+      {
+       "titulo": "Funções da linguagem, redação oficial, lógica e técnica legislativa",
+       "tempo": "24:58"
+      },
+      {
+       "titulo": "Pragmática e atos de fala",
+       "tempo": "34:04"
+      },
+      {
+       "titulo": "Itens reais do Cebraspe comentados",
+       "tempo": "39:11"
+      }
+     ]
+    },
+    {
+     "id": "camara-07",
+     "numero": 7,
+     "titulo": "Fala, Transcrição e IA",
+     "tema": "ASR, WER, diarização, ferramentas, degravação, LGPD e segurança",
+     "duracao": "44:01",
+     "duracaoSeg": 2641,
+     "mp3": "aulas/camara/07-fala-transcricao-e-ia.mp3",
+     "roteiro": "aulas/camara/roteiro-camara-aula-07-fala-transcricao-ia.pdf",
+     "acompanhamento": "aulas/camara/acompanhamento-camara-aula-07-fala-transcricao-ia-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Abertura e mapa da aula",
+       "tempo": "00:00"
+      },
+      {
+       "titulo": "Reconhecimento automático de fala",
+       "tempo": "02:28"
+      },
+      {
+       "titulo": "Métricas, diarização e pontuação automática",
+       "tempo": "06:07"
+      },
+      {
+       "titulo": "Ferramentas e serviços do edital",
+       "tempo": "09:49"
+      },
+      {
+       "titulo": "Degravação e revisão humana",
+       "tempo": "15:39"
+      },
+      {
+       "titulo": "Inteligência artificial no Parlamento",
+       "tempo": "19:33"
+      },
+      {
+       "titulo": "Proteção de dados, ética e segurança do fluxo de áudio",
+       "tempo": "23:44"
+      },
+      {
+       "titulo": "Itens reais do Cebraspe comentados",
+       "tempo": "37:52"
+      }
+     ]
+    },
+    {
+     "id": "camara-08",
+     "numero": 8,
+     "titulo": "Processo Legislativo",
+     "tema": "Tramitação, comissões, votação, espécies normativas, veto e Regimento Comum",
+     "duracao": "44:46",
+     "duracaoSeg": 2686,
+     "mp3": "aulas/camara/08-processo-legislativo.mp3",
+     "roteiro": "aulas/camara/roteiro-camara-aula-08-processo-legislativo.pdf",
+     "acompanhamento": "aulas/camara/acompanhamento-camara-aula-08-processo-legislativo-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Abertura e mapa da aula",
+       "tempo": "00:00"
+      },
+      {
+       "titulo": "Procedimento legislativo e regimes de tramitação",
+       "tempo": "02:28"
+      },
+      {
+       "titulo": "Comissões, relatoria e emendas",
+       "tempo": "06:16"
+      },
+      {
+       "titulo": "Discussão, votação e quóruns",
+       "tempo": "10:17"
+      },
+      {
+       "titulo": "Espécies normativas e medida provisória",
+       "tempo": "13:02"
+      },
+      {
+       "titulo": "Iniciativa, emendas e revisão entre Casas",
+       "tempo": "16:53"
+      },
+      {
+       "titulo": "Sanção, veto e Regimento Comum",
+       "tempo": "19:45"
+      },
+      {
+       "titulo": "Itens reais do Cebraspe comentados",
+       "tempo": "39:32"
+      }
+     ]
+    },
+    {
+     "id": "camara-09",
+     "numero": 9,
+     "titulo": "Ciência Política",
+     "tema": "Regimes, representação, coalizão, eleições, partidos e Estado brasileiro",
+     "duracao": "42:12",
+     "duracaoSeg": 2532,
+     "mp3": "aulas/camara/09-ciencia-politica.mp3",
+     "roteiro": "aulas/camara/roteiro-camara-aula-09-ciencia-politica.pdf",
+     "acompanhamento": "aulas/camara/acompanhamento-camara-aula-09-ciencia-politica-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Abertura e mapa da aula",
+       "tempo": "00:00"
+      },
+      {
+       "titulo": "Regimes políticos e democracia",
+       "tempo": "02:11"
+      },
+      {
+       "titulo": "Estado, governo e sistemas de governo",
+       "tempo": "04:52"
+      },
+      {
+       "titulo": "Representação política",
+       "tempo": "07:41"
+      },
+      {
+       "titulo": "Poderes e presidencialismo de coalizão",
+       "tempo": "10:18"
+      },
+      {
+       "titulo": "Sistemas eleitorais",
+       "tempo": "14:02"
+      },
+      {
+       "titulo": "Partidos políticos e fragmentação",
+       "tempo": "17:04"
+      },
+      {
+       "titulo": "Estado brasileiro, voto e temas contemporâneos",
+       "tempo": "19:56"
+      },
+      {
+       "titulo": "Itens reais do Cebraspe comentados",
+       "tempo": "36:53"
+      }
+     ]
+    },
+    {
+     "id": "camara-10",
+     "numero": 10,
+     "titulo": "Discursiva e Estratégia",
+     "tema": "Mínimos, desconto por erro, discursiva de 20 linhas e peça de 50 linhas",
+     "duracao": "41:32",
+     "duracaoSeg": 2492,
+     "mp3": "aulas/camara/10-discursiva-e-estrategia.mp3",
+     "roteiro": "aulas/camara/roteiro-camara-aula-10-discursiva-estrategia.pdf",
+     "acompanhamento": "aulas/camara/acompanhamento-camara-aula-10-discursiva-estrategia-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Abertura e mapa da aula",
+       "tempo": "00:00"
+      },
+      {
+       "titulo": "Formato da prova e mínimos",
+       "tempo": "02:33"
+      },
+      {
+       "titulo": "Estratégia de marcação e tempo",
+       "tempo": "06:07"
+      },
+      {
+       "titulo": "Fórmula da discursiva e erro de língua",
+       "tempo": "10:05"
+      },
+      {
+       "titulo": "Questão discursiva de vinte linhas",
+       "tempo": "12:41"
+      },
+      {
+       "titulo": "Peça técnica de cinquenta linhas",
+       "tempo": "16:05"
+      },
+      {
+       "titulo": "Modelos comentados de resposta",
+       "tempo": "19:29"
+      },
+      {
+       "titulo": "Erros frequentes que custam classificação",
+       "tempo": "26:54"
+      },
+      {
+       "titulo": "Revisão final e fechamento da série",
+       "tempo": "35:37"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "ipa-sp",
+   "nome": "IPA-SP",
+   "aulas": [
+    {
+     "id": "ipa-sp-01",
+     "numero": 1,
+     "titulo": "Vegetação de São Paulo, degradação e fragmentação",
+     "tema": "Vegetação paulista, condicionantes, degradação, fragmentação e corredores (Programa Básico)",
+     "duracao": "55:24",
+     "duracaoSeg": 3324,
+     "mp3": "aulas/ipa-sp/01-ipa-sp-vegetacao-de-sao-paulo-degradacao-e-fragmentacao.mp3",
+     "roteiro": "aulas/ipa-sp/roteiro-ipa-sp-aulas-longas.pdf",
+     "acompanhamento": "aulas/ipa-sp/acompanhamento-ipa-sp-aula-01-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Abertura e mapa da aula",
+       "tempo": "00:00"
+      },
+      {
+       "titulo": "Como ler a vegetação",
+       "tempo": "03:35"
+      },
+      {
+       "titulo": "Florestas paulistas: da costa ao interior",
+       "tempo": "09:00"
+      },
+      {
+       "titulo": "Cerrado paulista em mosaico",
+       "tempo": "17:47"
+      },
+      {
+       "titulo": "Restinga, manguezal, várzea e altitude",
+       "tempo": "22:42"
+      },
+      {
+       "titulo": "Degradação: perda de atributos",
+       "tempo": "29:38"
+      },
+      {
+       "titulo": "Fragmentação, borda e corredores",
+       "tempo": "33:13"
+      },
+      {
+       "titulo": "Vetores por bioma e clima",
+       "tempo": "36:34"
+      },
+      {
+       "titulo": "Questões reais comentadas",
+       "tempo": "45:34"
+      },
+      {
+       "titulo": "Revisão e próxima aula",
+       "tempo": "51:29"
+      }
+     ],
+     "roteiroUnico": true
+    },
+    {
+     "id": "ipa-sp-02",
+     "numero": 2,
+     "titulo": "Ecologia da restauração, sucessão e serviços",
+     "tema": "Biogeografia de ilhas, sucessão, interações, ecologia vegetal, solo e serviços ecossistêmicos (Programa Básico)",
+     "duracao": "46:58",
+     "duracaoSeg": 2818,
+     "mp3": "aulas/ipa-sp/02-ipa-sp-ecologia-da-restauracao-sucessao-e-servicos.mp3",
+     "roteiro": "aulas/ipa-sp/roteiro-ipa-sp-aulas-longas.pdf",
+     "acompanhamento": "aulas/ipa-sp/acompanhamento-ipa-sp-aula-02-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Abertura e mapa da aula",
+       "tempo": "00:00"
+      },
+      {
+       "titulo": "Biogeografia de ilhas e fragmentos",
+       "tempo": "03:12"
+      },
+      {
+       "titulo": "Sucessão ecológica e seus modelos",
+       "tempo": "06:40"
+      },
+      {
+       "titulo": "Interações: dispersão, competição, facilitação",
+       "tempo": "11:31"
+      },
+      {
+       "titulo": "Ecologia vegetal e traços funcionais",
+       "tempo": "14:41"
+      },
+      {
+       "titulo": "Solo, água e retroalimentação",
+       "tempo": "20:09"
+      },
+      {
+       "titulo": "Serviços ecossistêmicos e PSA",
+       "tempo": "22:12"
+      },
+      {
+       "titulo": "Defaunação e diversidade funcional",
+       "tempo": "27:20"
+      },
+      {
+       "titulo": "Questões reais comentadas",
+       "tempo": "37:03"
+      },
+      {
+       "titulo": "Revisão e próxima aula",
+       "tempo": "43:10"
+      }
+     ],
+     "roteiroUnico": true
+    },
+    {
+     "id": "ipa-sp-03",
+     "numero": 3,
+     "titulo": "Legislação ambiental da restauração",
+     "tema": "APP, reserva legal, CAR/PRA, SNUC, crimes ambientais, fogo e Resolução SMA 32/2014 (Programa Básico)",
+     "duracao": "45:20",
+     "duracaoSeg": 2720,
+     "mp3": "aulas/ipa-sp/03-ipa-sp-legislacao-ambiental-da-restauracao.mp3",
+     "roteiro": "aulas/ipa-sp/roteiro-ipa-sp-aulas-longas.pdf",
+     "acompanhamento": "aulas/ipa-sp/acompanhamento-ipa-sp-aula-03-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Abertura e mapa da aula",
+       "tempo": "00:00"
+      },
+      {
+       "titulo": "Mapa das normas: cada lei, sua função",
+       "tempo": "03:06"
+      },
+      {
+       "titulo": "APP: definição e larguras",
+       "tempo": "07:13"
+      },
+      {
+       "titulo": "Reserva legal, CAR e PRA",
+       "tempo": "12:42"
+      },
+      {
+       "titulo": "SNUC: grupos e categorias",
+       "tempo": "17:22"
+      },
+      {
+       "titulo": "Crimes ambientais e reparação",
+       "tempo": "22:13"
+      },
+      {
+       "titulo": "Fogo manejado e SMA 32/2014",
+       "tempo": "25:44"
+      },
+      {
+       "titulo": "PRAD, TAC, compensação e licenciamento",
+       "tempo": "28:54"
+      },
+      {
+       "titulo": "Questões reais comentadas",
+       "tempo": "35:46"
+      },
+      {
+       "titulo": "Revisão e próxima aula",
+       "tempo": "41:17"
+      }
+     ],
+     "roteiroUnico": true
+    },
+    {
+     "id": "ipa-sp-04",
+     "numero": 4,
+     "titulo": "Conceitos, metas, indicadores e monitoramento",
+     "tema": "Conceitos, referência, metas, indicadores, monitoramento e manejo adaptativo (Programa Avançado)",
+     "duracao": "45:57",
+     "duracaoSeg": 2757,
+     "mp3": "aulas/ipa-sp/04-ipa-sp-conceitos-metas-indicadores-e-monitoramento.mp3",
+     "roteiro": "aulas/ipa-sp/roteiro-ipa-sp-aulas-longas.pdf",
+     "acompanhamento": "aulas/ipa-sp/acompanhamento-ipa-sp-aula-04-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Abertura e mapa da aula",
+       "tempo": "00:00"
+      },
+      {
+       "titulo": "Ciência, prática e referência",
+       "tempo": "03:06"
+      },
+      {
+       "titulo": "Revegetação a restauração",
+       "tempo": "06:13"
+      },
+      {
+       "titulo": "Metas com número, prazo e método",
+       "tempo": "08:19"
+      },
+      {
+       "titulo": "Indicadores: composição, estrutura, função",
+       "tempo": "11:26"
+      },
+      {
+       "titulo": "Desenho de monitoramento",
+       "tempo": "14:25"
+      },
+      {
+       "titulo": "Manejo adaptativo e grupos",
+       "tempo": "17:43"
+      },
+      {
+       "titulo": "Trajetória, custo e priorização",
+       "tempo": "20:45"
+      },
+      {
+       "titulo": "Questões reais comentadas",
+       "tempo": "37:28"
+      },
+      {
+       "titulo": "Revisão e próxima aula",
+       "tempo": "42:55"
+      }
+     ],
+     "roteiroUnico": true
+    },
+    {
+     "id": "ipa-sp-05",
+     "numero": 5,
+     "titulo": "Técnicas de restauração pelo diagnóstico",
+     "tema": "Diagnóstico, condução, plantio, adensamento, enriquecimento, nucleação, semeadura direta e invasoras (Programa Avançado)",
+     "duracao": "45:36",
+     "duracaoSeg": 2736,
+     "mp3": "aulas/ipa-sp/05-ipa-sp-tecnicas-de-restauracao-pelo-diagnostico.mp3",
+     "roteiro": "aulas/ipa-sp/roteiro-ipa-sp-aulas-longas.pdf",
+     "acompanhamento": "aulas/ipa-sp/acompanhamento-ipa-sp-aula-05-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Abertura e mapa da aula",
+       "tempo": "00:00"
+      },
+      {
+       "titulo": "Diagnóstico do potencial de regeneração",
+       "tempo": "03:24"
+      },
+      {
+       "titulo": "Condução da regeneração",
+       "tempo": "06:51"
+      },
+      {
+       "titulo": "Plantio, adensamento e enriquecimento",
+       "tempo": "09:49"
+      },
+      {
+       "titulo": "Nucleação, semeadura e transposição",
+       "tempo": "12:58"
+      },
+      {
+       "titulo": "Invasoras, fogo, solo e água",
+       "tempo": "16:30"
+      },
+      {
+       "titulo": "Combinações por cenário paulista",
+       "tempo": "19:54"
+      },
+      {
+       "titulo": "Manutenção e calendário",
+       "tempo": "22:09"
+      },
+      {
+       "titulo": "Questões reais comentadas",
+       "tempo": "36:14"
+      },
+      {
+       "titulo": "Revisão e próxima aula",
+       "tempo": "42:19"
+      }
+     ],
+     "roteiroUnico": true
+    },
+    {
+     "id": "ipa-sp-06",
+     "numero": 6,
+     "titulo": "Espécies, sementes, viveiros e pesquisa",
+     "tema": "Espécies nativas, procedência, sementes, viveiros, coleções e pesquisa científica (Programa Avançado)",
+     "duracao": "44:46",
+     "duracaoSeg": 2686,
+     "mp3": "aulas/ipa-sp/06-ipa-sp-especies-sementes-viveiros-e-pesquisa.mp3",
+     "roteiro": "aulas/ipa-sp/roteiro-ipa-sp-aulas-longas.pdf",
+     "acompanhamento": "aulas/ipa-sp/acompanhamento-ipa-sp-aula-06-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Abertura e mapa da aula",
+       "tempo": "00:00"
+      },
+      {
+       "titulo": "Escolha de espécies pelo sítio",
+       "tempo": "03:19"
+      },
+      {
+       "titulo": "Procedência e diversidade genética",
+       "tempo": "06:22"
+      },
+      {
+       "titulo": "Tecnologia de sementes",
+       "tempo": "08:01"
+      },
+      {
+       "titulo": "Viveiro e qualidade da muda",
+       "tempo": "09:46"
+      },
+      {
+       "titulo": "Ameaçadas e coleções do Jardim Botânico",
+       "tempo": "11:34"
+      },
+      {
+       "titulo": "Pesquisa científica em restauração",
+       "tempo": "13:05"
+      },
+      {
+       "titulo": "Projeto que aprende com o monitoramento",
+       "tempo": "16:12"
+      },
+      {
+       "titulo": "Questões reais comentadas",
+       "tempo": "35:43"
+      },
+      {
+       "titulo": "Revisão e próxima aula",
+       "tempo": "41:36"
+      }
+     ],
+     "roteiroUnico": true
+    },
+    {
+     "id": "ipa-sp-07",
+     "numero": 7,
+     "titulo": "Conhecimentos gerais nos pesos do edital",
+     "tema": "Interpretação de texto (5), administração pública (5) e informática (5), nos pesos do edital",
+     "duracao": "45:16",
+     "duracaoSeg": 2716,
+     "mp3": "aulas/ipa-sp/07-ipa-sp-conhecimentos-gerais-interpretacao-administracao-informatica.mp3",
+     "roteiro": "aulas/ipa-sp/roteiro-ipa-sp-aulas-longas.pdf",
+     "acompanhamento": "aulas/ipa-sp/acompanhamento-ipa-sp-aula-07-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Abertura e mapa da aula",
+       "tempo": "00:00"
+      },
+      {
+       "titulo": "Interpretação: superfície e inferência",
+       "tempo": "03:01"
+      },
+      {
+       "titulo": "Conectivos, coesão e distratores",
+       "tempo": "04:31"
+      },
+      {
+       "titulo": "Princípios e direitos políticos",
+       "tempo": "09:32"
+      },
+      {
+       "titulo": "Acesso à informação, estatuto e ética",
+       "tempo": "12:54"
+      },
+      {
+       "titulo": "Windows, arquivos e extensões",
+       "tempo": "16:22"
+      },
+      {
+       "titulo": "Word, Excel e PowerPoint",
+       "tempo": "17:56"
+      },
+      {
+       "titulo": "Correio, internet e colaboração",
+       "tempo": "20:12"
+      },
+      {
+       "titulo": "Questões reais comentadas",
+       "tempo": "34:29"
+      },
+      {
+       "titulo": "Revisão e próxima aula",
+       "tempo": "41:38"
+      }
+     ],
+     "roteiroUnico": true
+    },
+    {
+     "id": "ipa-sp-08",
+     "numero": 8,
+     "titulo": "Prova dissertativa do Programa Avançado",
+     "tema": "Dissertativa do Programa Avançado (3 questões): esqueleto, três comandos e modelos comentados",
+     "duracao": "44:37",
+     "duracaoSeg": 2677,
+     "mp3": "aulas/ipa-sp/08-ipa-sp-prova-dissertativa-programa-avancado.mp3",
+     "roteiro": "aulas/ipa-sp/roteiro-ipa-sp-aulas-longas.pdf",
+     "acompanhamento": "aulas/ipa-sp/acompanhamento-ipa-sp-aula-08-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Abertura e mapa da aula",
+       "tempo": "00:00"
+      },
+      {
+       "titulo": "O que o examinador procura",
+       "tempo": "03:04"
+      },
+      {
+       "titulo": "Esqueleto reutilizável de resposta",
+       "tempo": "06:12"
+      },
+      {
+       "titulo": "Comando de conceitos: modelo",
+       "tempo": "08:01"
+      },
+      {
+       "titulo": "Comando de projeto: modelo completo",
+       "tempo": "10:00"
+      },
+      {
+       "titulo": "Monitoramento e cerrado: modelos",
+       "tempo": "12:35"
+      },
+      {
+       "titulo": "Tempo, plano e revisão",
+       "tempo": "15:59"
+      },
+      {
+       "titulo": "Questão real e treino",
+       "tempo": "36:43"
+      },
+      {
+       "titulo": "Revisão da série e estudo até a prova",
+       "tempo": "40:52"
+      }
+     ],
+     "roteiroUnico": true
+    }
+   ]
+  },
+  {
+   "slug": "jandira",
+   "nome": "Jandira",
+   "aulas": [
+    {
+     "id": "jandira-01",
+     "numero": 1,
+     "titulo": "Português I — interpretação, classes de palavras, pontuação e concordância",
+     "tema": "",
+     "duracao": "48:07",
+     "duracaoSeg": 2887,
+     "mp3": "aulas/jandira/01-portugues-1-interpretacao-classes-pontuacao-concordancia.mp3",
+     "roteiro": "aulas/jandira/roteiro-jandira-aula-01-portugues-1-interpretacao-classes-pontuacao-concordancia.pdf",
+     "acompanhamento": "aulas/jandira/acompanhamento-jandira-aula-01-portugues-1-interpretacao-classes-pontuacao-concordancia-paisagem.pdf",
+     "capitulos": []
+    },
+    {
+     "id": "jandira-02",
+     "numero": 2,
+     "titulo": "Português II — regência, pronome e crase",
+     "tema": "",
+     "duracao": "44:07",
+     "duracaoSeg": 2647,
+     "mp3": "aulas/jandira/02-portugues-2-regencia-pronome-crase.mp3",
+     "roteiro": "aulas/jandira/roteiro-jandira-aula-02-portugues-2-regencia-pronome-crase.pdf",
+     "acompanhamento": "aulas/jandira/acompanhamento-jandira-aula-02-portugues-2-regencia-pronome-crase-paisagem.pdf",
+     "capitulos": []
+    },
+    {
+     "id": "jandira-03",
+     "numero": 3,
+     "titulo": "Matemática I — frações, MMC, MDC, porcentagem e regra de três",
+     "tema": "",
+     "duracao": "40:32",
+     "duracaoSeg": 2432,
+     "mp3": "aulas/jandira/03-matematica-1-fracoes-mmc-mdc-porcentagem-razao.mp3",
+     "roteiro": "aulas/jandira/roteiro-jandira-aula-03-matematica-1-fracoes-mmc-mdc-porcentagem-razao.pdf",
+     "acompanhamento": "aulas/jandira/acompanhamento-jandira-aula-03-matematica-1-fracoes-mmc-mdc-porcentagem-razao-paisagem.pdf",
+     "capitulos": []
+    },
+    {
+     "id": "jandira-04",
+     "numero": 4,
+     "titulo": "Matemática II — equações, medidas, média e geometria",
+     "tema": "",
+     "duracao": "37:58",
+     "duracaoSeg": 2278,
+     "mp3": "aulas/jandira/04-matematica-2-equacoes-medidas-media-geometria.mp3",
+     "roteiro": "aulas/jandira/roteiro-jandira-aula-04-matematica-2-equacoes-medidas-media-geometria.pdf",
+     "acompanhamento": "aulas/jandira/acompanhamento-jandira-aula-04-matematica-2-equacoes-medidas-media-geometria-paisagem.pdf",
+     "capitulos": []
+    },
+    {
+     "id": "jandira-05",
+     "numero": 5,
+     "titulo": "Informática — Windows, Word, Excel e colaboração",
+     "tema": "",
+     "duracao": "44:10",
+     "duracaoSeg": 2650,
+     "mp3": "aulas/jandira/05-informatica-windows-word-excel-colaboracao.mp3",
+     "roteiro": "aulas/jandira/roteiro-jandira-aula-05-informatica-windows-word-excel-colaboracao.pdf",
+     "acompanhamento": "aulas/jandira/acompanhamento-jandira-aula-05-informatica-windows-word-excel-colaboracao-paisagem.pdf",
+     "capitulos": []
+    },
+    {
+     "id": "jandira-06",
+     "numero": 6,
+     "titulo": "Específicos I — ecologia, fisionomias, taxonomia e clima",
+     "tema": "",
+     "duracao": "45:19",
+     "duracaoSeg": 2719,
+     "mp3": "aulas/jandira/06-especificos-1-ecologia-fisionomias-taxonomia-clima.mp3",
+     "roteiro": "aulas/jandira/roteiro-jandira-aula-06-especificos-1-ecologia-fisionomias-taxonomia-clima.pdf",
+     "acompanhamento": "aulas/jandira/acompanhamento-jandira-aula-06-especificos-1-ecologia-fisionomias-taxonomia-clima-paisagem.pdf",
+     "capitulos": []
+    },
+    {
+     "id": "jandira-07",
+     "numero": 7,
+     "titulo": "Específicos II — solos, geotecnologias, inventário e topografia",
+     "tema": "",
+     "duracao": "41:29",
+     "duracaoSeg": 2489,
+     "mp3": "aulas/jandira/07-especificos-2-solos-geotecnologias-inventario-topografia.mp3",
+     "roteiro": "aulas/jandira/roteiro-jandira-aula-07-especificos-2-solos-geotecnologias-inventario-topografia.pdf",
+     "acompanhamento": "aulas/jandira/acompanhamento-jandira-aula-07-especificos-2-solos-geotecnologias-inventario-topografia-paisagem.pdf",
+     "capitulos": []
+    },
+    {
+     "id": "jandira-08",
+     "numero": 8,
+     "titulo": "Específicos III — plantios, viveiros, arborização, poda e risco",
+     "tema": "",
+     "duracao": "42:37",
+     "duracaoSeg": 2557,
+     "mp3": "aulas/jandira/08-especificos-3-plantios-viveiros-arborizacao-poda-risco.mp3",
+     "roteiro": "aulas/jandira/roteiro-jandira-aula-08-especificos-3-plantios-viveiros-arborizacao-poda-risco.pdf",
+     "acompanhamento": "aulas/jandira/acompanhamento-jandira-aula-08-especificos-3-plantios-viveiros-arborizacao-poda-risco-paisagem.pdf",
+     "capitulos": []
+    },
+    {
+     "id": "jandira-09",
+     "numero": 9,
+     "titulo": "Específicos IV — solo e água, restauração, impactos e hidrologia",
+     "tema": "",
+     "duracao": "43:28",
+     "duracaoSeg": 2608,
+     "mp3": "aulas/jandira/09-especificos-4-solo-agua-restauracao-impactos-hidrologia.mp3",
+     "roteiro": "aulas/jandira/roteiro-jandira-aula-09-especificos-4-solo-agua-restauracao-impactos-hidrologia.pdf",
+     "acompanhamento": "aulas/jandira/acompanhamento-jandira-aula-09-especificos-4-solo-agua-restauracao-impactos-hidrologia-paisagem.pdf",
+     "capitulos": []
+    },
+    {
+     "id": "jandira-10",
+     "numero": 10,
+     "titulo": "Específicos V — legislação, licenciamento municipal e São Paulo",
+     "tema": "",
+     "duracao": "55:38",
+     "duracaoSeg": 3338,
+     "mp3": "aulas/jandira/10-especificos-5-legislacao-licenciamento-municipal-sp.mp3",
+     "roteiro": "aulas/jandira/roteiro-jandira-aula-10-especificos-5-legislacao-licenciamento-municipal-sp.pdf",
+     "acompanhamento": "aulas/jandira/acompanhamento-jandira-aula-10-especificos-5-legislacao-licenciamento-municipal-sp-paisagem.pdf",
+     "capitulos": []
+    }
+   ]
+  },
+  {
+   "slug": "cetesb",
+   "nome": "CETESB",
+   "aulas": [
+    {
+     "id": "cetesb-01",
+     "numero": 1,
+     "titulo": "Licenciamento Ambiental, Avaliação de Impacto, Fiscalização e Legislação",
+     "tema": "Constituição e PNMA, SISNAMA, competência para licenciar, LP, LI e LO, EIA e RIMA, audiência pública, compensação, fiscalização, infrações, crimes e responsabilidade ambiental, com a legislação federal e paulista.",
+     "duracao": "53:15",
+     "duracaoSeg": 3195,
+     "mp3": "aulas/cetesb/01-licenciamento-avaliacao-impacto-fiscalizacao-legislacao.mp3",
+     "roteiro": "aulas/cetesb/01-licenciamento-avaliacao-impacto-fiscalizacao-legislacao-roteiro.pdf",
+     "acompanhamento": "aulas/cetesb/acompanhamento-cetesb-aula-01-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Abertura e mapa da aula",
+       "tempo": "00:00"
+      },
+      {
+       "titulo": "O sistema que sustenta tudo: Constituição, PNMA e SISNAMA",
+       "tempo": "02:54"
+      },
+      {
+       "titulo": "Competência para licenciar: lei complementar 140/2011",
+       "tempo": "06:55"
+      },
+      {
+       "titulo": "Licenciamento ambiental: conceito, etapas e licenças",
+       "tempo": "09:22"
+      },
+      {
+       "titulo": "Avaliação de Impacto Ambiental e EIA/RIMA",
+       "tempo": "11:51"
+      },
+      {
+       "titulo": "Impactos de infraestrutura e medidas",
+       "tempo": "15:45"
+      },
+      {
+       "titulo": "Infrações, crimes e responsabilidade",
+       "tempo": "18:07"
+      },
+      {
+       "titulo": "Legislação do capítulo em uma tabela",
+       "tempo": "20:06"
+      },
+      {
+       "titulo": "Fechamento do conteúdo",
+       "tempo": "21:17"
+      },
+      {
+       "titulo": "Aprofundamento com caso prático",
+       "tempo": "21:53"
+      },
+      {
+       "titulo": "Questões reais comentadas",
+       "tempo": "37:17"
+      },
+      {
+       "titulo": "Treino rotulado comentado",
+       "tempo": "47:27"
+      },
+      {
+       "titulo": "Revisão guiada e fechamento",
+       "tempo": "52:02"
+      }
+     ]
+    },
+    {
+     "id": "cetesb-02",
+     "numero": 2,
+     "titulo": "Flora, Fauna, APP, Reserva Legal e Recuperação de Áreas Degradadas",
+     "tema": "Ecologia aplicada, Mata Atlântica e Cerrado paulistas, estágios de regeneração, APP, reserva legal, CAR e PRA, supressão e compensação, restauração ecológica, fauna e pagamento por serviços ambientais.",
+     "duracao": "53:49",
+     "duracaoSeg": 3229,
+     "mp3": "aulas/cetesb/02-flora-fauna-app-reserva-legal-recuperacao.mp3",
+     "roteiro": "aulas/cetesb/02-flora-fauna-app-reserva-legal-recuperacao-roteiro.pdf",
+     "acompanhamento": "aulas/cetesb/acompanhamento-cetesb-aula-02-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Abertura e mapa da aula",
+       "tempo": "00:00"
+      },
+      {
+       "titulo": "Ecologia que a prova usa",
+       "tempo": "02:55"
+      },
+      {
+       "titulo": "Biomas paulistas: Mata Atlântica e Cerrado",
+       "tempo": "05:39"
+      },
+      {
+       "titulo": "APP: função, delimitação e intervenção",
+       "tempo": "08:28"
+      },
+      {
+       "titulo": "Reserva Legal, CAR, PRA e regularização",
+       "tempo": "11:40"
+      },
+      {
+       "titulo": "Supressão, compensação, reposição e restauração",
+       "tempo": "15:41"
+      },
+      {
+       "titulo": "Fauna, levantamento de campo e mitigação",
+       "tempo": "18:31"
+      },
+      {
+       "titulo": "Pagamento por serviços ambientais",
+       "tempo": "20:52"
+      },
+      {
+       "titulo": "Fechamento do conteúdo",
+       "tempo": "21:56"
+      },
+      {
+       "titulo": "Aprofundamento com caso prático",
+       "tempo": "22:34"
+      },
+      {
+       "titulo": "Questões reais comentadas",
+       "tempo": "34:30"
+      },
+      {
+       "titulo": "Treino rotulado comentado",
+       "tempo": "48:57"
+      },
+      {
+       "titulo": "Revisão guiada e fechamento",
+       "tempo": "52:33"
+      }
+     ]
+    },
+    {
+     "id": "cetesb-03",
+     "numero": 3,
+     "titulo": "Resíduos Sólidos, Água, Efluentes e Saneamento de Menor Porte",
+     "tema": "Hierarquia da Política Nacional de Resíduos Sólidos, classificação e destinação, logística reversa, recursos hídricos, outorga e enquadramento, qualidade da água, padrões de lançamento, ecotoxicologia e a NBR 17076/2024.",
+     "duracao": "49:43",
+     "duracaoSeg": 2983,
+     "mp3": "aulas/cetesb/03-residuos-agua-efluentes-saneamento-nbr17076.mp3",
+     "roteiro": "aulas/cetesb/03-residuos-agua-efluentes-saneamento-nbr17076-roteiro.pdf",
+     "acompanhamento": "aulas/cetesb/acompanhamento-cetesb-aula-03-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Abertura e mapa da aula",
+       "tempo": "00:00"
+      },
+      {
+       "titulo": "Resíduos sólidos: conceito, classificação e hierarquia",
+       "tempo": "02:57"
+      },
+      {
+       "titulo": "Gestão, plano, coleta, tratamento e destinação",
+       "tempo": "05:13"
+      },
+      {
+       "titulo": "Logística reversa e responsabilidade compartilhada",
+       "tempo": "07:25"
+      },
+      {
+       "titulo": "Recursos hídricos: política, outorga e enquadramento",
+       "tempo": "09:45"
+      },
+      {
+       "titulo": "Qualidade da água, efluente e ecotoxicologia",
+       "tempo": "12:42"
+      },
+      {
+       "titulo": "Água, esgoto e êne bê érre dezessete mil e setenta e seis, de dois mil e vinte e quatro",
+       "tempo": "15:51"
+      },
+      {
+       "titulo": "Fechamento do conteúdo",
+       "tempo": "18:29"
+      },
+      {
+       "titulo": "Aprofundamento com caso prático",
+       "tempo": "19:06"
+      },
+      {
+       "titulo": "Questões reais comentadas",
+       "tempo": "34:46"
+      },
+      {
+       "titulo": "Treino rotulado comentado",
+       "tempo": "44:53"
+      },
+      {
+       "titulo": "Revisão guiada e fechamento",
+       "tempo": "48:31"
+      }
+     ]
+    },
+    {
+     "id": "cetesb-04",
+     "numero": 4,
+     "titulo": "Poluição do Ar, Clima, Risco Tecnológico e Solos Contaminados",
+     "tema": "Emissões e qualidade do ar, poluentes e efeitos na saúde, gases de efeito estufa, mitigação e adaptação, prevenção da poluição, análise de risco tecnológico e gerenciamento de áreas contaminadas.",
+     "duracao": "46:42",
+     "duracaoSeg": 2802,
+     "mp3": "aulas/cetesb/04-poluicao-ar-clima-risco-solo-contaminado.mp3",
+     "roteiro": "aulas/cetesb/04-poluicao-ar-clima-risco-solo-contaminado-roteiro.pdf",
+     "acompanhamento": "aulas/cetesb/acompanhamento-cetesb-aula-04-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Abertura e mapa da aula",
+       "tempo": "00:00"
+      },
+      {
+       "titulo": "Emissões atmosféricas: poluente, fonte e controle",
+       "tempo": "02:56"
+      },
+      {
+       "titulo": "Mudanças climáticas, gases e política",
+       "tempo": "05:30"
+      },
+      {
+       "titulo": "Prevenção da poluição e produção mais limpa",
+       "tempo": "07:29"
+      },
+      {
+       "titulo": "Risco de acidente de origem tecnológica e pê quatro ponto duzentos e sessenta e um",
+       "tempo": "08:39"
+      },
+      {
+       "titulo": "Solos e águas subterrâneas contaminados",
+       "tempo": "10:48"
+      },
+      {
+       "titulo": "Solo, erosão e recuperação de área degradada",
+       "tempo": "13:19"
+      },
+      {
+       "titulo": "Fechamento do conteúdo",
+       "tempo": "14:57"
+      },
+      {
+       "titulo": "Aprofundamento com caso prático",
+       "tempo": "15:32"
+      },
+      {
+       "titulo": "Questões reais comentadas",
+       "tempo": "29:39"
+      },
+      {
+       "titulo": "Treino rotulado comentado",
+       "tempo": "36:07"
+      },
+      {
+       "titulo": "Revisão guiada e fechamento",
+       "tempo": "45:32"
+      }
+     ]
+    },
+    {
+     "id": "cetesb-05",
+     "numero": 5,
+     "titulo": "Planejamento Territorial, Geoprocessamento e Sensoriamento Remoto",
+     "tema": "Planejamento e zoneamento ecológico-econômico, sistemas de informações geográficas, dados vetoriais e matriciais, SIRGAS2000 e projeções, sensoriamento remoto, NDVI, resoluções e gestão socioambiental.",
+     "duracao": "45:17",
+     "duracaoSeg": 2717,
+     "mp3": "aulas/cetesb/05-planejamento-geoprocessamento-sensoriamento.mp3",
+     "roteiro": "aulas/cetesb/05-planejamento-geoprocessamento-sensoriamento-roteiro.pdf",
+     "acompanhamento": "aulas/cetesb/acompanhamento-cetesb-aula-05-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Abertura e mapa da aula",
+       "tempo": "00:00"
+      },
+      {
+       "titulo": "Planejamento ambiental e territorial",
+       "tempo": "02:48"
+      },
+      {
+       "titulo": "sig: conceito, dado vetorial e raster",
+       "tempo": "04:44"
+      },
+      {
+       "titulo": "Geodésia, coordenadas, projeção e escala",
+       "tempo": "06:36"
+      },
+      {
+       "titulo": "Sensoriamento remoto, índice e classificação",
+       "tempo": "08:44"
+      },
+      {
+       "titulo": "Análise espacial aplicada à CETESB",
+       "tempo": "10:50"
+      },
+      {
+       "titulo": "Gestão socioambiental, sociedade e conflito",
+       "tempo": "12:42"
+      },
+      {
+       "titulo": "Fechamento do conteúdo",
+       "tempo": "14:47"
+      },
+      {
+       "titulo": "Aprofundamento com caso prático",
+       "tempo": "15:16"
+      },
+      {
+       "titulo": "Questões reais comentadas",
+       "tempo": "28:47"
+      },
+      {
+       "titulo": "Treino rotulado comentado",
+       "tempo": "35:19"
+      },
+      {
+       "titulo": "Revisão guiada e fechamento",
+       "tempo": "44:04"
+      }
+     ]
+    },
+    {
+     "id": "cetesb-06",
+     "numero": 6,
+     "titulo": "Conhecimentos Básicos: Português, Raciocínio Lógico, Informática e Administração Pública",
+     "tema": "Interpretação e gramática aplicada da FCC, crase, concordância e pontuação, lógica de proposições e sequências, informática e segurança, inteligência artificial, modelos de administração e princípios constitucionais.",
+     "duracao": "54:03",
+     "duracaoSeg": 3243,
+     "mp3": "aulas/cetesb/06-basicos-portugues-raciocinio-informatica-adm-publica.mp3",
+     "roteiro": "aulas/cetesb/06-basicos-portugues-raciocinio-informatica-adm-publica-roteiro.pdf",
+     "acompanhamento": "aulas/cetesb/acompanhamento-cetesb-aula-06-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Abertura e mapa da aula",
+       "tempo": "00:00"
+      },
+      {
+       "titulo": "Português na FCC: o que realmente cai",
+       "tempo": "02:50"
+      },
+      {
+       "titulo": "Crase sem mistério",
+       "tempo": "06:32"
+      },
+      {
+       "titulo": "Concordância verbal: onde a FCC esconde o erro",
+       "tempo": "07:56"
+      },
+      {
+       "titulo": "Concordância nominal, pronomes e pontuação",
+       "tempo": "09:54"
+      },
+      {
+       "titulo": "Regência, vozes e correlação verbal",
+       "tempo": "11:21"
+      },
+      {
+       "titulo": "Formação de palavras e flexão",
+       "tempo": "13:07"
+      },
+      {
+       "titulo": "Raciocínio Lógico: seis questões, método curto",
+       "tempo": "13:55"
+      },
+      {
+       "titulo": "Fechamento do conteúdo",
+       "tempo": "16:48"
+      },
+      {
+       "titulo": "Aprofundamento com caso prático",
+       "tempo": "17:20"
+      },
+      {
+       "titulo": "Questões reais comentadas",
+       "tempo": "27:45"
+      },
+      {
+       "titulo": "Treino rotulado comentado",
+       "tempo": "31:37"
+      },
+      {
+       "titulo": "Informática: o edital em cinco frentes",
+       "tempo": "35:38"
+      },
+      {
+       "titulo": "Administração Pública: teorias em linha do tempo",
+       "tempo": "42:07"
+      },
+      {
+       "titulo": "Gestão pública, princípios e modelos",
+       "tempo": "44:17"
+      },
+      {
+       "titulo": "Processo organizacional, estratégia, pessoas e qualidade",
+       "tempo": "45:54"
+      },
+      {
+       "titulo": "Fechamento do conteúdo",
+       "tempo": "48:45"
+      },
+      {
+       "titulo": "Treino rotulado comentado",
+       "tempo": "49:16"
+      },
+      {
+       "titulo": "Revisão guiada e fechamento",
+       "tempo": "52:49"
+      }
+     ]
+    },
+    {
+     "id": "cetesb-07",
+     "numero": 7,
+     "titulo": "Redação, Plano de Prova e Revisão Final",
+     "tema": "Texto dissertativo-argumentativo de vinte a trinta linhas, tese e argumentos, repertório ambiental, coesão e conectivos, gestão do tempo em quatro horas e meia e revisão final de toda a série.",
+     "duracao": "39:41",
+     "duracaoSeg": 2381,
+     "mp3": "aulas/cetesb/07-redacao-plano-de-prova-revisao-final.mp3",
+     "roteiro": "aulas/cetesb/07-redacao-plano-de-prova-revisao-final-roteiro.pdf",
+     "acompanhamento": "aulas/cetesb/acompanhamento-cetesb-aula-07-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Abertura e mapa da aula",
+       "tempo": "00:00"
+      },
+      {
+       "titulo": "Redação de 20 a 30 linhas: o que a banca avalia",
+       "tempo": "02:43"
+      },
+      {
+       "titulo": "Repertório que serve para tema ambiental e social",
+       "tempo": "04:43"
+      },
+      {
+       "titulo": "Redação modelo comentada",
+       "tempo": "05:52"
+      },
+      {
+       "titulo": "Erros que tiram ponto",
+       "tempo": "08:49"
+      },
+      {
+       "titulo": "Plano de prova em 4 horas e 30 minutos",
+       "tempo": "09:40"
+      },
+      {
+       "titulo": "Revisão final por capítulo",
+       "tempo": "10:51"
+      },
+      {
+       "titulo": "Fechamento do conteúdo",
+       "tempo": "12:06"
+      },
+      {
+       "titulo": "Aprofundamento com caso prático",
+       "tempo": "12:33"
+      },
+      {
+       "titulo": "Treino rotulado comentado",
+       "tempo": "25:03"
+      },
+      {
+       "titulo": "O emprego e a prova, sem rodeio",
+       "tempo": "27:03"
+      },
+      {
+       "titulo": "Mapa da prova e onde o estudo rende mais",
+       "tempo": "28:47"
+      },
+      {
+       "titulo": "Como a FCC cobra",
+       "tempo": "29:44"
+      },
+      {
+       "titulo": "Roteiro até sete de março de dois mil e vinte e sete",
+       "tempo": "31:10"
+      },
+      {
+       "titulo": "Aviso sobre fontes e retificação",
+       "tempo": "32:17"
+      },
+      {
+       "titulo": "Revisão guiada e fechamento",
+       "tempo": "38:32"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "tj-sp",
+   "nome": "TJ-SP",
+   "aulas": [
+    {
+     "id": "tj-sp-01",
+     "numero": 1,
+     "titulo": "Português I — Interpretação, Semântica e Verbos",
+     "tema": "Interpretação · coesão · sentido no contexto · classes de palavras · tempos e modos verbais",
+     "duracao": "45:54",
+     "duracaoSeg": 2754,
+     "mp3": "aulas/tj-sp/01-portugues-interpretacao-semantica-verbos.mp3",
+     "roteiro": "aulas/tj-sp/roteiro-01-portugues-interpretacao-semantica-verbos.pdf",
+     "acompanhamento": "aulas/tj-sp/acompanhamento-01-portugues-interpretacao-semantica-verbos-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Abertura e mapa",
+       "tempo": ""
+      },
+      {
+       "titulo": "Interpretação do texto",
+       "tempo": ""
+      },
+      {
+       "titulo": "Coesão e conectivos",
+       "tempo": ""
+      },
+      {
+       "titulo": "Semântica no contexto",
+       "tempo": ""
+      },
+      {
+       "titulo": "Classes de palavras",
+       "tempo": ""
+      },
+      {
+       "titulo": "Verbos: tempo, modo e voz",
+       "tempo": ""
+      },
+      {
+       "titulo": "Questão real e revisão",
+       "tempo": ""
+      }
+     ]
+    },
+    {
+     "id": "tj-sp-02",
+     "numero": 2,
+     "titulo": "Português II — Concordância, Regência, Crase e Reescrita",
+     "tema": "Concordância · regência · crase · colocação pronominal · pontuação · reescrita em camadas",
+     "duracao": "45:46",
+     "duracaoSeg": 2746,
+     "mp3": "aulas/tj-sp/02-portugues-concordancia-regencia-crase-reescrita.mp3",
+     "roteiro": "aulas/tj-sp/roteiro-02-portugues-concordancia-regencia-crase-reescrita.pdf",
+     "acompanhamento": "aulas/tj-sp/acompanhamento-02-portugues-concordancia-regencia-crase-reescrita-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Abertura e norma-padrão",
+       "tempo": ""
+      },
+      {
+       "titulo": "Concordância",
+       "tempo": ""
+      },
+      {
+       "titulo": "Regência",
+       "tempo": ""
+      },
+      {
+       "titulo": "Crase",
+       "tempo": ""
+      },
+      {
+       "titulo": "Colocação pronominal",
+       "tempo": ""
+      },
+      {
+       "titulo": "Pontuação",
+       "tempo": ""
+      },
+      {
+       "titulo": "Reescrita e questões reais",
+       "tempo": ""
+      }
+     ]
+    },
+    {
+     "id": "tj-sp-03",
+     "numero": 3,
+     "titulo": "Direito Penal I — Fé Pública e Funcionário Público",
+     "tema": "Arts. 293 a 305 · 307, 308 e 311-A · 312 a 327 do Código Penal",
+     "duracao": "46:33",
+     "duracaoSeg": 2793,
+     "mp3": "aulas/tj-sp/03-direito-penal-fe-publica-funcionario.mp3",
+     "roteiro": "aulas/tj-sp/roteiro-03-direito-penal-fe-publica-funcionario.pdf",
+     "acompanhamento": "aulas/tj-sp/acompanhamento-03-direito-penal-fe-publica-funcionario-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Abertura e recorte",
+       "tempo": ""
+      },
+      {
+       "titulo": "Fé pública",
+       "tempo": ""
+      },
+      {
+       "titulo": "Identidade e certame",
+       "tempo": ""
+      },
+      {
+       "titulo": "Funcionário público (art. 327)",
+       "tempo": ""
+      },
+      {
+       "titulo": "Peculato e vizinhos",
+       "tempo": ""
+      },
+      {
+       "titulo": "Exigir, solicitar, ceder, não fazer",
+       "tempo": ""
+      },
+      {
+       "titulo": "Questões reais e revisão",
+       "tempo": ""
+      }
+     ]
+    },
+    {
+     "id": "tj-sp-04",
+     "numero": 4,
+     "titulo": "Penal II e Processo Penal I — Particular, Justiça e Sujeitos",
+     "tema": "Arts. 328 a 359 do CP · sujeitos, defesa técnica, citação e intimação no CPP",
+     "duracao": "44:10",
+     "duracaoSeg": 2650,
+     "mp3": "aulas/tj-sp/04-penal-particular-justica-processo-penal-sujeitos.mp3",
+     "roteiro": "aulas/tj-sp/roteiro-04-penal-particular-justica-processo-penal-sujeitos.pdf",
+     "acompanhamento": "aulas/tj-sp/acompanhamento-04-penal-particular-justica-processo-penal-sujeitos-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Particular contra a Administração",
+       "tempo": ""
+      },
+      {
+       "titulo": "Contra a Administração da Justiça",
+       "tempo": ""
+      },
+      {
+       "titulo": "Sujeitos do processo penal",
+       "tempo": ""
+      },
+      {
+       "titulo": "Citação e intimação",
+       "tempo": ""
+      },
+      {
+       "titulo": "Questões reais e revisão",
+       "tempo": ""
+      }
+     ]
+    },
+    {
+     "id": "tj-sp-05",
+     "numero": 5,
+     "titulo": "Processo Penal II — Procedimento, Júri, Nulidades, Recursos e JECrim",
+     "tema": "Procedimento comum · júri · sumário · restauração · nulidades · recursos · Lei 9.099/1995",
+     "duracao": "41:32",
+     "duracaoSeg": 2492,
+     "mp3": "aulas/tj-sp/05-processo-penal-procedimento-juri-nulidades-recursos-jecrim.mp3",
+     "roteiro": "aulas/tj-sp/roteiro-05-processo-penal-procedimento-juri-nulidades-recursos-jecrim.pdf",
+     "acompanhamento": "aulas/tj-sp/acompanhamento-05-processo-penal-procedimento-juri-nulidades-recursos-jecrim-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Procedimento comum",
+       "tempo": ""
+      },
+      {
+       "titulo": "Tribunal do júri",
+       "tempo": ""
+      },
+      {
+       "titulo": "Sumário e restauração",
+       "tempo": ""
+      },
+      {
+       "titulo": "Nulidades",
+       "tempo": ""
+      },
+      {
+       "titulo": "Recursos",
+       "tempo": ""
+      },
+      {
+       "titulo": "Juizado Especial Criminal",
+       "tempo": ""
+      },
+      {
+       "titulo": "Treinos e revisão",
+       "tempo": ""
+      }
+     ]
+    },
+    {
+     "id": "tj-sp-06",
+     "numero": 6,
+     "titulo": "Processo Civil I — Atos, Prazos, Citação e Tutela",
+     "tema": "Impedimento e suspeição · auxiliares · prazos em dias úteis · citação e intimação · tutela provisória",
+     "duracao": "42:03",
+     "duracaoSeg": 2523,
+     "mp3": "aulas/tj-sp/06-processo-civil-atos-prazos-citacao-tutela.mp3",
+     "roteiro": "aulas/tj-sp/roteiro-06-processo-civil-atos-prazos-citacao-tutela.pdf",
+     "acompanhamento": "aulas/tj-sp/acompanhamento-06-processo-civil-atos-prazos-citacao-tutela-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Impedimento e suspeição",
+       "tempo": ""
+      },
+      {
+       "titulo": "Auxiliares da justiça",
+       "tempo": ""
+      },
+      {
+       "titulo": "Atos e prazos",
+       "tempo": ""
+      },
+      {
+       "titulo": "Citação e intimação",
+       "tempo": ""
+      },
+      {
+       "titulo": "Nulidades",
+       "tempo": ""
+      },
+      {
+       "titulo": "Tutela provisória",
+       "tempo": ""
+      },
+      {
+       "titulo": "Treinos e revisão",
+       "tempo": ""
+      }
+     ]
+    },
+    {
+     "id": "tj-sp-07",
+     "numero": 7,
+     "titulo": "Processo Civil II — Procedimento, Recursos e Juizados",
+     "tema": "Procedimento comum · sentença · coisa julgada · cumprimento · recursos · juizados especiais",
+     "duracao": "40:20",
+     "duracaoSeg": 2420,
+     "mp3": "aulas/tj-sp/07-processo-civil-procedimento-recursos-juizados.mp3",
+     "roteiro": "aulas/tj-sp/roteiro-07-processo-civil-procedimento-recursos-juizados.pdf",
+     "acompanhamento": "aulas/tj-sp/acompanhamento-07-processo-civil-procedimento-recursos-juizados-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Procedimento comum",
+       "tempo": ""
+      },
+      {
+       "titulo": "Prova e sentença",
+       "tempo": ""
+      },
+      {
+       "titulo": "Coisa julgada e rescisória",
+       "tempo": ""
+      },
+      {
+       "titulo": "Cumprimento de sentença",
+       "tempo": ""
+      },
+      {
+       "titulo": "Recursos",
+       "tempo": ""
+      },
+      {
+       "titulo": "Juizados especiais",
+       "tempo": ""
+      },
+      {
+       "titulo": "Treinos e revisão",
+       "tempo": ""
+      }
+     ]
+    },
+    {
+     "id": "tj-sp-08",
+     "numero": 8,
+     "titulo": "Constitucional — Direitos, Nacionalidade e Administração",
+     "tema": "Art. 5º · remédios constitucionais · direitos sociais · nacionalidade · arts. 37 a 41 e 92",
+     "duracao": "46:58",
+     "duracaoSeg": 2818,
+     "mp3": "aulas/tj-sp/08-constitucional-direitos-nacionalidade-administracao.mp3",
+     "roteiro": "aulas/tj-sp/roteiro-08-constitucional-direitos-nacionalidade-administracao.pdf",
+     "acompanhamento": "aulas/tj-sp/acompanhamento-08-constitucional-direitos-nacionalidade-administracao-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Artigo 5º",
+       "tempo": ""
+      },
+      {
+       "titulo": "Penas e crimes inafiançáveis",
+       "tempo": ""
+      },
+      {
+       "titulo": "Remédios constitucionais",
+       "tempo": ""
+      },
+      {
+       "titulo": "Direitos sociais",
+       "tempo": ""
+      },
+      {
+       "titulo": "Nacionalidade",
+       "tempo": ""
+      },
+      {
+       "titulo": "Administração e servidores",
+       "tempo": ""
+      },
+      {
+       "titulo": "Questões reais e revisão",
+       "tempo": ""
+      }
+     ]
+    },
+    {
+     "id": "tj-sp-09",
+     "numero": 9,
+     "titulo": "Administrativo — Improbidade e Estatuto de SP",
+     "tema": "Lei 8.429/1992 atualizada · Lei estadual 10.261/1968: provimento, deveres e disciplina",
+     "duracao": "40:30",
+     "duracaoSeg": 2430,
+     "mp3": "aulas/tj-sp/09-administrativo-improbidade-estatuto-sp.mp3",
+     "roteiro": "aulas/tj-sp/roteiro-09-administrativo-improbidade-estatuto-sp.pdf",
+     "acompanhamento": "aulas/tj-sp/acompanhamento-09-administrativo-improbidade-estatuto-sp-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Improbidade: o que mudou",
+       "tempo": ""
+      },
+      {
+       "titulo": "Três espécies",
+       "tempo": ""
+      },
+      {
+       "titulo": "Sanções e prescrição",
+       "tempo": ""
+      },
+      {
+       "titulo": "Estatuto: provimento e vacância",
+       "tempo": ""
+      },
+      {
+       "titulo": "Deveres e proibições",
+       "tempo": ""
+      },
+      {
+       "titulo": "Regime disciplinar",
+       "tempo": ""
+      },
+      {
+       "titulo": "Questões reais e revisão",
+       "tempo": ""
+      }
+     ]
+    },
+    {
+     "id": "tj-sp-10",
+     "numero": 10,
+     "titulo": "Legislação do TJSP e Atualidades — Lei de Inclusão",
+     "tema": "Teletrabalho · eproc · plano de cargos · Corregedoria · atualidades · Lei 13.146/2015",
+     "duracao": "39:15",
+     "duracaoSeg": 2355,
+     "mp3": "aulas/tj-sp/10-legislacao-tjsp-atualidades-inclusao.mp3",
+     "roteiro": "aulas/tj-sp/roteiro-10-legislacao-tjsp-atualidades-inclusao.pdf",
+     "acompanhamento": "aulas/tj-sp/acompanhamento-10-legislacao-tjsp-atualidades-inclusao-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Teletrabalho",
+       "tempo": ""
+      },
+      {
+       "titulo": "Processo eletrônico eproc",
+       "tempo": ""
+      },
+      {
+       "titulo": "Carreira, regimento e Corregedoria",
+       "tempo": ""
+      },
+      {
+       "titulo": "Atualidades: método",
+       "tempo": ""
+      },
+      {
+       "titulo": "Lei Brasileira de Inclusão",
+       "tempo": ""
+      },
+      {
+       "titulo": "Treinos e revisão",
+       "tempo": ""
+      }
+     ]
+    },
+    {
+     "id": "tj-sp-11",
+     "numero": 11,
+     "titulo": "Matemática e Raciocínio Lógico",
+     "tema": "Porcentagem · razão e regra de três · médias e juros · geometria · proposições e diagramas",
+     "duracao": "37:41",
+     "duracaoSeg": 2261,
+     "mp3": "aulas/tj-sp/11-matematica-raciocinio-logico.mp3",
+     "roteiro": "aulas/tj-sp/roteiro-11-matematica-raciocinio-logico.pdf",
+     "acompanhamento": "aulas/tj-sp/acompanhamento-11-matematica-raciocinio-logico-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Método e porcentagem",
+       "tempo": ""
+      },
+      {
+       "titulo": "Razão, proporção e regra de três",
+       "tempo": ""
+      },
+      {
+       "titulo": "Médias, juros e equações",
+       "tempo": ""
+      },
+      {
+       "titulo": "Geometria e unidades",
+       "tempo": ""
+      },
+      {
+       "titulo": "Proposições e conectivos",
+       "tempo": ""
+      },
+      {
+       "titulo": "Negação, quantificadores e diagramas",
+       "tempo": ""
+      },
+      {
+       "titulo": "Sequências, ordem e argumentação",
+       "tempo": ""
+      },
+      {
+       "titulo": "Treinos e revisão",
+       "tempo": ""
+      }
+     ]
+    },
+    {
+     "id": "tj-sp-12",
+     "numero": 12,
+     "titulo": "Informática — Windows, Word, Excel, Teams e OneDrive",
+     "tema": "Atalhos em português · funções e referências · e-mail · internet · colaboração e segurança",
+     "duracao": "40:04",
+     "duracaoSeg": 2404,
+     "mp3": "aulas/tj-sp/12-informatica-windows-word-excel-teams.mp3",
+     "roteiro": "aulas/tj-sp/roteiro-12-informatica-windows-word-excel-teams.pdf",
+     "acompanhamento": "aulas/tj-sp/acompanhamento-12-informatica-windows-word-excel-teams-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "Windows e arquivos",
+       "tempo": ""
+      },
+      {
+       "titulo": "Word",
+       "tempo": ""
+      },
+      {
+       "titulo": "Excel",
+       "tempo": ""
+      },
+      {
+       "titulo": "E-mail, internet e segurança",
+       "tempo": ""
+      },
+      {
+       "titulo": "Teams e colaboração",
+       "tempo": ""
+      },
+      {
+       "titulo": "Questões reais de Excel",
+       "tempo": ""
+      },
+      {
+       "titulo": "Treinos e revisão",
+       "tempo": ""
+      }
+     ]
+    },
+    {
+     "id": "tj-sp-13",
+     "numero": 13,
+     "titulo": "Redação Dissertativo-Argumentativa",
+     "tema": "Tese · argumentos · coesão · repertório sem invenção · revisão gramatical · treino cronometrado",
+     "duracao": "36:44",
+     "duracaoSeg": 2204,
+     "mp3": "aulas/tj-sp/13-redacao-dissertativo-argumentativa.mp3",
+     "roteiro": "aulas/tj-sp/roteiro-13-redacao-dissertativo-argumentativa.pdf",
+     "acompanhamento": "aulas/tj-sp/acompanhamento-13-redacao-dissertativo-argumentativa-paisagem.pdf",
+     "capitulos": [
+      {
+       "titulo": "O que a banca avalia",
+       "tempo": ""
+      },
+      {
+       "titulo": "Tempo e textos de apoio",
+       "tempo": ""
+      },
+      {
+       "titulo": "Estrutura do texto",
+       "tempo": ""
+      },
+      {
+       "titulo": "Argumentos e repertório",
+       "tempo": ""
+      },
+      {
+       "titulo": "Coesão e coerência",
+       "tempo": ""
+      },
+      {
+       "titulo": "Revisão gramatical",
+       "tempo": ""
+      },
+      {
+       "titulo": "Treinos e revisão da série",
+       "tempo": ""
+      }
+     ]
+    }
+   ]
+  }
+ ]
+};
