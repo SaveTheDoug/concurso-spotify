@@ -1475,3 +1475,9 @@ body.dg-pdf-open .dg-pdf-mini,.dgpdf:fullscreen .dg-pdf-mini{right:48px}
 .dg-draggable.dg-arrastando .dg-slim-main{cursor:grabbing;
  transform:none;background:none}
 .dg-draggable.dg-expanded .dg-slim-main{cursor:pointer;touch-action:auto}
+/* Arrastando: só transform muda (sem transição atrasando o dedo) */
+.dg-draggable.dg-arrastando{transition:none!important;will-change:transform}
+/* Slides/apostila abertos: quem fica é o mini quadradinho sobre o PDF;
+   o player grande das Aulas some atrás da gaveta (como o mini global)
+   e volta como estava ao fechar, sem perder posição nem estado. */
+body.dg-pdf-open .dg-aulas-player{display:none!important}

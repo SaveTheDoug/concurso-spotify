@@ -99,6 +99,13 @@ function makeMiniDraggable(box,chave){
  obs.observe(box,{attributes:true,attributeFilter:["hidden","class"]});
  obs.observe(document.body,{attributes:true,attributeFilter:["class"]});
  window.addEventListener("resize",aplicar);
+ /* Entrar/sair da tela cheia muda a referência do mini dos slides:
+    reaplica a posição salva já no novo tamanho. */
+ document.addEventListener("fullscreenchange",()=>requestAnimationFrame(aplicar));
+ const posicionar=(left,top,w,h)=>{
+  box.style.width=w+"px";box.style.left=left+"px";
+  box.style.right="auto";box.style.top="auto";
+  box.style.bottom=(vh()-top-h)+"px";};
  let start=null;
  box.addEventListener("pointerdown",e=>{
   if(box.classList.contains("dg-expanded")||box.hidden)return;
@@ -107,9 +114,12 @@ function makeMiniDraggable(box,chave){
   if(miniDragExcluido(box,e.target))return;
   /* Nos players finos, a alça é a linha do título; no quadradinho
      sobre os slides, o corpo inteiro (play/barra já excluídos). */
+  let alca=box;
   if(box.classList.contains("dg-slim")){
    let n=e.target,naLinha=false;
-   while(n&&n!==box){if(n.classList&&n.classList.contains("dg-slim-row")){naLinha=true;break}
+   while(n&&n!==box){
+    if(n.classList&&n.classList.contains("dg-slim-main"))alca=n;
+    if(n.classList&&n.classList.contains("dg-slim-row")){naLinha=true;break}
     n=n.parentNode||n.parent;}
    if(!naLinha)return;
   }
@@ -117,11 +127,23 @@ function makeMiniDraggable(box,chave){
   const r=box.getBoundingClientRect();
   if(!r.width||!r.height)return;
   start={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top,
-   w:r.width,h:r.height,arrastando:false};
+   w:r.width,h:r.height,arrastando:false,
+   tinhaCustom:box.classList.contains("dg-pos-custom"),
+   finalLeft:r.left,finalTop:r.top};
+  /* Captura já no toque, na própria alça: o dedo pode sair de cima do
+     player no meio do arrasto sem perder o movimento, e o clique do
+     toque curto continua caindo na alça (expande como antes). */
+  try{alca.setPointerCapture(e.pointerId)}catch(err){}
  });
- box.addEventListener("pointermove",e=>{
+ /* Move/solta no document: mesmo se a captura falhar ou o dedo sair
+    do player, o arrasto continua seguindo o dedo até soltar. */
+ document.addEventListener("pointermove",e=>{
   if(!start||e.pointerId!==start.id)return;
-  const dx=e.clientX-start.x,dy=e.clientY-start.y;
+  /* Último ponto do lote: sem isso o player anda um passo atrás. */
+  let ev=e;
+  try{const lote=e.getCoalescedEvents&&e.getCoalescedEvents();
+   if(lote&&lote.length)ev=lote[lote.length-1]}catch(err){}
+  const dx=ev.clientX-start.x,dy=ev.clientY-start.y;
   if(!start.arrastando){
    if(Math.hypot(dx,dy)<7)return; /* toque curto: expande, não move */
    start.arrastando=true;
@@ -129,35 +151,42 @@ function makeMiniDraggable(box,chave){
       larga de ponta a ponta só andaria na vertical. */
    if(box.classList.contains("dg-slim"))
     start.w=Math.min(start.w,480,Math.round(vw()*0.88));
-   box.classList.add("dg-arrastando");
-   try{box.setPointerCapture(e.pointerId)}catch(err){}
+   posicionar(start.left,start.top,start.w,start.h);
+   box.classList.add("dg-arrastando","dg-pos-custom");
   }
-  const left=clamp(start.left+dx,4,Math.max(4,vw()-start.w-4));
-  const top=clamp(start.top+dy,4,Math.max(4,vh()-start.h-4));
-  box.style.width=start.w+"px";box.style.left=left+"px";
-  box.style.right="auto";box.style.top="auto";
-  box.style.bottom=(vh()-top-start.h)+"px";
-  box.classList.add("dg-pos-custom");
+  start.finalLeft=clamp(start.left+dx,4,Math.max(4,vw()-start.w-4));
+  start.finalTop=clamp(start.top+dy,4,Math.max(4,vh()-start.h-4));
+  /* Durante o arrasto só transform: mexer em left/bottom a cada
+     movimento forçava layout+pintura do blur e o player não
+     acompanhava o dedo no tablet. A posição definitiva entra ao soltar. */
+  box.style.transform="translate3d("+(start.finalLeft-start.left)+"px,"+
+   (start.finalTop-start.top)+"px,0)";
   e.preventDefault();
  });
- const soltar=e=>{
+ const soltar=(e,cancelou)=>{
   if(!start||e.pointerId!==start.id)return;
-  const foiArrasto=start.arrastando;
-  start=null;
+  const st=start;start=null;
   box.classList.remove("dg-arrastando");
-  if(!foiArrasto)return;
+  box.style.transform="";
+  if(!st.arrastando)return;
+  if(cancelou){ /* gesto interrompido: volta para onde estava */
+   if(st.tinhaCustom)posicionar(st.left,st.top,st.w,st.h);
+   else{box.classList.remove("dg-pos-custom");
+    box.style.width=box.style.left=box.style.right=
+     box.style.top=box.style.bottom="";}
+   return;}
+  posicionar(st.finalLeft,st.finalTop,st.w,st.h);
   /* O clique que vem depois do arrasto não pode expandir/recolher */
   box.dataset.dgSuppressClick=String(Date.now()+400);
-  const r=box.getBoundingClientRect?box.getBoundingClientRect():null;
-  if(r&&vw()&&vh()){
-   salvo={w:Math.round(r.width),
-    x:clamp((r.left-4)/Math.max(1,vw()-r.width-8),0,1),
-    y:clamp(((vh()-r.bottom)-4)/Math.max(1,vh()-r.height-8),0,1)};
+  if(vw()&&vh()){
+   salvo={w:Math.round(st.w),
+    x:clamp((st.finalLeft-4)/Math.max(1,vw()-st.w-8),0,1),
+    y:clamp(((vh()-(st.finalTop+st.h))-4)/Math.max(1,vh()-st.h-8),0,1)};
    store.set("dg:mini-pos:"+chaveAtual(),JSON.stringify(salvo));
   }
  };
- box.addEventListener("pointerup",soltar);
- box.addEventListener("pointercancel",soltar);
+ document.addEventListener("pointerup",e=>soltar(e,false));
+ document.addEventListener("pointercancel",e=>soltar(e,true));
 }
 function wireSlim(box,btn){
  if(!box||!btn)return;

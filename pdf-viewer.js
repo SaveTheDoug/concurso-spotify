@@ -24,7 +24,12 @@
     " border-left:1px solid rgba(167,243,208,.16);box-shadow:-24px 0 60px rgba(0,0,0,.55);",
     " display:flex;flex-direction:column;transform:translateX(105%);transition:transform .3s ease;visibility:hidden;",
     " font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#f2fdf9}",
-    ".dgpdf.open{transform:translateX(0);visibility:visible}",
+    /* transform:none (não translateX(0)) com a gaveta aberta: qualquer
+       transform no visualizador vira a referência do mini fixo dentro
+       dele, e a posição em coordenadas da tela somava com o deslocamento
+       da gaveta — o mini saía da tela ao arrastar/reabrir. Sem transform,
+       o mini volta a ser fixo na tela, dentro do root p/ a tela cheia. */
+    ".dgpdf.open{transform:none;visibility:visible}",
     ".dgpdf-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(167,243,208,.16);flex-wrap:wrap}",
     ".dgpdf-head strong{font-size:15px;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:120px;flex:1}",
     ".dgpdf-head a,.dgpdf-head button{border:1px solid rgba(167,243,208,.16);background:rgba(255,255,255,.06);color:#4ade80;",
