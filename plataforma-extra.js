@@ -9,6 +9,13 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},
  set(k,v){try{localStorage.setItem(k,v)}catch(e){}},
  remove(k){try{localStorage.removeItem(k)}catch(e){}}};
+/* Mini-players fixos (23/12/2026): a movimentação foi removida porque
+   o arrasto travava com a mão fechada. Apaga qualquer posição salva
+   da fase móvel para nenhum player renascer fora do lugar padrão. */
+try{for(let i=localStorage.length-1;i>=0;i--){
+ const k=localStorage.key(i);
+ if(k&&k.startsWith("dg:mini-pos:"))localStorage.removeItem(k);
+}}catch(e){}
 /* Ordem lógica única da navegação (23/12/2026): estudar, treinar e
    acompanhar. Vale para barra inferior do celular, lateral do index
    e navegação das playlists; os hashes continuam os mesmos
@@ -77,14 +84,13 @@ function miniNavAltura(){
  const h=nav&&nav.getBoundingClientRect?nav.getBoundingClientRect().height:0;
  return h>20&&h<160?h:61;
 }
-function miniBottomMinimo(box,chave){
+function miniBottomMinimo(box){
  /* Sobre o PDF quem manda é o rodapé do visualizador, não a nav
     (que fica coberta pela gaveta): quadradinho acima do rodapé,
     miniatura do podcast no canto inferior como já era. */
- if(chave==="pdf-mini"||(box&&box.classList&&
-    box.classList.contains("dg-pdf-mini")))return 56;
- if(chave==="podcast"&&document.body.classList.contains("dg-pdf-open"))
-  return 8;
+ if(box&&box.classList&&box.classList.contains("dg-pdf-mini"))return 56;
+ if(box&&box.id==="podcastPlayer"&&
+    document.body.classList.contains("dg-pdf-open"))return 8;
  const nav=miniNavAltura();
  return nav?nav+8:8;
 }
@@ -97,299 +103,30 @@ function setSlimExpanded(box,btn,open){
  if(panel)panel.setAttribute("aria-hidden",open?"false":"true");
  if(open){const inner=box.querySelector(".dg-slim-panel-in");
   if(inner)inner.scrollTop=0;
-  /* Expandido tem que caber na viewport e acima da navegação,
-     tenha ele nascido na base ou sido arrastado para outro canto.
-     Confere já e de novo ao fim da transição do painel. */
+  /* Player fixo na base: expandido só desce o necessário para caber
+     na viewport acima da navegação. Confere já e ao fim da transição. */
   requestAnimationFrame(()=>clampExpandedMini(box));
   setTimeout(()=>{if(box.classList.contains("dg-expanded"))
    clampExpandedMini(box)},380);}
- else if(box.dataset.dgBottomRestore!==undefined){
-  box.style.bottom=box.dataset.dgBottomRestore?
-   box.dataset.dgBottomRestore+"px":"";
-  delete box.dataset.dgBottomRestore;}
+ else box.style.bottom="";
 }
 function clampExpandedMini(box){
  if(!box||!box.classList.contains("dg-expanded")||
     !box.getBoundingClientRect)return;
- const vw=window.innerWidth||0,vh=window.innerHeight||0;
- if(!vw||!vh)return;
+ const vh=window.innerHeight||0;
+ if(!vh)return;
  const r=box.getBoundingClientRect();
  if(!r.width||!r.height)return;
- const minBottom=miniBottomMinimo(box,box.dataset.dgDraggable);
+ const minBottom=miniBottomMinimo(box);
  const maxBottom=Math.max(minBottom,vh-r.height-4);
  const atual=parseFloat(box.style.bottom);
  const bottomAtual=Number.isFinite(atual)?atual:vh-r.bottom;
  const novo=Math.min(maxBottom,Math.max(minBottom,bottomAtual));
- if(Math.abs(novo-bottomAtual)>0.5){
-  if(box.dataset.dgBottomRestore===undefined)
-   box.dataset.dgBottomRestore=Number.isFinite(atual)?String(atual):"";
-  box.style.bottom=novo+"px";}
- /* Largura/esquerda de posição arrastada também cabem na tela atual
-    (ex.: arrastou no tablet, expandiu no celular estreito). */
- if(box.classList.contains("dg-pos-custom")){
-  const w=Math.min(r.width,vw-8);
-  if(w<r.width)box.style.width=w+"px";
-  const left=Math.min(Math.max(4,r.left),Math.max(4,vw-w-4));
-  if(Math.abs(left-r.left)>0.5)box.style.left=left+"px";
-  box.style.right="auto";}
-}
-/* Mini-players minimizados móveis (23/12/2026, pedido do Douglas):
-   arrastar pelo título/thumb com dedo ou mouse para qualquer posição
-   da tela, lembrando onde ficou (localStorage, em proporção da tela
-   para sobreviver a girar/redimensionar). Toque curto continua
-   expandindo; play e barra de evolução não arrastam, funcionam como
-   antes. Expandido não arrasta (controles do painel livres). */
-const MINI_DRAG_EXCLUI=["dg-slim-play","dg-pdf-mini-play","dg-seekbar",
- "dg-slim-progress","dg-pdf-mini-bar","dg-slim-panel"];
-function miniDragExcluido(box,alvo){
- let n=alvo;
- while(n&&n!==box){
-  if(n.classList&&MINI_DRAG_EXCLUI.some(c=>n.classList.contains(c)))return true;
-  const tag=(n.tagName||"").toUpperCase();
-  if((tag==="BUTTON"&&!(n.classList&&n.classList.contains("dg-slim-main")))||
-     tag==="A"||tag==="INPUT"||tag==="SELECT"||tag==="TEXTAREA")return true;
-  n=n.parentNode||n.parent;
- }
- return false;
-}
-function makeMiniDraggable(box,chave){
- if(!box||box.dataset.dgDraggable)return;
- box.dataset.dgDraggable=chave;
- box.classList.add("dg-draggable");
- /* Podcast tem duas formas: barra larga normal e miniatura sobre a
-    apostila aberta. Cada uma lembra a própria posição. */
- const chaveAtual=()=>chave+(chave==="podcast"&&
-   document.body.classList.contains("dg-pdf-open")?"-pdf":"");
- const vw=()=>window.innerWidth||0, vh=()=>window.innerHeight||0;
- const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
- const bottomMinimo=()=>miniBottomMinimo(box,chave);
- let ultimaAplicada="";
- function limparCustom(){
-  ultimaAplicada="";
-  box.classList.remove("dg-pos-custom");
-  box.style.width=box.style.left=box.style.right=
-   box.style.top=box.style.bottom=box.style.transform="";
-  delete box.dataset.dgBottomRestore;
- }
- /* Posição salva só vale se for íntegra e intencional. Formato antigo
-    (sem marca de intenção) longe da base é descartado: era assim que
-    o mini nascia no meio da tela no celular, cobrindo o conteúdo,
-    sem o Douglas ter deixado ele lá. Arrastar de novo salva no
-    formato novo, com intenção, tamanho e orientação da tela. */
- function validar(salvoBruto){
-  if(!salvoBruto||typeof salvoBruto!=="object")return null;
-  const x=+salvoBruto.x,y=+salvoBruto.y;
-  if(!Number.isFinite(x)||!Number.isFinite(y)||
-     x<-0.001||x>1.001||y<-0.001||y>1.001)return null;
-  const w=+salvoBruto.w;
-  return {...salvoBruto,x:clamp(x,0,1),y:clamp(y,0,1),
-   w:Number.isFinite(w)&&w>0?w:0};
- }
- const carregar=()=>{
-  const bruto=store.get("dg:mini-pos:"+chaveAtual());
-  if(!bruto)return null;
-  let parsed=null;try{parsed=JSON.parse(bruto)}catch(e){}
-  const valido=validar(parsed);
-  if(!valido)store.remove("dg:mini-pos:"+chaveAtual());
-  return valido;};
- let salvo=carregar();
- function descartarSalvo(){
-  salvo=null;store.remove("dg:mini-pos:"+chaveAtual());limparCustom();
- }
- function aplicar(){
-  /* Nunca no meio do arrasto: um aplicar() enfileirado (observer/rAF)
-     rodando durante o gesto apagava transform/posição do dedo. */
-  if(box.classList.contains("dg-arrastando"))return;
-  if(!salvo){ultimaAplicada="";
-   if(box.classList.contains("dg-pos-custom"))limparCustom();
-   return;}
-  if(box.classList.contains("dg-expanded")||
-     box.classList.contains("dg-arrastando"))return;
-  if(!vw()||!vh()||!box.getBoundingClientRect)return;
-  const r=box.getBoundingClientRect();
-  if(!r.width||!r.height)return; /* escondido: reaplica ao aparecer */
-  const tetoW=box.classList.contains("dg-slim")?480:vw()-8;
-  const w=clamp(salvo.w||r.width,Math.min(120,vw()-8),
-   Math.max(40,Math.min(tetoW,vw()-8)));
-  const minBottom=bottomMinimo();
-  const maxBottom=Math.max(minBottom,vh()-r.height-4);
-  let left,bottom;
-  if(salvo.v>=2&&salvo.intencional&&
-     Number.isFinite(+salvo.left)&&Number.isFinite(+salvo.bottom)){
-   /* Intenção registrada: distância da esquerda/baixo preservada e
-      clampada na viewport atual (girar, redimensionar, trocar de
-      aparelho de tela menor: nunca fora, nunca sobre a navegação). */
-   left=clamp(+salvo.left,4,Math.max(4,vw()-w-4));
-   bottom=clamp(+salvo.bottom,minBottom,maxBottom);
-  }else{
-   left=4+salvo.x*Math.max(0,vw()-w-8);
-   bottom=minBottom+salvo.y*Math.max(0,maxBottom-minBottom);
-   /* Sem intenção comprovada e longe da base: volta para a base
-      (acima da navegação) e apaga o salvo para não renascer no meio. */
-   if(bottom>minBottom+28){descartarSalvo();return;}
-  }
-  const chavePos=Math.round(w)+"|"+Math.round(left)+"|"+Math.round(bottom);
-  if(chavePos===ultimaAplicada&&box.classList.contains("dg-pos-custom"))return;
-  ultimaAplicada=chavePos;
-  box.style.width=w+"px";box.style.left=left+"px";
-  box.style.right="auto";box.style.top="auto";box.style.bottom=bottom+"px";
-  if(box.style.transform)box.style.transform="";
-  box.classList.add("dg-pos-custom");
- }
- aplicar();
- requestAnimationFrame(aplicar);
- /* Reaplica quando o player aparece (hidden/classe), quando o PDF
-    abre/fecha (a miniatura do podcast muda de forma) e em qualquer
-    mudança de viewport/orientação. Fixo na viewport: rolar a página
-    não muda a posição do mini. */
- let pdfAberto=document.body.classList.contains("dg-pdf-open");
- let estavaVisivel=!box.hidden,estavaExpandido=box.classList.contains("dg-expanded");
- const obs=new MutationObserver(()=>{
-  const aberto=document.body.classList.contains("dg-pdf-open");
-  if(aberto!==pdfAberto){pdfAberto=aberto;salvo=carregar();
-   if(!salvo)limparCustom();
-   requestAnimationFrame(aplicar);return;}
-  /* Classe qualquer (tocando, is-playing...) não reaplica posição:
-     aplicar() lia getBoundingClientRect e reescrevia estilo a cada
-     mutação, forçando layout. Só aparecer/recolher importa. */
-  const visivel=!box.hidden,expandido=box.classList.contains("dg-expanded");
-  if(visivel===estavaVisivel&&expandido===estavaExpandido)return;
-  estavaVisivel=visivel;estavaExpandido=expandido;
-  if(visivel&&!expandido)requestAnimationFrame(aplicar);
- });
- obs.observe(box,{attributes:true,attributeFilter:["hidden","class"]});
- obs.observe(document.body,{attributes:true,attributeFilter:["class"]});
- /* visualViewport/resize disparam sem parar no celular quando a barra
-    de endereço aparece/some na rolagem (só altura muda). Mini fixo em
-    bottom não precisa reaplicar: só largura, orientação ou tela
-    cheia mudam a referência. Coalescido num rAF por mini. */
- let ultimaVW=vw(),viewportRaf=0;
- const aoMudarViewport=(forcar)=>{
-  if(!forcar&&Math.abs(vw()-ultimaVW)<2)return;
-  ultimaVW=vw();
-  if(viewportRaf)return;
-  viewportRaf=requestAnimationFrame(()=>{viewportRaf=0;
-   if(box.classList.contains("dg-expanded"))clampExpandedMini(box);
-   else aplicar();});};
- window.addEventListener("resize",()=>aoMudarViewport(false));
- window.addEventListener("orientationchange",
-  ()=>requestAnimationFrame(()=>aoMudarViewport(true)));
- try{if(window.visualViewport)
-  window.visualViewport.addEventListener("resize",
-   ()=>aoMudarViewport(false));}catch(e){}
- document.addEventListener("fullscreenchange",
-  ()=>requestAnimationFrame(()=>aoMudarViewport(true)));
- const posicionar=(left,top,w,h)=>{
-  box.style.width=w+"px";box.style.left=left+"px";
-  box.style.right="auto";box.style.top="auto";
-  box.style.bottom=(vh()-top-h)+"px";};
- let start=null;
- box.addEventListener("pointerdown",e=>{
-  if(box.classList.contains("dg-expanded")||box.hidden)return;
-  if(e.button!==undefined&&e.button>0)return;
-  if(e.isPrimary===false)return;
-  if(miniDragExcluido(box,e.target))return;
-  /* Nos players finos, a alça é a linha do título; no quadradinho
-     sobre os slides, o corpo inteiro (play/barra já excluídos). */
-  let alca=box;
-  if(box.classList.contains("dg-slim")){
-   let n=e.target,naLinha=false;
-   while(n&&n!==box){
-    if(n.classList&&n.classList.contains("dg-slim-main"))alca=n;
-    if(n.classList&&n.classList.contains("dg-slim-row")){naLinha=true;break}
-    n=n.parentNode||n.parent;}
-   if(!naLinha)return;
-  }
-  if(!box.getBoundingClientRect||!vw())return;
-  aplicar(); /* parte de posição sã, nunca de salvo velho no meio */
-  const r=box.getBoundingClientRect();
-  if(!r.width||!r.height)return;
-  start={id:e.pointerId,alca,x:e.clientX,y:e.clientY,left:r.left,top:r.top,
-   w:r.width,h:r.height,arrastando:false,
-   tinhaCustom:box.classList.contains("dg-pos-custom"),
-   finalLeft:r.left,finalTop:r.top};
-  /* Captura já no toque, na própria alça: o dedo pode sair de cima do
-     player no meio do arrasto sem perder o movimento, e o clique do
-     toque curto continua caindo na alça (expande como antes). */
-  try{alca.setPointerCapture(e.pointerId)}catch(err){}
- });
- /* Move/solta no document: mesmo se a captura falhar ou o dedo sair
-    do player, o arrasto continua seguindo o dedo até soltar. */
- let dragRaf=0,dragPendente=null;
- document.addEventListener("pointermove",e=>{
-  if(!start||e.pointerId!==start.id||e.isPrimary===false)return;
-  /* Último ponto do lote: sem isso o player anda um passo atrás. */
-  let ev=e;
-  try{const lote=e.getCoalescedEvents&&e.getCoalescedEvents();
-   if(lote&&lote.length)ev=lote[lote.length-1]}catch(err){}
-  const dx=ev.clientX-start.x,dy=ev.clientY-start.y;
-  if(!start.arrastando){
-   if(Math.hypot(dx,dy)<7)return; /* toque curto: expande, não move */
-   start.arrastando=true;
-   /* Encolhe o suficiente para caber mover de lado também: barra
-      larga de ponta a ponta só andaria na vertical. */
-   if(box.classList.contains("dg-slim"))
-    start.w=Math.min(start.w,480,Math.round(vw()*0.88));
-   posicionar(start.left,start.top,start.w,start.h);
-   box.classList.add("dg-arrastando","dg-pos-custom");
-  }
-  start.finalLeft=clamp(start.left+dx,4,Math.max(4,vw()-start.w-4));
-  /* Nem arrastando ele cobre a navegação inferior no celular. */
-  start.finalTop=clamp(start.top+dy,4,
-   Math.max(4,vh()-start.h-bottomMinimo()));
-  /* Só transform, e um por frame: pointermove chega a 60-120Hz e
-     escrever a cada evento repintava o player (com blur) sem ganho.
-     A posição definitiva entra ao soltar. */
-  dragPendente="translate3d("+(start.finalLeft-start.left)+"px,"+
-   (start.finalTop-start.top)+"px,0)";
-  const agora=Date.now();
-  if(agora-(start.ultimaPintura||0)>=16){
-   start.ultimaPintura=agora;box.style.transform=dragPendente;}
-  else if(!dragRaf)dragRaf=requestAnimationFrame(()=>{
-   dragRaf=0;
-   if(start&&start.arrastando&&dragPendente){
-    start.ultimaPintura=Date.now();box.style.transform=dragPendente;}});
-  e.preventDefault();
- });
- const soltar=(e,cancelou)=>{
-  if(!start||e.pointerId!==start.id)return;
-  const st=start;start=null;dragPendente=null;
-  if(dragRaf&&typeof cancelAnimationFrame==="function")
-   cancelAnimationFrame(dragRaf);
-  dragRaf=0;
-  try{if(st.alca&&st.alca.releasePointerCapture)
-   st.alca.releasePointerCapture(e.pointerId)}catch(err){}
-  box.classList.remove("dg-arrastando");
-  box.style.transform="";
-  if(!st.arrastando)return;
-  if(cancelou){ /* gesto interrompido: volta para onde estava */
-   if(st.tinhaCustom)posicionar(st.left,st.top,st.w,st.h);
-   else limparCustom();
-   return;}
-  posicionar(st.finalLeft,st.finalTop,st.w,st.h);
-  box.classList.add("dg-pos-custom");
-  /* O clique que vem depois do arrasto não pode expandir/recolher */
-  box.dataset.dgSuppressClick=String(Date.now()+400);
-  if(vw()&&vh()){
-   const bottom=Math.round(vh()-(st.finalTop+st.h));
-   const minBottom=bottomMinimo();
-   const maxBottom=Math.max(minBottom,vh()-st.h-4);
-   salvo={v:2,intencional:true,w:Math.round(st.w),
-    left:Math.round(st.finalLeft),bottom,
-    x:clamp((st.finalLeft-4)/Math.max(1,vw()-st.w-8),0,1),
-    y:clamp((bottom-minBottom)/Math.max(1,maxBottom-minBottom),0,1),
-    vw:vw(),vh:vh(),
-    orientacao:vw()>=vh()?"paisagem":"retrato",ts:Date.now()};
-   store.set("dg:mini-pos:"+chaveAtual(),JSON.stringify(salvo));
-  }
- };
- document.addEventListener("pointerup",e=>soltar(e,false));
- document.addEventListener("pointercancel",e=>soltar(e,true));
+ box.style.bottom=Math.abs(novo-bottomAtual)>0.5?novo+"px":"";
 }
 function wireSlim(box,btn){
  if(!box||!btn)return;
  btn.addEventListener("click",()=>{
-  if(Date.now()<+(box.dataset.dgSuppressClick||0))return;
   setSlimExpanded(box,btn,!box.classList.contains("dg-expanded"));});
  /* Clicar/tocar fora do painel expandido minimiza sem pausar.
     pointerdown (antes do clique) para o toque num card/nav já
@@ -703,7 +440,6 @@ if(audio&&$("#list")){
  syncPlayState();
  const playerEl=$("#podcastPlayer"),expandBtn=$("#playerExpand");
  wireSlim(playerEl,expandBtn);
- makeMiniDraggable(playerEl,"podcast");
  const progEl=$("#playerProgress"),progFill=$("#playerProgressFill");
  const syncProg=()=>syncSlimProgress(progEl,progFill,audio.currentTime||0,audio.duration||0);
  ["timeupdate","loadedmetadata","play","pause","ended"].forEach(ev=>audio.addEventListener(ev,syncProg));
@@ -1170,7 +906,6 @@ renderHomeAulas();
 const aulasAudio=$("#aulasAudio");
 const aulasCloseBtn=$("#aulasClose");
 wireSlim($("#aulasPlayer"),$("#aulasExpand"));
-makeMiniDraggable($("#aulasPlayer"),"aulas");
 if(aulasCloseBtn)aulasCloseBtn.addEventListener("click",()=>{aulasSavePos();dgPause(aulasAudio);
  setSlimExpanded($("#aulasPlayer"),$("#aulasExpand"),false);
  $("#aulasPlayer").hidden=true;document.body.classList.remove("dg-aulas-tocando");if(aulasAtual)aulasAtualizarCard(aulasAtual.id);
@@ -1685,8 +1420,6 @@ wireSlimProgress($("#dgPdfMiniProgress"),
   const tempo=$("#dgPdfMiniTempo");
   if(tempo)tempo.textContent=fmtTempo(r*dur)+" / "+fmtTempo(dur)});
 wireSlim(miniEl,$("#dgMiniMain"));
-makeMiniDraggable(miniEl,"mini");
-makeMiniDraggable(pdfMiniEl,"pdf-mini");
 wireSlimProgress($("#dgMiniProgress"),miniSeekRatio,miniSeekBy,
  r=>syncSlimProgress($("#dgMiniProgress"),$("#dgMiniBar"),r*100,100));
 miniSeekBar=wireSeekBar($("#dgMiniSeek"),{
@@ -2039,7 +1772,6 @@ function leisPlay(id,autoplay=true,alternar=false){
 }
 if(leisAudio){
  wireSlim($("#leisPlayer"),$("#leisExpand"));
- makeMiniDraggable($("#leisPlayer"),"leis");
  $("#leisClose").addEventListener("click",()=>{leisSavePos();dgPause(leisAudio);
   setSlimExpanded($("#leisPlayer"),$("#leisExpand"),false);$("#leisPlayer").hidden=true;leisRender();miniRender()});
  leisSec.addEventListener("click",e=>{
@@ -3067,14 +2799,24 @@ function enrichContinue(){
  const div=document.createElement("div");div.className="dg-continue-extra";
  div.innerHTML=lines.join("");box.appendChild(div);
 }
-/* Observers do body inteiro: coalescidos num rAF. Sem isto, cada
-   texto de tempo/contador mutando disparava varredura síncrona. */
+/* Observer do body inteiro filtrado e coalescido num rAF: só acorda
+   quando entra card de concurso ou o bloco Continuar. Texto de tempo
+   do player mutando não dispara varredura nenhuma. */
 let bodyScanQueued=false;
 function queueBodyScan(){
  if(bodyScanQueued)return;bodyScanQueued=true;
  requestAnimationFrame(()=>{bodyScanQueued=false;
   enrichContinue();addDocs();});}
-new MutationObserver(queueBodyScan).observe(document.body,{childList:true,subtree:true});
+new MutationObserver(muts=>{
+ for(const m of muts)for(const n of m.addedNodes){
+  if(n.nodeType!==1)continue;
+  if(n.id==="continueBox"||
+     (n.classList&&(n.classList.contains("exam")||
+      n.classList.contains("continue")))||
+     (n.querySelector&&n.querySelector(".exam,.continue,#continueBox"))){
+   queueBodyScan();return;}
+ }
+}).observe(document.body,{childList:true,subtree:true});
 enrichContinue();
 
 /* Painel: documento e dia da prova em cada card de concurso */

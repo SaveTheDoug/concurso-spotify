@@ -1462,25 +1462,6 @@ body.dg-pdf-open .player:not(.dg-expanded) .dg-pdf-mini-seek{
 body.dg-pdf-open .player{right:48px}
 body.dg-pdf-open .dg-pdf-mini,.dgpdf:fullscreen .dg-pdf-mini{right:48px}
 
-/* Mini-players móveis (23/12/2026): arrastar pelo título/thumb para
-   qualquer posição, lembrando onde ficou. touch-action:none na alça
-   para o dedo arrastar o player em vez de rolar a página; play e
-   barra de evolução ficam fora da alça e funcionam como antes. */
-.dg-draggable .dg-slim-main{cursor:grab;touch-action:none;
- -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.dg-pdf-mini.dg-draggable{cursor:grab;touch-action:none;
- -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.dg-draggable.dg-arrastando{cursor:grabbing;z-index:999!important;
- box-shadow:0 26px 60px rgba(0,0,0,.75)}
-.dg-draggable.dg-arrastando .dg-slim-main{cursor:grabbing;
- transform:none;background:none}
-.dg-draggable.dg-expanded .dg-slim-main{cursor:pointer;touch-action:auto}
-/* Arrastando: só transform muda (sem transição atrasando o dedo) */
-.dg-draggable.dg-arrastando{transition:none!important;will-change:transform;
- /* Sem blur durante o arrasto: backdrop-filter sobre o canvas do PDF
-    repinta o fundo a cada frame e o mini travava seguindo o dedo. */
- backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
- background:linear-gradient(120deg,#1d4a2e,#0a180f)!important}
 /* Slides/apostila abertos: quem fica é o mini quadradinho sobre o PDF;
    o player grande das Aulas some atrás da gaveta (como o mini global)
    e volta como estava ao fechar, sem perder posição nem estado. */
@@ -1794,13 +1775,13 @@ body.dg-pdf-open #leisPlayer{display:none!important}
 @media(prefers-reduced-motion:reduce){
  .dg-rev-modo,.dg-rev-chip,.dg-rev-carta-in,.dg-rev-progress i{transition:none}}
 
-/* Mini no celular (23/12/2026): padrão sempre fixo na viewport, acima
-   da navegação inferior, acompanhando a rolagem sem cobrir o conteúdo
-   no meio da tela. Posição arrastada (inline) continua valendo, mas
-   nunca mais larga que a tela; expandido cabe acima da navegação,
-   com o painel rolando por dentro se a tela for baixa. */
+/* Mini-players fixos (23/12/2026): a movimentação foi removida porque
+   o arrasto travava com a mão fechada. Todos nascem e ficam na posição
+   padrão: base da viewport, acima da navegação inferior no celular/
+   tablet e popup no canto sobre o PDF. Sem cursor de mão, sem blur
+   repintando a rolagem; expandido cabe acima da navegação, com o
+   painel rolando por dentro se a tela for baixa. */
 #dgMini,#aulasPlayer,#leisPlayer,#podcastPlayer,.dg-pdf-mini{position:fixed}
-.dg-pos-custom{max-width:calc(100vw - 8px);box-sizing:border-box}
 @media(max-width:979px){
  #dgMini,#aulasPlayer,#leisPlayer,
  body:not(.dg-pdf-open) #podcastPlayer{
@@ -1808,4 +1789,15 @@ body.dg-pdf-open #leisPlayer{display:none!important}
  .dg-slim.dg-expanded .dg-slim-panel-in{
   max-height:max(120px,min(56dvh,
    calc(100dvh - var(--nav-h,61px) - 128px)))}
+}
+
+#dgMini,#aulasPlayer,#leisPlayer,#podcastPlayer,.dg-pdf-mini{
+ cursor:default;backdrop-filter:none;-webkit-backdrop-filter:none;
+ background:linear-gradient(120deg,rgba(29,74,46,.97),rgba(10,24,15,.98))}
+.dg-slim-main{cursor:pointer;touch-action:auto}
+.dg-pdf-mini{cursor:default;touch-action:auto}
+
+.dg-slim.dg-expanded{max-height:calc(100dvh - 24px)}
+@media(max-width:979px){
+ .dg-slim.dg-expanded{max-height:calc(100dvh - var(--nav-h,61px) - 16px - env(safe-area-inset-bottom))}
 }
