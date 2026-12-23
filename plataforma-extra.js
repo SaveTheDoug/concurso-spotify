@@ -497,8 +497,9 @@ if(audio&&$("#list")){
  if(pnav&&!pnav.querySelector('[href="index.html#questoes"]')){
   const PI={questoes:'<path d="M9 9a3 3 0 1 1 4.6 2.3c-.9.5-1.6 1-1.6 2.2"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/><circle cx="12" cy="12" r="9"/>',
    revisao:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13M9 7h6M9 11h4"/>',
-   aulas:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l5 2.5-5 2.5zM8 21h8"/>'};
-  const extra=[["questoes","Questões"],["revisao","Revisão"],["aulas","Aulas"]]
+   aulas:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l5 2.5-5 2.5zM8 21h8"/>',
+ leis:'<path d="M12 4v16M7 20h10M12 6H5m7 0h7"/><path d="M5 6l-2.5 6a3.5 3.5 0 0 0 5 0zM19 6l-2.5 6a3.5 3.5 0 0 0 5 0z"/>'};
+  const extra=[["questoes","Questões"],["revisao","Revisão"],["aulas","Aulas"],["leis","Leis"]]
    .map(t=>`<a href="index.html#${t[0]}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${PI[t[0]]}</svg><span>${t[1]}</span></a>`).join("");
   const apo=pnav.querySelector('[href="index.html#apostilas"]');
   if(apo)apo.insertAdjacentHTML("beforebegin",extra);else pnav.insertAdjacentHTML("beforeend",extra);
@@ -513,6 +514,7 @@ if(audio&&$("#list")){
   const NI={inicio:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',
    audios:'<path d="M4 15v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="7" rx="2"/><rect x="17" y="14" width="4" height="7" rx="2"/><path d="M19 21a4 4 0 0 1-4 0"/>',
    aulas:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l5 2.5-5 2.5zM8 21h8"/>',
+   leis:'<path d="M12 4v16M7 20h10M12 6H5m7 0h7"/><path d="M5 6l-2.5 6a3.5 3.5 0 0 0 5 0zM19 6l-2.5 6a3.5 3.5 0 0 0 5 0z"/>',
    apostilas:'<path d="M5 4a2 2 0 0 1 2-2h13v18H7a2 2 0 0 0-2 2z"/><path d="M5 18a2 2 0 0 1 2-2h13"/>',
    questoes:'<path d="M9 9a3 3 0 1 1 4.6 2.3c-.9.5-1.6 1-1.6 2.2"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/><circle cx="12" cy="12" r="9"/>',
    revisao:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13M9 7h6M9 11h4"/>',
@@ -523,7 +525,7 @@ if(audio&&$("#list")){
   side.innerHTML=`<div class="side-brand">${DG_MARK}<div class="brand">DG Concursos<small>Plataforma de estudos</small></div></div>
    <nav aria-label="Navegação principal">
     <p class="side-sec">Estudar</p>
-    ${item("inicio","Início")}${item("audios","Podcasts")}${item("aulas","Aulas")}${item("apostilas","Apostilas")}
+    ${item("inicio","Início")}${item("audios","Podcasts")}${item("aulas","Aulas")}${item("leis","Leis")}${item("apostilas","Apostilas")}
     <p class="side-sec">Treinar</p>
     ${item("questoes","Questões")}${item("revisao","Revisão")}
     <p class="side-sec">Acompanhar</p>
@@ -599,7 +601,8 @@ if(audio&&$("#list")){
 if(!$(".main"))return;
 const ICON={questoes:'<path d="M9 9a3 3 0 1 1 4.6 2.3c-.9.5-1.6 1-1.6 2.2"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/><circle cx="12" cy="12" r="9"/>',
  revisao:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13M9 7h6M9 11h4"/>',
- aulas:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l5 2.5-5 2.5zM8 21h8"/>'};
+ aulas:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l5 2.5-5 2.5zM8 21h8"/>',
+ leis:'<path d="M12 4v16M7 20h10M12 6H5m7 0h7"/><path d="M5 6l-2.5 6a3.5 3.5 0 0 0 5 0zM19 6l-2.5 6a3.5 3.5 0 0 0 5 0z"/>'};
 const icon=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 const main=$(".main"),footer=main.querySelector("footer");
 function addSection(id,html){
@@ -1409,6 +1412,262 @@ try{
 }catch(e){}
 
 
+
+/* ---------- Série Leis em Aula (nova, separada de Aulas/Podcasts) ----------
+   Lei por lei/grupo, decoreba técnica, lei seca, pegadinhas e questões
+   reais integrais nos PDFs. Dados em dados-leis.js; binários leis/<slug>/.
+   Progresso próprio (dg:leis-progress), sem tocar no das Aulas. */
+const LEIS_DADOS=window.DG_LEIS_DADOS||{grupos:[],totalAulas:0,duracaoTotalSeg:0};
+const LEIS_FLAT=LEIS_DADOS.grupos.flatMap(g=>g.aulas.map(a=>({...a,concurso:g.nome,slug:g.slug,serie:"leis"})));
+const leisSec=addSection("leis",`
+ <p class="eyebrow">Leis em Aula · série nova, lei por lei</p>
+ <h1>Leis</h1>
+ <p class="lead">${LEIS_DADOS.totalAulas} aulas de legislação com decoreba técnica, lei seca e questões reais.</p>
+ <div class="dg-aulas-tools">
+  <input type="search" id="leisBusca" class="dg-aulas-busca" placeholder="Buscar lei ou tema…"
+   aria-label="Buscar lei ou tema">
+  <div class="dg-aulas-chips" role="group" aria-label="Filtrar Leis em Aula por concurso">
+   <button type="button" class="chip on" data-leis-filtro="" aria-pressed="true">Todos</button>
+   ${LEIS_DADOS.grupos.map(g=>`<button type="button" class="chip" data-leis-filtro="${esc(g.slug)}"
+     aria-pressed="false">${esc(g.nome)} · ${g.aulas.length}</button>`).join("")}
+  </div>
+ </div>
+ <div class="dg-score" id="leisScore"></div>
+ <div id="leisLista"></div>
+ <p class="dg-aulas-vazio" id="leisVazio" hidden>Nenhuma aula de lei com esse tema neste filtro.</p>
+ <div class="dg-aulas-player dg-slim" id="leisPlayer" hidden role="region" aria-label="Player de Leis em Aula">
+  <div class="dg-slim-row">
+   <button type="button" class="dg-slim-main" id="leisExpand" aria-expanded="false"
+    aria-controls="leisPanel" aria-label="Expandir controles da aula de lei">
+    <span class="dg-slim-thumb" id="leisThumb" aria-hidden="true"></span>
+    <span class="dg-slim-txt"><b id="leisPlayerTitulo"></b>
+     <span class="dg-slim-sub"><span id="leisPlayerRotulo">Tocando agora</span> · <span id="leisPlayerTempo"></span></span></span>
+    <span class="dg-slim-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6.5l7.5 9h-15z"/></svg></span>
+   </button>
+   <button type="button" class="dg-slim-play" id="leisPlay" aria-pressed="false" aria-label="Ouvir aula de lei"></button>
+  </div>
+  <div class="dg-slim-panel" id="leisPanel" aria-hidden="true"><div class="dg-slim-panel-in">
+   <audio id="leisAudio" preload="metadata"></audio>
+   ${seekBarHTML("leisSeek","Posição da aula de lei")}
+   <div class="dg-aulas-controls">
+    <div class="dg-player-main">
+     <button type="button" class="btn soft dg-nav-btn" id="leisPrev" aria-label="Aula de lei anterior">${ICO_PREV}</button>
+     <button type="button" class="btn soft dg-speed-btn" id="leisSpeed" aria-label="Velocidade da aula de lei">1×</button>
+     <button type="button" class="btn soft dg-nav-btn" id="leisNext" aria-label="Próxima aula de lei">${ICO_NEXT}</button>
+    </div>
+    <div class="dg-player-sub">
+     <button type="button" class="btn soft dg-mark-btn" id="leisMark">✓ Marcar ouvido</button>
+     <button type="button" class="btn soft dg-pdf-btn" id="leisSlides"
+      aria-label="Abrir slides sem pausar a aula de lei">▤ Slides</button>
+     <button type="button" class="btn soft dg-close-btn" id="leisClose" aria-label="Fechar player">✕ Fechar</button>
+    </div>
+   </div>
+   <div class="dg-aulas-caps" id="leisCaps"></div>
+  </div></div>
+  <div class="dg-slim-progress" id="leisProgress" role="slider" tabindex="0"
+   aria-label="Progresso da aula de lei" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="leisProgressFill"></i></div>
+ </div>`);
+let leisProg={};
+try{leisProg=JSON.parse(store.get("dg:leis-progress")||"{}")}catch(e){}
+const leisSave=()=>store.set("dg:leis-progress",JSON.stringify(leisProg));
+let leisFiltro="",leisBusca="",leisAtual=null,leisSeekBar=null,leisResumePendente=null;
+const leisAudio=$("#leisAudio");
+function leisRender(){
+ const lista=$("#leisLista");if(!lista)return;
+ const q=leisBusca.trim().toLowerCase();let visiveis=0;
+ lista.innerHTML=LEIS_DADOS.grupos.filter(g=>!leisFiltro||g.slug===leisFiltro).map(g=>{
+  const rows=g.aulas.filter(a=>!q||(a.titulo+" "+a.tema+" "+(a.leis||[]).join(" ")).toLowerCase().includes(q));
+  visiveis+=rows.length;if(!rows.length)return "";
+  const ouvidas=g.aulas.filter(a=>leisProg[a.id]&&leisProg[a.id].done).length;
+  const gm=AULA_META[g.slug]||{data:"",glifo:"§"};
+  return `<div class="dg-aulas-grupo"><img class="grupo-logo" src="assets/logos/${esc(g.slug)}.png" alt="Logo ${esc(g.nome)}" loading="lazy" decoding="async"><h2>${esc(g.nome)}</h2>
+    <span class="pill count">${g.aulas.length} aulas de leis</span><span class="pill">${ouvidas} ouvida${ouvidas===1?"":"s"}</span>
+    ${gm.data?`<span class="pill">Prova ${gm.data}</span>`:""}</div>
+   <div class="dg-aulas-grid">${rows.map(a=>{
+    const p=leisProg[a.id]||{};
+    const pct=p.done?100:(p.dur&&p.pos?Math.min(100,Math.round(p.pos/p.dur*100)):0);
+    return `<article class="dg-aula-item dg-aula-tile ${leisAtual&&leisAtual.id===a.id?"atual":""} ${p.done?"ouvida":""}" data-lei="${esc(a.id)}" tabindex="0" aria-label="Ouvir Leis em Aula ${esc(g.nome)} aula ${a.numero}: ${esc(a.titulo)}">
+     <div class="dg-aula-cover dg-capa-${esc(g.slug)}" style="background:${SLIM_CORES[g.slug]||""}" data-art="§">
+      <span class="org-logo dg-aula-logo"><img src="assets/logos/${esc(g.slug)}.png" alt="Logo ${esc(g.nome)}" loading="lazy" decoding="async"></span>
+      <span class="dg-aula-cover-txt"><small>Leis · Aula ${String(a.numero).padStart(2,"0")}</small><b>${esc(g.nome)}</b></span>
+      ${p.done?'<span class="dg-aula-check" aria-label="Ouvida">✓</span>':""}
+     </div>
+     <div class="dg-aula-corpo">
+      <div class="org">${esc(g.nome)} · Leis em Aula ${String(a.numero).padStart(2,"0")}</div>
+      <h3>${esc(a.titulo)}</h3>${a.tema?`<p>${esc(a.tema)}</p>`:""}
+      <div class="meta dg-aula-pills"><span class="pill ready">${esc(a.duracao)}</span>
+       ${gm.data?`<span class="pill count">Prova ${gm.data}</span>`:""}
+       <span class="pill">${p.done?"✓ ouvido":pct?pct+"% ouvido":"Nova"}</span></div>
+      <span class="dg-aula-barra" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso da aula de lei"><i style="width:${pct}%"></i></span>
+      <div class="dg-aula-acoes">
+       <button type="button" class="btn dg-aula-ouvir" data-leis-play="${esc(a.id)}">▶ ${pct&&!p.done?"Continuar":"Ouvir"}</button>
+       <button type="button" class="btn soft" data-pdf="${esc(a.acompanhamento)}" data-pdf-aula="${esc(a.id)}"
+        data-pdf-title="Slides · Leis em Aula · ${esc(g.nome)} · Aula ${a.numero}">Slides</button>
+       <button type="button" class="btn soft" data-pdf="${esc(a.roteiro)}"
+        data-pdf-title="Roteiro · Leis em Aula · ${esc(g.nome)} · Aula ${a.numero}">Roteiro</button>
+       <button type="button" class="btn soft" data-leis-mark="${esc(a.id)}"
+        aria-pressed="${p.done?"true":"false"}">${p.done?"✓ Ouvido":"✓ Marcar"}</button>
+      </div>${aulasLinksHTML(a)}
+     </div></article>`}).join("")}</div>`}).join("");
+ $("#leisVazio").hidden=visiveis>0;
+ const ouvidas=LEIS_FLAT.filter(a=>leisProg[a.id]&&leisProg[a.id].done).length;
+ const emAndamento=LEIS_FLAT.filter(a=>{const p=leisProg[a.id];return p&&!p.done&&p.pos>30}).length;
+ $("#leisScore").innerHTML=`
+  <div class="stat"><b>${LEIS_DADOS.totalAulas}</b><span>aulas de leis</span></div>
+  <div class="stat"><b>${ouvidas}</b><span>ouvidas</span></div>
+  <div class="stat"><b>${emAndamento}</b><span>em andamento</span></div>
+  <div class="stat"><b>${Math.floor((LEIS_DADOS.duracaoTotalSeg||0)/3600)}h${String(Math.floor(((LEIS_DADOS.duracaoTotalSeg||0)%3600)/60)).padStart(2,"0")}</b><span>de lei em aula</span></div>`;
+}
+function leisSavePos(){
+ if(!leisAtual||!leisAudio)return;
+ if(leisAudio.dataset.trackId&&leisAudio.dataset.trackId!==leisAtual.id)return;
+ const p=leisProg[leisAtual.id]||{};
+ if(leisResumePendente&&leisResumePendente.id===leisAtual.id&&leisAudio.currentTime<leisResumePendente.pos-2){
+  p.pos=leisResumePendente.pos;p.dur=p.dur||leisAtual.duracaoSeg||0;p.at=Date.now();
+  leisProg[leisAtual.id]=p;leisSave();return}
+ p.pos=leisAudio.currentTime;p.dur=leisAudio.duration||leisAtual.duracaoSeg||p.dur||0;p.at=Date.now();
+ if(p.dur&&p.pos>=p.dur-5)p.done=true;
+ leisProg[leisAtual.id]=p;leisSave();
+}
+function leisSyncPlay(){
+ const playing=leisAudio&&!leisAudio.paused&&!leisAudio.ended,b=$("#leisPlay");
+ if(b){b.innerHTML=playing
+  ?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>'
+  :'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  b.classList.toggle("is-playing",!!playing);b.setAttribute("aria-pressed",playing?"true":"false");
+  b.setAttribute("aria-label",playing?"Pausar aula de lei":"Ouvir aula de lei")}
+}
+function leisSyncSlidesBtn(){
+ const b=$("#leisSlides");if(!b||!leisAtual)return;
+ b.dataset.pdf=leisAtual.acompanhamento;b.dataset.pdfAula=leisAtual.id;
+ b.dataset.pdfTitle=`Slides · Leis em Aula · ${leisAtual.concurso} · Aula ${leisAtual.numero}`;
+}
+function leiVizinha(delta){
+ if(!leisAtual)return null;
+ const g=LEIS_DADOS.grupos.find(x=>x.slug===leisAtual.slug);if(!g)return null;
+ const i=g.aulas.findIndex(a=>a.id===leisAtual.id),alvo=g.aulas[i+delta];
+ return alvo?{...alvo,concurso:g.nome,slug:g.slug,serie:"leis"}:null;
+}
+function leisPlay(id,autoplay=true,alternar=false){
+ const a=LEIS_FLAT.find(x=>x.id===id);if(!a||!leisAudio)return;
+ if(leisAtual&&leisAtual.id===id&&leisAudio.src){
+  $("#leisPlayer").hidden=false;leisSyncSlidesBtn();
+  if(!autoplay)return;
+  if(!leisAudio.paused){if(alternar)leisAudio.pause();return}
+  const p=leisProg[id]||{};
+  if(!leisResumePendente&&leisAudio.currentTime<1&&p.pos>10&&!p.done&&leisAudio.readyState>=1&&p.pos<(leisAudio.duration||0)-10)
+   leisAudio.currentTime=p.pos;
+  leisAudio.play();return;
+ }
+ leisSavePos();
+ if(aulasAudio&&!aulasAudio.paused){aulasSavePos();aulasAudio.pause()}
+ if(miniTrack)miniSave(miniAudio);
+ if(miniAudio&&!miniAudio.paused)miniAudio.pause();
+ leisAtual=a;
+ const p=leisProg[a.id]||{},posSalva=(!p.done&&p.pos>0)?p.pos:0;
+ leisResumePendente=posSalva?{id:a.id,pos:posSalva}:null;
+ leisAudio.dataset.trackId=a.id;leisAudio.src=a.mp3;
+ const aplicar=()=>{if(!leisResumePendente||leisResumePendente.id!==a.id)return;
+  const pos=leisResumePendente.pos;leisResumePendente=null;
+  if(pos<(leisAudio.duration||0)-10)leisAudio.currentTime=pos;leisSavePos()};
+ if(leisAudio.readyState>=1)aplicar();
+ else leisAudio.addEventListener("loadedmetadata",aplicar,{once:true});
+ $("#leisPlayer").hidden=false;
+ setSlimExpanded($("#leisPlayer"),$("#leisExpand"),false);
+ const thumb=$("#leisThumb");
+ thumb.style.background=SLIM_CORES[a.slug]||SLIM_CORES["sp-aguas"];
+ thumb.innerHTML=`<img src="assets/logos/${a.slug}.png" alt="" decoding="async">`;thumb.classList.add("org-thumb");
+ syncSlimProgress($("#leisProgress"),$("#leisProgressFill"),p.pos||0,p.dur||a.duracaoSeg||0);
+ if(leisSeekBar)leisSeekBar.sync(p.pos||0,p.dur||a.duracaoSeg||0);
+ $("#leisPlayerTitulo").textContent=`${a.concurso} · Leis ${String(a.numero).padStart(2,"0")} — ${a.titulo}`;
+ $("#leisPlayerRotulo").textContent=p.pos&&!p.done?"Continuando de onde parou":"Tocando agora";
+ $("#leisMark").textContent=p.done?"✓ Ouvido":"✓ Marcar ouvido";
+ leisSyncSlidesBtn();
+ const caps=(a.capitulos||[]).filter(c=>c.titulo);
+ $("#leisCaps").innerHTML=caps.length?`<h3>Capítulos da aula</h3>`+caps.map(c=>{
+  const m=/(\d+):(\d{2})/.exec(c.tempo||""),seg=m?+m[1]*60+ +m[2]:null;
+  return `<button type="button" class="dg-cap" ${seg===null?"disabled":""} data-leis-cap="${seg??""}">
+   <span style="flex:1">${esc(c.titulo)}</span><span>${esc(c.tempo||"")}</span></button>`}).join(""):"";
+ $$("#leisCaps [data-leis-cap]").forEach(b=>b.onclick=()=>{
+  if(b.dataset.leisCap!==""){leisResumePendente=null;leisAudio.currentTime=+b.dataset.leisCap;leisAudio.play()}});
+ $("#leisPrev").disabled=!leiVizinha(-1);$("#leisNext").disabled=!leiVizinha(1);
+ leisRender();
+ if(autoplay)leisAudio.play();
+}
+if(leisAudio){
+ wireSlim($("#leisPlayer"),$("#leisExpand"));
+ makeMiniDraggable($("#leisPlayer"),"leis");
+ $("#leisClose").addEventListener("click",()=>{leisSavePos();leisAudio.pause();
+  setSlimExpanded($("#leisPlayer"),$("#leisExpand"),false);$("#leisPlayer").hidden=true;leisRender()});
+ leisSec.addEventListener("click",e=>{
+  const play=e.target.closest("[data-leis-play]");
+  if(play){leisPlay(play.dataset.leisPlay);return}
+  const mark=e.target.closest("[data-leis-mark]");
+  if(mark){const id=mark.dataset.leisMark,p=leisProg[id]||{};p.done=!p.done;
+   if(p.done&&leisAtual&&leisAtual.id===id)p.pos=leisAudio.duration||p.pos||0;
+   leisProg[id]=p;leisSave();
+   if(leisAtual&&leisAtual.id===id)$("#leisMark").textContent=p.done?"✓ Ouvido":"✓ Marcar ouvido";
+   leisRender();return}
+  if(e.target.closest("button,a,input,select,summary,details,[data-pdf]"))return;
+  const card=e.target.closest(".dg-aula-item[data-lei]");
+  if(card){
+   if(leisAtual&&leisAtual.id===card.dataset.lei&&leisAudio.src){
+    $("#leisPlayer").hidden=false;
+    setSlimExpanded($("#leisPlayer"),$("#leisExpand"),true);
+    if(leisAudio.paused)leisAudio.play();
+   }else leisPlay(card.dataset.lei);
+  }
+ });
+ leisSec.addEventListener("keydown",e=>{
+  if(e.key!=="Enter"&&e.key!==" ")return;
+  const card=e.target.closest&&e.target.closest(".dg-aula-item[data-lei]");
+  if(card&&e.target===card){e.preventDefault();leisPlay(card.dataset.lei)}
+ });
+ $$("[data-leis-filtro]").forEach(b=>b.onclick=()=>{
+  leisFiltro=b.dataset.leisFiltro;
+  $$("[data-leis-filtro]").forEach(x=>{const on=x===b;x.classList.toggle("on",on);
+   x.setAttribute("aria-pressed",on?"true":"false")});leisRender()});
+ let leisBuscaT=null;
+ $("#leisBusca").addEventListener("input",e=>{clearTimeout(leisBuscaT);
+  leisBuscaT=setTimeout(()=>{leisBusca=e.target.value;leisRender()},160)});
+ $("#leisPlay").onclick=e=>{if(leisAtual)leisPlay(leisAtual.id,true,true);if(e.detail>0)e.currentTarget.blur()};
+ $("#leisPrev").onclick=()=>{const a=leiVizinha(-1);if(a)leisPlay(a.id)};
+ $("#leisNext").onclick=()=>{const a=leiVizinha(1);if(a)leisPlay(a.id)};
+ const leisSpeeds=[1,1.25,1.5,1.75,2,0.75];let leisSpeedIdx=0;
+ $("#leisSpeed").onclick=e=>{leisSpeedIdx=(leisSpeedIdx+1)%leisSpeeds.length;
+  leisAudio.playbackRate=leisSpeeds[leisSpeedIdx];
+  e.currentTarget.textContent=String(leisSpeeds[leisSpeedIdx]).replace(".",",")+"×"};
+ $("#leisMark").onclick=()=>{if(!leisAtual)return;
+  const p=leisProg[leisAtual.id]||{};p.done=!p.done;
+  if(p.done)p.pos=leisAudio.duration||p.pos||0;
+  leisProg[leisAtual.id]=p;leisSave();
+  $("#leisMark").textContent=p.done?"✓ Ouvido":"✓ Marcar ouvido";leisRender()};
+ leisSeekBar=wireSeekBar($("#leisSeek"),{
+  curEl:$("#leisSeekCur"),totEl:$("#leisSeekTot"),
+  getDur:()=>leisAudio.duration||(leisAtual||{}).duracaoSeg||0,
+  onSeek:r=>{leisResumePendente=null;seekAudioRatio(leisAudio,r,leisSavePos)},
+  onDelta:d=>{leisResumePendente=null;leisAudio.currentTime=Math.min(leisAudio.duration||0,Math.max(0,leisAudio.currentTime+d))},
+  onCancel:()=>leisSeekBar.sync(leisAudio.currentTime,leisAudio.duration||(leisAtual||{}).duracaoSeg||0)});
+ wireSlimProgress($("#leisProgress"),
+  r=>{leisResumePendente=null;seekAudioRatio(leisAudio,r,leisSavePos)},
+  d=>{leisResumePendente=null;leisAudio.currentTime=Math.min(leisAudio.duration||0,Math.max(0,leisAudio.currentTime+d))},
+  r=>syncSlimProgress($("#leisProgress"),$("#leisProgressFill"),r*100,100));
+ let leisLastSave=0;
+ leisAudio.addEventListener("timeupdate",()=>{
+  if(leisSeekBar&&!leisSeekBar.isDragging())
+   leisSeekBar.sync(leisAudio.currentTime,leisAudio.duration||(leisAtual||{}).duracaoSeg||0);
+  if(!leisSeekBar||!leisSeekBar.isDragging())
+   $("#leisPlayerTempo").textContent=fmtTempo(leisAudio.currentTime)+" de "+fmtTempo(leisAudio.duration||(leisAtual||{}).duracaoSeg);
+  syncSlimProgress($("#leisProgress"),$("#leisProgressFill"),leisAudio.currentTime,leisAudio.duration||(leisAtual||{}).duracaoSeg||0);
+  if(Date.now()-leisLastSave>5000){leisLastSave=Date.now();leisSavePos()}});
+ ["play","pause","ended"].forEach(ev=>leisAudio.addEventListener(ev,()=>{
+  leisSyncPlay();leisSavePos();
+  if(ev==="ended"){const a=leiVizinha(1);if(a)leisPlay(a.id);else leisRender()}
+  else if(ev==="pause")leisRender()}));
+ leisSyncPlay();leisRender();
+}
+
+
 /* Slides acompanhando o áudio: o botão Slides abre o visualizador com
    contexto da aula; lá dentro, "▶ Seguir áudio" toca/retoma a aula e a
    página avança pelo tempo impresso em cada slide (slidesSeg, extraído
@@ -1421,7 +1680,10 @@ function slidesFollowCtx(a){
  }).filter(Boolean);
  return {
   play(){
-   if(aulasAtual&&aulasAtual.id===a.id&&aulasAudio&&aulasAudio.src){
+   if(a.serie==="leis"){
+    if(leisAtual&&leisAtual.id===a.id&&leisAudio&&leisAudio.src){if(leisAudio.paused)leisPlay(a.id)}
+    else leisPlay(a.id);
+   }else if(aulasAtual&&aulasAtual.id===a.id&&aulasAudio&&aulasAudio.src){
     if(aulasAudio.paused)aulasPlay(a.id);
    }else if(miniTrack&&miniTrack.id===a.id){
     if(miniAudioAtivo().paused)miniToggle();
@@ -1429,7 +1691,13 @@ function slidesFollowCtx(a){
   },
   getState(){
    let pos=0,dur=a.duracaoSeg||0,playing=false;
-   if(aulasAtual&&aulasAtual.id===a.id&&aulasAudio&&aulasAudio.src){
+   if(a.serie==="leis"){
+    if(leisAtual&&leisAtual.id===a.id&&leisAudio&&leisAudio.src){
+     pos=leisAudio.currentTime||0;dur=leisAudio.duration||dur;
+     playing=!leisAudio.paused&&!leisAudio.ended;
+     if(leisResumePendente&&leisResumePendente.id===a.id&&pos<leisResumePendente.pos-2)pos=leisResumePendente.pos;
+    }else{const pr=leisProg[a.id]||{};pos=pr.done?0:(pr.pos||0);dur=pr.dur||dur}
+   }else if(aulasAtual&&aulasAtual.id===a.id&&aulasAudio&&aulasAudio.src){
     pos=aulasAudio.currentTime||0;
     dur=aulasAudio.duration||dur;
     playing=!aulasAudio.paused&&!aulasAudio.ended;
@@ -1453,7 +1721,7 @@ function slidesFollowCtx(a){
 document.addEventListener("click",e=>{
  const b=e.target.closest&&e.target.closest("[data-pdf-aula]");
  if(!b)return;
- const a=AULAS_FLAT.find(x=>x.id===b.dataset.pdfAula);
+ const a=AULAS_FLAT.find(x=>x.id===b.dataset.pdfAula)||LEIS_FLAT.find(x=>x.id===b.dataset.pdfAula);
  if(!a||!window.DGPdf)return;
  e.preventDefault();e.stopPropagation();
  DGPdf.open(b.dataset.pdf,b.dataset.pdfTitle,{follow:slidesFollowCtx(a)});
@@ -1663,7 +1931,7 @@ if(rFlash){
 }
 
 /* Navegação com as abas novas (mantém as quatro originais e a ordem) */
-const EXTRA_TABS=[["questoes","Questões"],["revisao","Revisão"],["aulas","Aulas"]];
+const EXTRA_TABS=[["questoes","Questões"],["revisao","Revisão"],["aulas","Aulas"],["leis","Leis"]];
 function rebuildNav(){
  $$("#bottomNav,#sideNav").forEach(nav=>{
   EXTRA_TABS.forEach(([id,label])=>{
@@ -1674,7 +1942,7 @@ function rebuildNav(){
    if(apo)apo.before(b);else nav.appendChild(b);
   });
   if(nav.id==="sideNav"&&!nav.querySelector(".side-sec")){
-   const grupos=[["Estudar",["inicio","audios","aulas","apostilas"]],
+   const grupos=[["Estudar",["inicio","audios","aulas","leis","apostilas"]],
     ["Treinar",["questoes","revisao"]],["Acompanhar",["concursos"]]];
    grupos.forEach(([nome,ids])=>{
     const h=document.createElement("p");h.className="side-sec";h.textContent=nome;nav.appendChild(h);

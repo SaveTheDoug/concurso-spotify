@@ -1481,3 +1481,41 @@ body.dg-pdf-open .dg-pdf-mini,.dgpdf:fullscreen .dg-pdf-mini{right:48px}
    o player grande das Aulas some atrás da gaveta (como o mini global)
    e volta como estava ao fechar, sem perder posição nem estado. */
 body.dg-pdf-open .dg-aulas-player{display:none!important}
+
+/* Leis em Aula: 8 itens na barra inferior sem estourar o celular. */
+@media(max-width:979px){.bottomnav{grid-template-columns:repeat(8,minmax(0,1fr))!important}
+.bottomnav button span,.bottomnav a span{font-size:clamp(8.5px,2.35vw,10.5px)}}
+body.dg-pdf-open #leisPlayer{display:none!important}
+
+/* Desktop largo (23/12/2026): o conteúdo travava em 1160px encostado
+   na barra lateral e sobrava um vão à direita no PC. Agora a área
+   principal acompanha a tela (topbar e busca junto) e os cards se
+   distribuem em mais colunas conforme a largura, sem ficarem enormes:
+   3 colunas até 1499px, 4 a partir de 1500px, 5 a partir de 2050px.
+   Tablet e celular intactos (tudo aqui é min-width:980px). */
+@media(min-width:980px){
+ .main{max-width:none;margin-left:var(--side,264px);
+  padding-left:clamp(34px,3vw,56px);padding-right:clamp(34px,3vw,56px)}
+ .topbar{margin-left:calc(-1 * clamp(34px,3vw,56px));
+  margin-right:calc(-1 * clamp(34px,3vw,56px));
+  padding-left:clamp(34px,3vw,56px);padding-right:clamp(34px,3vw,56px)}
+ .topbar .search{flex:0 1 min(440px,38vw)}
+ .dg-playlist-page .wrap{max-width:none;
+  padding-left:clamp(34px,3vw,56px);padding-right:clamp(34px,3vw,56px)}
+ /* Leitura não estica junto: questão, flashcard e lei seca ficam numa
+    coluna confortável, alinhada à esquerda como o resto. */
+ .dg-q,.dg-flash,.dg-lei,.dg-capitulos{max-width:1020px}
+}
+@media(min-width:1500px){
+ .grid,.dg-aulas-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ /* Concursos: provas lado a lado em vez de uma faixa larguíssima */
+ #examCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;align-items:stretch}
+ #examCards .exam{margin-top:0;height:100%;box-sizing:border-box}
+ .cals{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(min-width:2050px){
+ .grid,.dg-aulas-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #examCards{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .cals{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
