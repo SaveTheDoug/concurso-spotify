@@ -2124,7 +2124,11 @@ if(qSel){
  qRender();
 }
 
-/* Revisão: flashcards + lei seca a partir dos dados reais do painel/apostilas */
+/* Revisão interativa (23/12/2026): sessão espaçada e modos de arrastar,
+   parear, ordenar, completar, selecionar e memória, derivados dos dados
+   que a plataforma já carrega (629 questões reais, 57 aulas, 38 aulas de
+   leis e a lei seca abaixo). Nada é inventado como questão de prova:
+   questão real vem rotulada com a fonte; o resto é treino derivado. */
 const CARDS=[
 ["SP Águas","Quais são os mínimos da prova objetiva e da discursiva?","8 de 20 nas gerais, 20 de 50 nas específicas e 10 pontos em cada discursiva. A discursiva é corrigida só até o 236º da ênfase."],
 ["SP Águas · Lei seca","Lei nº 9.433/1997, art. 1º: como a água é tratada?","Bem de domínio público, recurso natural limitado e dotado de valor econômico. Em escassez, o uso prioritário é o consumo humano e a dessedentação de animais."],
@@ -2143,24 +2147,41 @@ const CARDS=[
 ["Não inscritos","Qual o conflito de 18/04/2027?","ANPD e Extrema/MG têm prova no mesmo dia. Se entrar nos dois, terá que escolher um. ANPD inscreve de 28/12/2026 a 25/01/2027; Extrema, de 10/02 a 11/03/2027."],
 ["Não inscritos","Receita Federal: qual cargo é mais realista?","Analista-Tributário, com 116 vagas e R$ 12.735,99. Auditor paga R$ 22.921,71, mas são 30 vagas e conteúdo específico mais pesado. Inscrições até 04/02/2027 às 16h."]
 ];
+const REV_CONCURSOS=[
+ ["sp-aguas","SP Águas"],["camara","Câmara"],["ipa-sp","IPA-SP"],
+ ["jandira","Jandira"],["cetesb","CETESB"],["tj-sp","TJ-SP"]];
+const REV_NOME=Object.fromEntries(REV_CONCURSOS);
+const REV_MODOS=[
+ ["hoje","↻","Sessão de hoje","Mistura espaçada: o que venceu, o que errou e o que ainda não viu."],
+ ["flash","▦","Flashcards","Vire o cartão e arraste para o lado: sabia ou não sabia."],
+ ["parear","⇄","Parear","Arraste ou toque para ligar lei, aula e tema certos."],
+ ["ordenar","↕","Ordenar","Ponha capítulos e aulas na ordem em que a matéria anda."],
+ ["lacuna","◐","Lacunas","Complete o termo que a banca troca na lei seca."],
+ ["vf","✓","Verdadeiro ou falso","Literalidade de lei e itens reais de certo ou errado."],
+ ["selecionar","☑","Selecionar","Marque tudo que entra na aula, sem marcar o que não entra."],
+ ["memoria","▣","Memória","Vire as cartas e ache os pares com o menor número de erros."],
+ ["questao","⚡","Questão-relâmpago","Questão real integral, com fonte e gabarito depois de responder."]];
 addSection("revisao",`
- <p class="eyebrow">Flashcards e lei seca</p>
+ <p class="eyebrow">Revisão espaçada · arrastar, parear, ordenar e lembrar</p>
  <h1>Revisão</h1>
- <p class="lead">Toque no cartão para virar.</p>
+ <p class="lead">Sessões curtas com o material real da plataforma. Errou, volta logo; acertou, o intervalo cresce.</p>
  <div class="dg-tools">
-  <select class="dg-select" id="rFiltro" aria-label="Filtrar cartões">
-   <option value="">Todos os temas</option>
-   ${[...new Set(CARDS.map(c=>c[0].split(" ·")[0]))].map(c=>`<option>${esc(c)}</option>`).join("")}
+  <select class="dg-select" id="rFiltro" aria-label="Filtrar revisão por concurso">
+   <option value="">Todos os concursos</option>
+   ${REV_CONCURSOS.map(c=>`<option value="${c[0]}">${esc(c[1])}</option>`).join("")}
+   <option value="geral">Revisão geral</option>
+   <option value="nao">Não inscritos</option>
   </select>
-  <button type="button" class="chip" id="rShuffle">Embaralhar</button>
+  <select class="dg-select" id="rTamanho" aria-label="Tamanho da sessão">
+   <option value="6">Sessão curta · 6</option>
+   <option value="12" selected>Sessão normal · 12</option>
+   <option value="20">Sessão longa · 20</option>
+  </select>
+  <button type="button" class="chip" id="rReset">Zerar progresso</button>
  </div>
- <div class="dg-score" id="rScore"></div>
- <div class="dg-flash" id="rFlash" role="button" tabindex="0" aria-label="Cartão de revisão, toque para virar"></div>
- <div class="dg-extra-actions">
-  <button type="button" class="btn soft" id="rNao">Não sabia</button>
-  <button type="button" class="btn" id="rSim">Sabia ✓</button>
-  <button type="button" class="btn soft" id="rNext">Próximo →</button>
- </div>
+ <div class="dg-rev-dash" id="rDash" aria-live="polite"></div>
+ <div class="dg-rev-modos" id="rModos" role="group" aria-label="Modos de revisão"></div>
+ <div class="dg-rev-stage" id="rStage"></div>
  <h2>Lei seca e pontos que caem</h2>
  <div id="rLei"></div>`);
 
@@ -2208,49 +2229,603 @@ const LEI_SECA={
 const LEIS_PDF={"SP Águas":"apostila-leis-sp-aguas.pdf","Câmara":"apostila-leis-camara.pdf",
  "IPA-SP":"apostila-leis-ipa-sp.pdf","Jandira":"apostila-leis-jandira.pdf",
  "CETESB":"apostila-leis-cetesb.pdf","TJ-SP":"apostila-leis-tj-sp.pdf"};
+const REV_LEI_NOME={"sp-aguas":"SP Águas","camara":"Câmara","ipa-sp":"IPA-SP",
+ "jandira":"Jandira","cetesb":"CETESB","tj-sp":"TJ-SP","geral":"Revisão geral","nao":"Não inscritos"};
 function rLeiRender(v){
  const el=$("#rLei");if(!el)return;
- if(!v){el.innerHTML=`<p class="lead">Escolha um concurso no filtro acima para ver a lei seca dele.</p>`;return}
- const itens=LEI_SECA[v]||[];
- const pdf=LEIS_PDF[v];
- el.innerHTML=(pdf?`<div class="dg-extra-actions" style="margin:0 0 12px"><button type="button" class="btn" data-pdf="${pdf}" data-pdf-title="Apostila de leis · ${esc(v)}">Apostila de leis · ${esc(v)}</button></div>`:"")
+ const nome=REV_LEI_NOME[v]||"";
+ if(!nome){el.innerHTML=`<p class="lead">Escolha um concurso no filtro acima para ver a lei seca dele.</p>`;return}
+ const itens=LEI_SECA[nome]||[];
+ const pdf=LEIS_PDF[nome];
+ el.innerHTML=(pdf?`<div class="dg-extra-actions" style="margin:0 0 12px"><button type="button" class="btn" data-pdf="${pdf}" data-pdf-title="Apostila de leis · ${esc(nome)}">Apostila de leis · ${esc(nome)}</button></div>`:"")
   +(itens.length?itens.map(([t,p])=>`<details class="dg-lei"><summary>${esc(t)}</summary><p>${p}</p></details>`).join("")
   :`<p class="lead">Sem lei seca cadastrada para este tema.</p>`);
 }
-let rList=CARDS.slice(),rIdx=0,rState={};
-try{rState=JSON.parse(store.get("dg:revisao")||"{}")}catch(e){}
-function rRender(){
- const el=$("#rFlash");if(!el||!rList.length)return;
- if(rIdx>=rList.length)rIdx=0;
- const c=rList[rIdx];
- const sab=Object.values(rState).filter(Boolean).length,tot=Object.keys(rState).length;
- $("#rScore").innerHTML=`
-  <div class="stat"><b>${rIdx+1} de ${rList.length}</b><span>cartão atual</span></div>
-  <div class="stat"><b>${sab}</b><span>marcados como sabia</span></div>
-  <div class="stat"><b>${tot-sab}</b><span>para revisar de novo</span></div>`;
- el.classList.remove("virado");el.setAttribute("aria-pressed","false");
- el.innerHTML=`<div class="dg-flash-in">
-  <div class="dg-face"><span class="rotulo">${esc(c[0])}</span>
-   <p class="texto">${esc(c[1])}</p><span class="dica">Toque para ver a resposta</span></div>
-  <div class="dg-face verso"><span class="rotulo">Resposta · ${esc(c[0])}</span>
-   <p class="texto pequeno">${esc(c[2])}</p><span class="dica">Toque para voltar à pergunta</span></div></div>`;
+
+/* ---------- estado e revisão espaçada ---------- */
+const REV_DIAS=[0,1,3,7,14,30,60];
+let revState={items:{},xp:0,total:0,certas:0,sessoes:0,melhorSeq:0};
+try{const s=JSON.parse(store.get("dg:revisao-v2")||"null");
+ if(s&&s.items)revState=Object.assign(revState,s)}catch(e){}
+try{const old=JSON.parse(store.get("dg:revisao")||"{}");
+ Object.keys(old).forEach(k=>{const id="card:"+k;
+  if(!revState.items[id])revState.items[id]={box:old[k]?2:0,due:Date.now(),seen:1,ok:old[k]?1:0,err:old[k]?0:1}})}catch(e){}
+function revSave(){store.set("dg:revisao-v2",JSON.stringify(revState));
+ store.set("dg:revisao",JSON.stringify(Object.fromEntries(
+  Object.entries(revState.items).filter(([k])=>k.startsWith("card:"))
+   .map(([k,v])=>[k.slice(5),v.box>0]))))}
+let revSessao=null,revCache={};
+const revFiltro=()=>($("#rFiltro")||{}).value||"";
+const revEmbaralhar=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){
+ const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const revCorta=(s,n)=>{s=String(s||"").replace(/\s+/g," ").trim();
+ return s.length>n?s.slice(0,n-1).trim()+"…":s};
+const revSemHtml=s=>String(s||"").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim();
+function revPeso(id){const it=revState.items[id],now=Date.now();
+ if(!it)return 1+Math.random()*.8;
+ if(it.due<=now)return (it.err>it.ok?-.4:0)+Math.random()*.8;
+ return 2+Math.random()*.8}
+function revPegar(itens,n,idFn,usados){
+ const vistos=new Set(usados||[]);
+ return itens.filter(x=>!vistos.has(idFn(x)))
+  .map(x=>[revPeso(idFn(x)),x]).sort((a,b)=>a[0]-b[0])
+  .slice(0,n).map(x=>x[1])}
+function revRegistrar(id,ok){
+ if(!id)return;
+ const it=revState.items[id]||{box:0,due:0,seen:0,ok:0,err:0};
+ it.seen++;if(ok){it.ok++;it.box=Math.min(REV_DIAS.length-1,it.box+1)}
+ else{it.err++;it.box=0}
+ it.due=Date.now()+(ok?REV_DIAS[it.box]*864e5:0);
+ it.last=Date.now();revState.items[id]=it;
+ revState.total++;if(ok)revState.certas++;
+ if(revSessao){revSessao.total++;if(ok){revSessao.certas++;revSessao.seq++;
+   revSessao.melhor=Math.max(revSessao.melhor,revSessao.seq);
+   revState.xp+=10+Math.min(10,revSessao.seq*2)}
+  else revSessao.seq=0}
+ revState.melhorSeq=Math.max(revState.melhorSeq,revSessao?revSessao.melhor:0);
+ revSave();
 }
-const rFlash=$("#rFlash");
-if(rFlash){
- const virar=()=>{const v=rFlash.classList.toggle("virado");
-  rFlash.setAttribute("aria-pressed",v?"true":"false");
-  rFlash.setAttribute("aria-label",v?"Resposta do cartão, toque para voltar à pergunta":"Cartão de revisão, toque para ver a resposta")};
- rFlash.onclick=virar;
- rFlash.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();virar()}};
- const marcar=v=>{rState[rList[rIdx][1]]=v;store.set("dg:revisao",JSON.stringify(rState));
-  rIdx=(rIdx+1)%rList.length;rRender()};
- $("#rSim").onclick=()=>marcar(true);
- $("#rNao").onclick=()=>marcar(false);
- $("#rNext").onclick=()=>{rIdx=(rIdx+1)%rList.length;rRender()};
- $("#rShuffle").onclick=()=>{rList=rList.slice().sort(()=>Math.random()-.5);rIdx=0;rRender()};
- $("#rFiltro").onchange=e=>{const v=e.target.value;
-  rList=v?CARDS.filter(c=>c[0].startsWith(v)):CARDS.slice();rIdx=0;rRender();rLeiRender(v)};
- rRender();rLeiRender($("#rFiltro").value);
+
+/* ---------- fontes derivadas (índices leves, sem duplicar dados) ---------- */
+const revQs=f=>QS.filter(q=>!f||q.slug===f);
+const revAulas=f=>AULAS_FLAT.filter(a=>!f||a.slug===f);
+const revLeisAulas=f=>LEIS_FLAT.filter(a=>!f||a.slug===f);
+function revPares(f){
+ const chave="pares:"+f;if(revCache[chave])return revCache[chave];
+ const pares=[],vistos=new Set();
+ const add=(id,left,right,fonte)=>{left=revCorta(left,120);right=revCorta(right,150);
+  const k=left+"|"+right;if(!left||!right||left===right||vistos.has(k))return;
+  vistos.add(k);pares.push({id,left,right,fonte})};
+ revLeisAulas(f).forEach(a=>{
+  (a.leis||[]).forEach((lei,i)=>add("par:lei:"+a.id+":"+i,lei,
+   a.titulo+" — "+a.tema,"Leis em Aula · "+a.concurso));
+  add("par:leisaula:"+a.id,a.titulo,a.tema,"Leis em Aula · "+a.concurso)});
+ revAulas(f).forEach(a=>{
+  add("par:aula:"+a.id,a.titulo,a.tema,"Aulas · "+a.concurso);
+  (a.capitulos||[]).forEach((c,i)=>{if(i>0)add("par:cap:"+a.id+":"+i,c.titulo,
+   a.titulo+" · "+a.concurso,"Capítulo de aula")})});
+ Object.entries(LEI_SECA).forEach(([nome,itens])=>{
+  const slug=Object.keys(REV_LEI_NOME).find(k=>REV_LEI_NOME[k]===nome);
+  if(f&&slug!==f)return;
+  itens.forEach(([t,p],i)=>add("par:seca:"+slug+":"+i,t,
+   revSemHtml(p).split(". ")[0],"Lei seca · "+nome))});
+ if(!f||f==="geral"||f==="nao")CARDS.forEach((c,i)=>{
+  if(f&&!c[0].startsWith(REV_LEI_NOME[f]))return;
+  add("par:card:"+i,c[1],revCorta(c[2],150),"Cartão DG · "+c[0])});
+ return revCache[chave]=pares;
+}
+function revLacunas(f){
+ const chave="lac:"+f;if(revCache[chave])return revCache[chave];
+ const todas=[],termos=new Set();
+ Object.entries(LEI_SECA).forEach(([nome,itens])=>{
+  const slug=Object.keys(REV_LEI_NOME).find(k=>REV_LEI_NOME[k]===nome);
+  itens.forEach(([t,p],i)=>{
+   const plain=revSemHtml(p);
+   const cands=[];
+   [...p.matchAll(/<b>(.*?)<\/b>/g)].forEach(m=>cands.push(revSemHtml(m[1])));
+   [...plain.matchAll(/\b(?:art\.?\s*\d+[ºo]?|Lei(?: Complementar)? nº [\d.]+\/\d{4}|CONAMA \d+\/\d{4}|NBR \d+\/\d{4}|\d+(?:[.,]\d+)?%|\d+ dias|\d+ horas|\d+ pontos|\d+ questões)\b/gi)]
+    .forEach(m=>cands.push(m[0]));
+   [...new Set(cands)].filter(x=>x.length>=3&&x.length<=70&&plain.includes(x))
+    .forEach(termo=>{termos.add(termo);
+     todas.push({id:"lac:"+slug+":"+i+":"+termo,slug,titulo:t,termo,
+      frase:plain.replace(termo,"_____")})});
+  })});
+ const lista=[...termos];
+ todas.forEach(x=>{x.opcoes=revEmbaralhar([x.termo,
+  ...revEmbaralhar(lista.filter(t=>t!==x.termo)).slice(0,3)])});
+ return revCache[chave]=f?todas.filter(x=>x.slug===f):todas;
+}
+function revFlashDesc(f){
+ const chave="flash:"+f;if(revCache[chave])return revCache[chave];
+ const d=[];
+ CARDS.forEach((c,i)=>{const nome=c[0].split(" ·")[0];
+  const slug=Object.keys(REV_LEI_NOME).find(k=>REV_LEI_NOME[k]===nome);
+  if(!f||slug===f)d.push({id:"card:"+c[1],kind:"card",ref:i})});
+ revQs(f).forEach((q,i)=>d.push({id:"q:"+q.slug+":"+q.fonte+":"+q.stem.slice(0,50),
+  kind:"questao",ref:q}));
+ revLeisAulas(f).forEach(a=>{(a.leis||[]).forEach((lei,i)=>
+  d.push({id:"flash:lei:"+a.id+":"+i,kind:"lei",ref:a,extra:lei}));
+  d.push({id:"flash:leisaula:"+a.id,kind:"leisaula",ref:a})});
+ revAulas(f).forEach(a=>{d.push({id:"flash:aula:"+a.id,kind:"aula",ref:a});
+  (a.capitulos||[]).forEach((c,i)=>{if(i>0)
+   d.push({id:"flash:cap:"+a.id+":"+i,kind:"cap",ref:a,extra:i})})});
+ Object.entries(LEI_SECA).forEach(([nome,itens])=>{
+  const slug=Object.keys(REV_LEI_NOME).find(k=>REV_LEI_NOME[k]===nome);
+  if(f&&slug!==f)return;
+  itens.forEach((it,i)=>d.push({id:"flash:seca:"+slug+":"+i,kind:"seca",
+   ref:it,extra:nome}))});
+ return revCache[chave]=d;
+}
+function revFlashMaterial(desc){
+ if(desc.kind==="card"){const c=CARDS[desc.ref];
+  return{rotulo:c[0],frente:c[1],verso:c[2],fonte:"Cartão DG de revisão"}}
+ if(desc.kind==="questao"){const q=desc.ref;
+  const alts=q.alts&&q.alts.length?q.alts.map((a,i)=>
+   String.fromCharCode(65+i)+") "+a).join("\n"):"Certo ou errado?";
+  const certa=q.alts&&q.alts.length?q.alts[q.ans.charCodeAt(0)-65]:"";
+  return{rotulo:"Questão real · "+q.concurso,frente:q.stem+"\n\n"+alts,
+   verso:"Gabarito: "+q.ans+(certa?" — "+certa:"")+"\n\n"+(q.comment||""),
+   fonte:"Fonte: "+q.fonte}}
+ if(desc.kind==="lei"){const a=desc.ref;
+  return{rotulo:"Leis em Aula · "+a.concurso,
+   frente:desc.extra+"\n\nEm qual aula ela entra e qual é o tema?",
+   verso:a.titulo+"\n\n"+a.tema,fonte:"Treino derivado da série Leis em Aula"}}
+ if(desc.kind==="leisaula"){const a=desc.ref;
+  return{rotulo:"Leis em Aula · "+a.concurso,
+   frente:a.titulo+"\n\nQuais leis e temas essa aula amarra?",
+   verso:a.tema+((a.leis||[]).length?"\n\n"+a.leis.join("\n"):""),
+   fonte:"Treino derivado da série Leis em Aula"}}
+ if(desc.kind==="aula"){const a=desc.ref;
+  return{rotulo:"Aulas · "+a.concurso,frente:a.titulo+"\n\nQual é o mapa dessa aula?",
+   verso:a.tema+((a.capitulos||[]).length?"\n\nCapítulos: "+
+    a.capitulos.slice(1,7).map(c=>c.titulo).join(" · "):""),
+   fonte:"Treino derivado da série Aulas"}}
+ if(desc.kind==="cap"){const a=desc.ref,c=a.capitulos[desc.extra],
+   prox=a.capitulos[desc.extra+1];
+  return{rotulo:"Capítulo · "+a.concurso,
+   frente:"“"+c.titulo+"”\n\nDe qual aula é esse capítulo e o que vem depois?",
+   verso:a.titulo+" — "+a.tema+(prox?"\n\nDepois: "+prox.titulo:"\n\nÉ o fechamento da aula."),
+   fonte:"Treino derivado dos capítulos da aula"}}
+ const it=desc.ref;
+ return{rotulo:"Lei seca · "+desc.extra,frente:it[0]+"\n\nO que não pode trocar aqui?",
+  verso:revSemHtml(it[1]),fonte:"Lei seca da plataforma · treino derivado"};
+}
+function revFontesOrdenar(f){
+ const chave="ord:"+f;if(revCache[chave])return revCache[chave];
+ const fontes=[];
+ [...revAulas(f),...revLeisAulas(f)].forEach(a=>{
+  const caps=(a.capitulos||[]).slice(1);
+  if(caps.length>=5)fontes.push({id:"ord:cap:"+a.id,
+   titulo:"Capítulos de “"+a.titulo+"”",fonte:a.concurso,
+   itens:caps.map(c=>c.titulo)})});
+ REV_CONCURSOS.forEach(([slug,nome])=>{if(f&&f!==slug)return;
+  const aulas=revAulas(slug),leis=revLeisAulas(slug);
+  if(aulas.length>=5)fontes.push({id:"ord:aulas:"+slug,
+   titulo:"Ordem das aulas de "+nome,fonte:"Série Aulas",
+   itens:aulas.map(a=>a.titulo)});
+  if(leis.length>=5)fontes.push({id:"ord:leis:"+slug,
+   titulo:"Ordem das aulas de leis de "+nome,fonte:"Leis em Aula",
+   itens:leis.map(a=>a.titulo)})});
+ return revCache[chave]=fontes;
+}
+function revFontesSelecionar(f){
+ const chave="sel:"+f;if(revCache[chave])return revCache[chave];
+ const fontes=[];
+ revLeisAulas(f).forEach(a=>{if((a.leis||[]).length>=3)
+  fontes.push({id:"sel:leis:"+a.id,aula:a,certos:a.leis.slice(),
+   titulo:"Quais leis entram em “"+a.titulo+"”?",
+   pool:revLeisAulas(a.slug).flatMap(x=>x.leis||[])})});
+ revAulas(f).forEach(a=>{const caps=(a.capitulos||[]).slice(1).map(c=>c.titulo);
+  if(caps.length>=4)fontes.push({id:"sel:cap:"+a.id,aula:a,certos:caps,
+   titulo:"Quais capítulos são de “"+a.titulo+"”?",
+   pool:revAulas(a.slug).flatMap(x=>(x.capitulos||[]).slice(1).map(c=>c.titulo))})});
+ return revCache[chave]=fontes;
+}
+function revContagens(f){
+ const pares=revPares(f),qs=revQs(f);
+ return{hoje:revFlashDesc(f).length+pares.length+qs.length,
+  flash:revFlashDesc(f).length,parear:pares.length,
+  ordenar:revFontesOrdenar(f).length,lacuna:revLacunas(f).length,
+  vf:pares.length+qs.filter(q=>q.ans==="Certo"||q.ans==="Errado").length,
+  selecionar:revFontesSelecionar(f).length,memoria:pares.length,questao:qs.length};
+}
+
+/* ---------- painel, modos e sessão ---------- */
+function revDash(){
+ const el=$("#rDash");if(!el)return;
+ const now=Date.now(),itens=Object.values(revState.items);
+ const vencidos=itens.filter(i=>i.due<=now).length;
+ const dominados=itens.filter(i=>i.box>=4).length;
+ const acc=revState.total?Math.round(revState.certas/revState.total*100):0;
+ el.innerHTML=`
+  <div class="dg-rev-stat destaque"><b>${vencidos}</b><span>para revisar agora</span></div>
+  <div class="dg-rev-stat"><b>${revState.xp}</b><span>XP acumulado</span></div>
+  <div class="dg-rev-stat"><b>${acc}%</b><span>em ${revState.total} respostas</span></div>
+  <div class="dg-rev-stat"><b>${dominados}</b><span>itens dominados</span></div>
+  <div class="dg-rev-stat"><b>${revState.melhorSeq}</b><span>melhor sequência</span></div>`;
+}
+function revModosRender(){
+ const el=$("#rModos");if(!el)return;
+ const cont=revContagens(revFiltro());
+ el.innerHTML=REV_MODOS.map(([id,ico,titulo,desc])=>`
+  <button type="button" class="dg-rev-modo ${revSessao&&revSessao.modo===id?"on":""}"
+   data-rev-mode="${id}" ${cont[id]?"":"disabled"} aria-pressed="${revSessao&&revSessao.modo===id}">
+   <span class="dg-rev-ico" aria-hidden="true">${ico}</span>
+   <b>${titulo}</b><span>${desc}</span>
+   <em>${cont[id].toLocaleString("pt-BR")} itens neste filtro</em></button>`).join("");
+ $$("#rModos [data-rev-mode]").forEach(b=>b.onclick=()=>revIniciar(b.dataset.revMode));
+}
+function revStageInicial(){
+ const f=revFiltro(),nome=f?REV_LEI_NOME[f]:"todos os concursos";
+ const vencidos=Object.values(revState.items).filter(i=>i.due<=Date.now()).length;
+ $("#rStage").innerHTML=`<div class="dg-rev-hero">
+  <div><span class="dg-rev-kicker">Pronto para ${esc(nome)}</span>
+  <h2>${vencidos?vencidos+" itens chamando revisão":"Comece pela sessão de hoje"}</h2>
+  <p>Arraste o flashcard, ligue os pares, ordene os capítulos e complete a lei seca.
+  No celular é toque e arrasto; no computador, mouse e teclado funcionam do mesmo jeito.</p></div>
+  <button type="button" class="btn dg-rev-start" id="rStartHoje">Começar sessão de hoje</button></div>`;
+ $("#rStartHoje").onclick=()=>revIniciar("hoje");
+}
+function revCabecalho(titulo,sub){
+ const s=revSessao,pct=s&&s.passos?Math.round(s.idx/s.passos*100):0;
+ const tempo=s?Math.max(0,Math.round((Date.now()-s.inicio)/1000)):0;
+ return `<div class="dg-rev-session-head">
+  <div><span class="dg-rev-kicker">${esc(REV_MODOS.find(m=>m[0]===s.modo)[2])} · passo ${Math.min(s.idx+1,s.passos)} de ${s.passos}</span>
+  <h2>${esc(titulo)}</h2>${sub?`<p>${esc(sub)}</p>`:""}</div>
+  <div class="dg-rev-placar"><b>${s.certas}/${s.total}</b><span>acertos · sequência ${s.seq} · ${Math.floor(tempo/60)}:${String(tempo%60).padStart(2,"0")}</span></div></div>
+  <div class="dg-rev-progress" role="progressbar" aria-label="Progresso da sessão"
+   aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>`;
+}
+function revFeedback(ok,html){
+ const s=revSessao,ultimo=s.idx>=s.passos-1;
+ const box=document.createElement("div");
+ box.className="dg-rev-feedback "+(ok?"ok":"erro");
+ box.setAttribute("aria-live","polite");
+ box.innerHTML=`<b>${ok?"Boa.":"Essa volta logo."}</b><div>${html}</div>
+  <button type="button" class="btn" id="rNext">${ultimo?"Ver resultado":"Próximo →"}</button>`;
+ $("#rStage").appendChild(box);
+ revDash();
+ const next=$("#rNext");next.onclick=()=>{s.idx++;
+  if(s.idx>=s.passos)revFim();else revPasso()};
+ if(next.focus)next.focus();
+}
+function revFim(){
+ const s=revSessao;revState.sessoes++;revSave();
+ const acc=s.total?Math.round(s.certas/s.total*100):0;
+ $("#rStage").innerHTML=`<div class="dg-rev-fim">
+  <span class="dg-rev-kicker">Sessão fechada</span>
+  <h2>${s.certas} de ${s.total} · ${acc}%</h2>
+  <p>Melhor sequência: ${s.melhor}. O que errou volta em minutos; o que acertou ganhou intervalo maior.</p>
+  <div class="dg-extra-actions">
+   <button type="button" class="btn" id="rAgain">Outra sessão igual</button>
+   <button type="button" class="btn soft" id="rModesBack">Escolher outro modo</button></div></div>`;
+ revSessao=null;revDash();revModosRender();
+ $("#rAgain").onclick=()=>revIniciar(s.modo);
+ $("#rModesBack").onclick=()=>{revStageInicial();
+  const m=$("#rModos");if(m&&m.scrollIntoView)m.scrollIntoView({behavior:"smooth"})};
+}
+function revIniciar(modo){
+ const tamanho=+($("#rTamanho")||{}).value||12;
+ const quadros=["parear","memoria","ordenar","selecionar"].includes(modo);
+ revSessao={modo,passos:quadros?Math.min(tamanho,6):tamanho,idx:0,
+  total:0,certas:0,seq:0,melhor:0,inicio:Date.now(),usados:[]};
+ revModosRender();revPasso();
+ const st=$("#rStage");if(st&&st.scrollIntoView)st.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function revPasso(){
+ const s=revSessao;if(!s)return;
+ let modo=s.modo;
+ if(modo==="hoje"){
+  const ciclo=["flash","lacuna","vf","questao","parear","flash","ordenar",
+   "selecionar","memoria","lacuna","vf","flash"];
+  modo=ciclo[s.idx%ciclo.length];
+  if(!revContagens(revFiltro())[modo])modo="flash";
+ }
+ ({flash:revPassoFlash,parear:()=>revPassoParear(s.modo==="hoje"?4:6),
+   ordenar:revPassoOrdenar,lacuna:revPassoLacuna,vf:revPassoVF,
+   selecionar:revPassoSelecionar,memoria:()=>revPassoMemoria(s.modo==="hoje"?4:6),
+   questao:revPassoQuestao}[modo]||revPassoFlash)();
+}
+
+/* ---------- flashcards com arrasto ---------- */
+function revPassoFlash(){
+ const f=revFiltro(),s=revSessao;
+ const desc=revPegar(revFlashDesc(f),1,d=>d.id,s.usados)[0];
+ if(!desc){$("#rStage").innerHTML=revCabecalho("Sem cartões neste filtro","Troque o concurso para continuar.");return}
+ s.usados.push(desc.id);
+ const c=revFlashMaterial(desc);let virado=false,respondido=false;
+ $("#rStage").innerHTML=revCabecalho("Lembre antes de virar",
+  "Toque para virar. Depois arraste para a direita se sabia, para a esquerda se não sabia.")+`
+  <div class="dg-flash dg-rev-flash" id="rFlash" role="button" tabindex="0"
+   aria-pressed="false" aria-label="Cartão de revisão, toque para ver a resposta">
+   <span class="dg-rev-swipe nao" aria-hidden="true">Não sabia</span>
+   <span class="dg-rev-swipe sim" aria-hidden="true">Sabia ✓</span>
+   <div class="dg-flash-in">
+    <div class="dg-face"><span class="rotulo">${esc(c.rotulo)}</span>
+     <p class="texto ${c.frente.length>260?"pequeno":""}">${esc(c.frente)}</p>
+     <span class="dica">Toque ou aperte Enter para ver a resposta</span></div>
+    <div class="dg-face verso"><span class="rotulo">Resposta</span>
+     <p class="texto pequeno">${esc(c.verso)}</p>
+     <span class="dica">${esc(c.fonte)}</span></div>
+   </div></div>
+  <div class="dg-extra-actions dg-rev-flash-actions">
+   <button type="button" class="btn soft" id="rNao">← Não sabia</button>
+   <button type="button" class="btn soft" id="rFlip">Virar cartão</button>
+   <button type="button" class="btn" id="rSim">Sabia ✓ →</button></div>`;
+ const flash=$("#rFlash");
+ const virar=()=>{virado=!virado;flash.classList.toggle("virado",virado);
+  flash.setAttribute("aria-pressed",String(virado));
+  flash.setAttribute("aria-label",virado?"Resposta do cartão, toque para voltar à pergunta":
+   "Cartão de revisão, toque para ver a resposta")};
+ const responder=ok=>{if(respondido)return;respondido=true;
+  flash.style.transform="";revRegistrar(desc.id,ok);
+  $$("#rStage .dg-rev-flash-actions button").forEach(b=>b.disabled=true);
+  revFeedback(ok,ok?"Intervalo aumentado para este item.":
+   "Sem problema: ele volta ainda hoje para fixar.")};
+ $("#rFlip").onclick=virar;$("#rSim").onclick=()=>responder(true);
+ $("#rNao").onclick=()=>responder(false);
+ flash.onkeydown=e=>{
+  if(e.key==="Enter"||e.key===" "){e.preventDefault();virar()}
+  else if(e.key==="ArrowRight")responder(true);
+  else if(e.key==="ArrowLeft")responder(false)};
+ let startX=null,dx=0,arrastou=false;
+ flash.addEventListener("pointerdown",e=>{startX=e.clientX||0;dx=0;arrastou=false;
+  if(flash.setPointerCapture&&e.pointerId!==undefined)
+   try{flash.setPointerCapture(e.pointerId)}catch(err){}});
+ flash.addEventListener("pointermove",e=>{if(startX===null)return;
+  dx=(e.clientX||0)-startX;if(Math.abs(dx)>8)arrastou=true;
+  flash.style.transform="translateX("+dx+"px) rotate("+(dx/28)+"deg)";
+  flash.classList.toggle("arrasta-sim",dx>45);
+  flash.classList.toggle("arrasta-nao",dx<-45)});
+ const soltar=()=>{if(startX===null)return;startX=null;
+  flash.classList.remove("arrasta-sim","arrasta-nao");
+  if(dx>70)responder(true);else if(dx<-70)responder(false);
+  else{flash.style.transform="";if(!arrastou)virar()}dx=0};
+ flash.addEventListener("pointerup",soltar);
+ flash.addEventListener("pointercancel",soltar);
+}
+
+/* ---------- parear e memória ---------- */
+function revParesRodada(n){
+ const pares=revPares(revFiltro()),s=revSessao,escolhidos=[];
+ const usadosL=new Set(),usadosR=new Set();
+ revPegar(pares,pares.length,p=>p.id,s.usados).forEach(p=>{
+  if(escolhidos.length>=n||usadosL.has(p.left)||usadosR.has(p.right))return;
+  usadosL.add(p.left);usadosR.add(p.right);escolhidos.push(p)});
+ escolhidos.forEach(p=>s.usados.push(p.id));
+ return escolhidos;
+}
+function revPassoParear(n){
+ const pares=revParesRodada(n);
+ if(pares.length<2){revPassoFlash();return}
+ let sel=null,restam=pares.length,erros=0;
+ $("#rStage").innerHTML=revCabecalho("Ligue os pares certos",
+  "Arraste um item da esquerda até o par dele, ou toque nos dois.")+`
+  <div class="dg-rev-parear">
+   <div class="dg-rev-col" aria-label="Itens para parear">
+    ${revEmbaralhar(pares).map(p=>`<button type="button" draggable="true"
+      class="dg-rev-chip esquerda" data-pair="${esc(p.id)}">${esc(p.left)}</button>`).join("")}</div>
+   <div class="dg-rev-col" aria-label="Pares">
+    ${revEmbaralhar(pares).map(p=>`<button type="button"
+      class="dg-rev-chip direita" data-pair="${esc(p.id)}">${esc(p.right)}</button>`).join("")}</div>
+  </div><p class="dg-rev-status" id="rParearStatus" aria-live="polite">${restam} pares faltando</p>`;
+ const tentar=(esq,dir)=>{
+  if(!esq||!dir||esq.disabled||dir.disabled)return;
+  const ok=esq.dataset.pair===dir.dataset.pair;
+  revRegistrar(esq.dataset.pair,ok);
+  if(ok){esq.disabled=dir.disabled=true;
+   esq.classList.add("certa");dir.classList.add("certa");restam--;
+   $("#rParearStatus").textContent=restam?restam+" pares faltando":"Todos ligados.";
+   if(!restam)revFeedback(erros===0,
+    erros?erros+" tentativa(s) errada(s) no caminho; os pares certos ganharam intervalo.":
+     "Pareamento limpo, sem erro.")}
+  else{erros++;esq.classList.add("errada");dir.classList.add("errada");
+   $("#rParearStatus").textContent="Esse par não fecha. Tente outro.";
+   setTimeout(()=>{esq.classList.remove("errada");dir.classList.remove("errada")},650)}
+  if(sel)sel.classList.remove("sel");sel=null};
+ $$("#rStage .esquerda").forEach(b=>{
+  b.onclick=()=>{if(sel)sel.classList.remove("sel");sel=b;b.classList.add("sel")};
+  b.addEventListener("dragstart",e=>{sel=b;
+   if(e.dataTransfer)e.dataTransfer.setData("text/plain",b.dataset.pair)})});
+ $$("#rStage .direita").forEach(b=>{
+  b.onclick=()=>tentar(sel,b);
+  b.addEventListener("dragover",e=>{e.preventDefault();b.classList.add("sobre")});
+  b.addEventListener("dragleave",()=>b.classList.remove("sobre"));
+  b.addEventListener("drop",e=>{e.preventDefault();b.classList.remove("sobre");tentar(sel,b)})});
+}
+function revPassoMemoria(n){
+ const pares=revParesRodada(n);
+ if(pares.length<2){revPassoFlash();return}
+ const cartas=revEmbaralhar(pares.flatMap(p=>[
+  {pair:p.id,texto:p.left,tipo:"Termo"},{pair:p.id,texto:p.right,tipo:"Par"}]));
+ let aberta=null,restam=pares.length,erros=0,travado=false;
+ $("#rStage").innerHTML=revCabecalho("Ache os pares",
+  "Vire duas cartas por vez. Termo de um lado, par dele do outro.")+`
+  <div class="dg-rev-memoria">${cartas.map((c,i)=>`
+   <button type="button" class="dg-rev-carta" data-pair="${esc(c.pair)}" data-i="${i}"
+    aria-pressed="false" aria-label="Carta ${i+1} virada para baixo">
+    <span class="dg-rev-carta-in"><span class="dg-rev-carta-frente">DG</span>
+    <span class="dg-rev-carta-verso"><em>${esc(c.tipo)}</em>${esc(c.texto)}</span></span>
+   </button>`).join("")}</div>
+  <p class="dg-rev-status" id="rMemStatus" aria-live="polite">${restam} pares escondidos</p>`;
+ $$("#rStage .dg-rev-carta").forEach(b=>b.onclick=()=>{
+  if(travado||b.disabled||b.classList.contains("aberta"))return;
+  b.classList.add("aberta");b.setAttribute("aria-pressed","true");
+  if(!aberta){aberta=b;return}
+  const ok=aberta.dataset.pair===b.dataset.pair;
+  revRegistrar(b.dataset.pair,ok);
+  if(ok){aberta.disabled=b.disabled=true;
+   aberta.classList.add("certa");b.classList.add("certa");aberta=null;restam--;
+   $("#rMemStatus").textContent=restam?restam+" pares escondidos":"Memória fechada.";
+   if(!restam)revFeedback(erros===0,erros?erros+" par(es) errado(s) antes de fechar.":
+    "Todos os pares de primeira.")}
+  else{erros++;travado=true;const a=aberta;aberta=null;
+   a.classList.add("errada");b.classList.add("errada");
+   $("#rMemStatus").textContent="Não é esse par. Guarde onde eles estão.";
+   setTimeout(()=>{a.classList.remove("aberta","errada");
+    b.classList.remove("aberta","errada");
+    a.setAttribute("aria-pressed","false");b.setAttribute("aria-pressed","false");
+    travado=false},800)}});
+}
+
+/* ---------- ordenar ---------- */
+function revPassoOrdenar(){
+ const fontes=revFontesOrdenar(revFiltro()),s=revSessao;
+ const fonte=revPegar(fontes,1,x=>x.id,s.usados)[0];
+ if(!fonte){revPassoFlash();return}
+ s.usados.push(fonte.id);
+ const inicio=Math.floor(Math.random()*Math.max(1,fonte.itens.length-4));
+ const certos=fonte.itens.slice(inicio,inicio+5);
+ let ordem=revEmbaralhar(certos.map((t,i)=>({t,ordem:i})));
+ if(ordem.every((x,i)=>x.ordem===i))ordem.reverse();
+ let respondido=false;
+ const desenhar=()=>{
+  $("#rOrdem").innerHTML=ordem.map((x,i)=>`
+   <li class="dg-rev-ordem-item" draggable="true" data-i="${i}" data-ordem="${x.ordem}">
+    <span class="dg-rev-grip" aria-hidden="true">⠿</span><span>${esc(x.t)}</span>
+    <span class="dg-rev-ordem-btns">
+     <button type="button" data-move="-1" data-i="${i}" ${i===0?"disabled":""}
+      aria-label="Subir ${esc(x.t)}">↑</button>
+     <button type="button" data-move="1" data-i="${i}" ${i===ordem.length-1?"disabled":""}
+      aria-label="Descer ${esc(x.t)}">↓</button></span></li>`).join("");
+  $$("#rOrdem [data-move]").forEach(b=>b.onclick=()=>{
+   const i=+b.dataset.i,j=i+ +b.dataset.move;
+   [ordem[i],ordem[j]]=[ordem[j],ordem[i]];desenhar()});
+  let de=null;
+  $$("#rOrdem .dg-rev-ordem-item").forEach(li=>{
+   li.addEventListener("dragstart",()=>{de=+li.dataset.i});
+   li.addEventListener("dragover",e=>e.preventDefault());
+   li.addEventListener("drop",e=>{e.preventDefault();const para=+li.dataset.i;
+    if(de===null||de===para)return;const [x]=ordem.splice(de,1);
+    ordem.splice(para,0,x);de=null;desenhar()})});
+ };
+ $("#rStage").innerHTML=revCabecalho(fonte.titulo,
+  "Arraste os itens ou use as setas. Fonte: "+fonte.fonte)+`
+  <ol class="dg-rev-ordem" id="rOrdem"></ol>
+  <div class="dg-extra-actions"><button type="button" class="btn" id="rOrdemCheck">Conferir ordem</button></div>`;
+ desenhar();
+ $("#rOrdemCheck").onclick=()=>{if(respondido)return;respondido=true;
+  const acertos=ordem.filter((x,i)=>x.ordem===i).length,ok=acertos===ordem.length;
+  revRegistrar(fonte.id,ok);
+  $$("#rOrdem .dg-rev-ordem-item").forEach((li,i)=>
+   li.classList.add(ordem[i].ordem===i?"certa":"errada"));
+  $("#rOrdemCheck").disabled=true;
+  revFeedback(ok,(ok?"Ordem exata.":acertos+" de "+ordem.length+" no lugar certo.")+
+   "<br><b>Ordem certa:</b> "+certos.map(esc).join(" → "))};
+}
+
+/* ---------- lacunas, verdadeiro/falso, selecionar e questão real ---------- */
+function revOpcoesHTML(opcoes){
+ return `<div class="dg-rev-opcoes">${opcoes.map((o,i)=>`
+  <button type="button" class="dg-alt dg-rev-opcao" data-i="${i}" data-ok="${o.ok?1:0}">
+   <span class="letra">${String.fromCharCode(65+i)}</span><span>${esc(o.texto)}</span></button>`).join("")}</div>`;
+}
+function revLigarOpcoes(feedback){
+ let respondido=false;
+ $$("#rStage .dg-rev-opcao").forEach(b=>b.onclick=()=>{
+  if(respondido)return;respondido=true;
+  const ok=b.dataset.ok==="1";
+  $$("#rStage .dg-rev-opcao").forEach(x=>{x.disabled=true;
+   if(x.dataset.ok==="1")x.classList.add("certa");
+   else if(x===b)x.classList.add("errada")});
+  feedback(ok)});
+}
+function revPassoLacuna(){
+ const lac=revPegar(revLacunas(revFiltro()),1,x=>x.id,revSessao.usados)[0];
+ if(!lac){revPassoFlash();return}
+ revSessao.usados.push(lac.id);
+ $("#rStage").innerHTML=revCabecalho("Complete a lei seca",
+  "Treino derivado da lei seca da plataforma · "+lac.titulo)+`
+  <article class="dg-q dg-rev-card"><p class="stem">${esc(lac.frase)}</p>
+  ${revOpcoesHTML(lac.opcoes.map(t=>({texto:t,ok:t===lac.termo})))}</article>`;
+ revLigarOpcoes(ok=>{revRegistrar(lac.id,ok);
+  revFeedback(ok,"O termo é <b>"+esc(lac.termo)+"</b>.")});
+}
+function revPassoVF(){
+ const f=revFiltro(),s=revSessao;
+ const reais=revQs(f).filter(q=>q.ans==="Certo"||q.ans==="Errado");
+ if(reais.length&&Math.random()<.45){
+  const q=revPegar(reais,1,x=>"vf:q:"+x.fonte+x.stem.slice(0,40),s.usados)[0];
+  const id="vf:q:"+q.fonte+q.stem.slice(0,40);s.usados.push(id);
+  $("#rStage").innerHTML=revCabecalho("Certo ou errado?",
+   "Questão real · "+q.concurso+" · "+q.fonte)+`
+   <article class="dg-q dg-rev-card"><p class="stem">${esc(q.stem)}</p>
+   ${revOpcoesHTML([{texto:"Certo",ok:q.ans==="Certo"},
+    {texto:"Errado",ok:q.ans==="Errado"}])}</article>`;
+  revLigarOpcoes(ok=>{revRegistrar(id,ok);
+   revFeedback(ok,"Gabarito: <b>"+esc(q.ans)+"</b>. "+esc(q.comment||""))});
+  return;
+ }
+ const pares=revPares(f);
+ const p=revPegar(pares,1,x=>x.id,s.usados)[0];
+ if(!p){revPassoFlash();return}
+ s.usados.push(p.id);
+ const outro=revEmbaralhar(pares.filter(x=>x.right!==p.right))[0];
+ const verdadeiro=!outro||Math.random()<.5;
+ const afirmacao="“"+p.left+"” está ligado a “"+(verdadeiro?p.right:outro.right)+"”.";
+ $("#rStage").innerHTML=revCabecalho("Verdadeiro ou falso?",
+  "Treino derivado · "+p.fonte)+`
+  <article class="dg-q dg-rev-card"><p class="stem">${esc(afirmacao)}</p>
+  ${revOpcoesHTML([{texto:"Verdadeiro",ok:verdadeiro},
+   {texto:"Falso",ok:!verdadeiro}])}</article>`;
+ revLigarOpcoes(ok=>{revRegistrar(p.id,ok);
+  revFeedback(ok,"O par certo é <b>"+esc(p.left)+"</b> → "+esc(p.right)+".")});
+}
+function revPassoSelecionar(){
+ const fontes=revFontesSelecionar(revFiltro()),s=revSessao;
+ const fonte=revPegar(fontes,1,x=>x.id,s.usados)[0];
+ if(!fonte){revPassoFlash();return}
+ s.usados.push(fonte.id);
+ const certos=revEmbaralhar([...new Set(fonte.certos)]).slice(0,3);
+ const errados=revEmbaralhar([...new Set(fonte.pool)]
+  .filter(x=>!fonte.certos.includes(x))).slice(0,3);
+ const opcoes=revEmbaralhar([...certos.map(t=>({texto:t,ok:true})),
+  ...errados.map(t=>({texto:t,ok:false}))]);
+ let respondido=false;
+ $("#rStage").innerHTML=revCabecalho(fonte.titulo,
+  "Selecione todas as certas e confira. Treino derivado de "+fonte.aula.concurso)+`
+  <div class="dg-rev-opcoes">${opcoes.map((o,i)=>`
+   <button type="button" class="dg-alt dg-rev-opcao dg-rev-multi" data-i="${i}"
+    data-ok="${o.ok?1:0}" aria-pressed="false">
+    <span class="letra">☐</span><span>${esc(o.texto)}</span></button>`).join("")}</div>
+  <div class="dg-extra-actions"><button type="button" class="btn" id="rSelCheck">Conferir seleção</button></div>`;
+ $$("#rStage .dg-rev-multi").forEach(b=>b.onclick=()=>{
+  const on=b.classList.toggle("sel");b.setAttribute("aria-pressed",String(on));
+  b.querySelector(".letra").textContent=on?"☑":"☐"});
+ $("#rSelCheck").onclick=()=>{if(respondido)return;respondido=true;
+  let acertos=0;
+  $$("#rStage .dg-rev-multi").forEach(b=>{b.disabled=true;
+   const certo=b.dataset.ok==="1",marcado=b.classList.contains("sel");
+   if(certo===marcado)acertos++;
+   b.classList.add(certo?"certa":marcado?"errada":"")});
+  const ok=acertos===opcoes.length;revRegistrar(fonte.id,ok);
+  $("#rSelCheck").disabled=true;
+  revFeedback(ok,acertos+" de "+opcoes.length+" decisões certas. As verdes entram na aula.")};
+}
+function revPassoQuestao(){
+ const qs=revQs(revFiltro()),s=revSessao;
+ const q=revPegar(qs,1,x=>"q:"+x.slug+":"+x.fonte+":"+x.stem.slice(0,50),s.usados)[0];
+ if(!q){revPassoFlash();return}
+ const id="q:"+q.slug+":"+q.fonte+":"+q.stem.slice(0,50);s.usados.push(id);
+ const opcoes=q.alts&&q.alts.length?q.alts.map((a,i)=>({texto:a,
+   ok:String.fromCharCode(65+i)===q.ans}))
+  :[{texto:"Certo",ok:q.ans==="Certo"},{texto:"Errado",ok:q.ans==="Errado"}];
+ $("#rStage").innerHTML=revCabecalho("Questão real, sem resumo",
+  q.concurso+" · "+q.fonte)+`
+  <article class="dg-q dg-rev-card"><p class="stem">${esc(q.stem)}</p>
+  ${revOpcoesHTML(opcoes)}</article>`;
+ revLigarOpcoes(ok=>{revRegistrar(id,ok);
+  revFeedback(ok,"Gabarito: <b>"+esc(q.ans)+"</b>. "+esc(q.comment||""))});
+}
+
+/* ---------- ligação da aba ---------- */
+if($("#rFiltro")){
+ $("#rFiltro").onchange=e=>{revSessao=null;revDash();revModosRender();
+  revStageInicial();rLeiRender(e.target.value)};
+ $("#rReset").onclick=()=>{
+  revState={items:{},xp:0,total:0,certas:0,sessoes:0,melhorSeq:0};
+  revSessao=null;revSave();revDash();revModosRender();revStageInicial()};
+ revDash();revModosRender();revStageInicial();rLeiRender(revFiltro());
 }
 
 /* Navegação com as abas novas (mantém as quatro originais e a ordem) */
