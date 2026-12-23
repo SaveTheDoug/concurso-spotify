@@ -8,6 +8,43 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},
  set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+/* Áudio único (23/12/2026): Podcasts, Aulas, Leis, mini global e popup
+   dos slides nunca tocam juntos. dgPlay é a única porta de play: pausa
+   os outros elementos, invalida play pendente anterior (promessa que
+   resolve tarde não ressuscita áudio pausado/trocado) e o listener de
+   captura barra qualquer play que escape (ex.: script da playlist). */
+let dgAudioGen=0,dgAudioAtual=null,dgAudioPendente=false;
+function dgPausarOutros(exceto){
+ $$("audio").forEach(o=>{if(o!==exceto&&!o.paused)o.pause()});
+}
+function dgPlay(au){
+ if(!au)return;
+ const gen=++dgAudioGen;dgAudioAtual=au;dgAudioPendente=true;
+ dgPausarOutros(au);
+ let p;try{p=au.play()}catch(e){dgAudioPendente=false;return}
+ if(p&&p.then)p.then(()=>{
+  if(gen===dgAudioGen)dgAudioPendente=false;
+  else if(dgAudioAtual!==au)au.pause();
+ }).catch(()=>{if(gen===dgAudioGen)dgAudioPendente=false});
+ else dgAudioPendente=false;
+ return p;
+}
+window.__dgPlay=dgPlay;window.__dgPause=dgPause;
+function dgPause(au){
+ if(!au)return;
+ const eraAtual=dgAudioAtual===au;
+ if(eraAtual){dgAudioGen++;dgAudioAtual=null;dgAudioPendente=false}
+ /* pause() também cancela play pendente do elemento atual */
+ if(!au.paused||eraAtual)au.pause();
+}
+document.addEventListener("play",e=>{
+ const au=e.target;
+ if(!au||au.tagName!=="AUDIO")return;
+ if(dgAudioAtual&&dgAudioAtual!==au&&(!dgAudioAtual.paused||dgAudioPendente)){
+  au.pause();return; /* play atrasado de faixa já trocada/pausada */
+ }
+ dgAudioAtual=au;dgAudioPendente=false;dgPausarOutros(au);
+},true);
 /* Barra fina flutuante (todos os players): thumb + título/subtítulo + play,
    progresso fino clicável na base e controles extras só no painel expansível. */
 function setSlimExpanded(box,btn,open){
@@ -486,6 +523,7 @@ if(audio&&$("#list")){
  }
  const closeBtn=$("#playerClose");
  if(closeBtn)closeBtn.onclick=()=>{
+  dgPause(audio); /* fechar não deixa episódio rolando escondido */
   setSlimExpanded(playerEl,expandBtn,false);
   playerEl.hidden=true;document.body.classList.add("dg-player-hidden");};
  const showPlayer=()=>{if(playerEl.hidden){playerEl.hidden=false;
@@ -728,7 +766,7 @@ function aulasRender(){
         <button type="button" class="btn dg-aula-ouvir" data-aulas-play="${esc(a.id)}">▶ ${pct&&!p.done?"Continuar":"Ouvir"}</button>
         <button type="button" class="btn soft" data-pdf="${esc(a.acompanhamento)}" data-pdf-aula="${esc(a.id)}"
          data-pdf-title="Acompanhamento · ${esc(g.nome)} · Aula ${a.numero}">Slides</button>
-        <button type="button" class="btn soft" data-pdf="${esc(a.roteiro)}"
+        <button type="button" class="btn soft" data-pdf="${esc(a.roteiro)}" data-pdf-track="${esc(a.id)}"
          data-pdf-title="Roteiro · ${esc(g.nome)} · Aula ${a.numero}${a.roteiroUnico?" (roteiro único da série)":""}">Roteiro</button>
         <button type="button" class="btn soft" data-aulas-mark="${esc(a.id)}"
          aria-pressed="${p.done?"true":"false"}" title="${p.done?"Ouvido — toque para desmarcar":"Marcar ouvido"}">${p.done?"✓ Ouvido":"✓ Marcar"}</button>
@@ -881,7 +919,7 @@ const aulasAudio=$("#aulasAudio");
 const aulasCloseBtn=$("#aulasClose");
 wireSlim($("#aulasPlayer"),$("#aulasExpand"));
 makeMiniDraggable($("#aulasPlayer"),"aulas");
-if(aulasCloseBtn)aulasCloseBtn.addEventListener("click",()=>{aulasSavePos();if(aulasAudio)aulasAudio.pause();
+if(aulasCloseBtn)aulasCloseBtn.addEventListener("click",()=>{aulasSavePos();dgPause(aulasAudio);
  setSlimExpanded($("#aulasPlayer"),$("#aulasExpand"),false);
  $("#aulasPlayer").hidden=true;document.body.classList.remove("dg-aulas-tocando");if(aulasAtual)aulasAtualizarCard(aulasAtual.id);
  if(typeof miniRender==="function")miniRender()});
@@ -924,22 +962,33 @@ function aulasPlay(id,autoplay=true,alternar=false){
   /* Mesmo áudio já carregado: nunca reseta. Continuar/Ouvir só toca;
      só o botão do player alterna play/pause. */
   $("#aulasPlayer").hidden=false;aulasSyncSlidesBtn();pdfMiniSerie="aulas";
-  const leisAu=$("#leisAudio");if(leisAu&&!leisAu.paused)leisAu.pause();
-  if(!autoplay)return;
-  if(!aulasAudio.paused){if(alternar)aulasAudio.pause();return}
+  miniTrack=a;
+  const leisAu=$("#leisAudio");if(leisAu)dgPause(leisAu);
+  const leisPlayerEl=$("#leisPlayer");if(leisPlayerEl)leisPlayerEl.hidden=true;
+  /* Mesmo áudio no mini: adota a posição dele e pausa o elemento do
+     mini, senão os dois tocavam a mesma aula e pausar um não parava. */
+  if(miniAudio&&miniAudio.src&&miniAudio.dataset.trackId===id){
+   if(miniAudio.currentTime>0&&(!miniAudio.paused||aulasAudio.currentTime<1))
+    aulasAudio.currentTime=miniAudio.currentTime;
+   dgPause(miniAudio);
+  }else if(miniAudio)dgPause(miniAudio);
+  if(!autoplay){miniRender();return}
+  if(!aulasAudio.paused){if(alternar)dgPause(aulasAudio);miniRender();return}
   const p=aulasProg[id]||{};
   if(!aulasResumePendente&&aulasAudio.currentTime<1&&p.pos>10&&!p.done&&
      aulasAudio.readyState>=1&&p.pos<(aulasAudio.duration||0)-10)
    aulasAudio.currentTime=p.pos;
-  aulasAudio.play();return;
+  dgPlay(aulasAudio);miniRender();return;
  }
  aulasSavePos();
- const leisAu=$("#leisAudio");if(leisAu&&!leisAu.paused)leisAu.pause();
+ const leisAu=$("#leisAudio");if(leisAu)dgPause(leisAu);
+ const leisPlayerEl2=$("#leisPlayer");if(leisPlayerEl2)leisPlayerEl2.hidden=true;
  pdfMiniSerie="aulas";
  /* Mini com esta ou outra aula: salva a posição dele e pausa antes de
     trocar, senão o pause do mini gravava o currentTime~0 daqui por cima. */
- if(miniTrack)miniSave(miniAudio);
- if(miniAudio&&!miniAudio.paused)miniAudio.pause();
+ if(miniAudio&&miniAudio.src)miniSave(miniAudio);
+ dgPause(miniAudio);
+ miniTrack=a;
  aulasAtual=a;
  const p=aulasProg[a.id]||{};
  const posSalva=(!p.done&&p.pos>0)?p.pos:0;
@@ -974,8 +1023,10 @@ function aulasPlay(id,autoplay=true,alternar=false){
   return `<button type="button" class="dg-cap" ${seg===null?"disabled":""} data-aulas-cap="${seg??""}">
    <span style="flex:1">${esc(c.titulo)}</span><span>${esc(c.tempo||"")}</span></button>`}).join(""):"";
  $$("#aulasCaps [data-aulas-cap]").forEach(b=>b.onclick=()=>{
-  if(b.dataset.aulasCap!==""){aulasResumePendente=null;aulasAudio.currentTime=+b.dataset.aulasCap;aulasAudio.play()}});
- if(autoplay)aulasAudio.play();
+  if(b.dataset.aulasCap!==""){aulasResumePendente=null;miniTrack=a;pdfMiniSerie="aulas";
+   const leisAu=$("#leisAudio");if(leisAu)dgPause(leisAu);
+   aulasAudio.currentTime=+b.dataset.aulasCap;dgPlay(aulasAudio)}});
+ if(autoplay)dgPlay(aulasAudio);
  syncAulaNav();
  aulasMarcarAtual();
 }
@@ -989,14 +1040,18 @@ function aulaVizinha(atual,delta){
  return alvo?{...alvo,concurso:g.nome,slug:g.slug}:null;
 }
 function syncAulaNav(){
- const base=aulasAtual||miniTrack;
+ const base=aulasAtual||(miniTrack&&miniTrack.serie!=="leis"?miniTrack:null);
  const temPrev=!!aulaVizinha(base,-1),temNext=!!aulaVizinha(base,1);
- [["#aulasPrev",temPrev],["#aulasNext",temNext],
-  ["#dgMiniPrev",temPrev],["#dgMiniNext",temNext]].forEach(([sel,tem])=>{
+ [["#aulasPrev",temPrev],["#aulasNext",temNext]].forEach(([sel,tem])=>{
+   const b=$(sel);if(b)b.disabled=!tem});
+ const miniLei=miniTrack&&miniTrack.serie==="leis";
+ const mPrev=miniLei?!!leiVizinhaDe(miniTrack,-1):temPrev;
+ const mNext=miniLei?!!leiVizinhaDe(miniTrack,1):temNext;
+ [["#dgMiniPrev",mPrev],["#dgMiniNext",mNext]].forEach(([sel,tem])=>{
    const b=$(sel);if(b)b.disabled=!tem});
 }
 function aulasGo(delta){
- const alvo=aulaVizinha(aulasAtual||miniTrack,delta);
+ const alvo=aulaVizinha(aulasAtual||(miniTrack&&miniTrack.serie!=="leis"?miniTrack:null),delta);
  if(alvo){aulasPlay(alvo.id);return true}
  return false;
 }
@@ -1020,7 +1075,7 @@ if(aulasAudio){
    if(aulasAtual&&aulasAtual.id===id&&aulasAudio.src){
     $("#aulasPlayer").hidden=false;
     setSlimExpanded($("#aulasPlayer"),$("#aulasExpand"),true);
-    if(aulasAudio.paused)aulasAudio.play();
+    aulasPlay(id);
    }else aulasPlay(id);
   }
  });
@@ -1175,37 +1230,53 @@ function miniPick(){
  return AULAS_FLAT.find(a=>a.id==="sp-aguas-01")||AULAS_FLAT[0]||null;
 }
 function miniAudioAtivo(){
+ /* Mini universal: comanda o elemento da série que está na tela dele
+    (Aulas, Leis ou o próprio elemento do mini), nunca um áudio velho. */
+ if(miniTrack&&miniTrack.serie==="leis"){
+  const leisAu=$("#leisAudio");if(leisAu)return leisAu;
+ }
  return (aulasAtual&&miniTrack&&aulasAtual.id===miniTrack.id&&aulasAudio&&aulasAudio.src)
   ?aulasAudio:miniAudio;
 }
+function miniProgAtual(){
+ return miniTrack&&miniTrack.serie==="leis"
+  ?(leisProg[miniTrack.id]||{}):(aulasProg[(miniTrack||{}).id]||{});
+}
 function miniRender(){
+ /* O mini sempre representa o elemento que está tocando agora */
+ const leisAuSync=$("#leisAudio");
+ if(leisAuSync&&!leisAuSync.paused&&!leisAuSync.ended&&leisAtual)miniTrack=leisAtual;
+ else if(aulasAudio&&!aulasAudio.paused&&!aulasAudio.ended&&aulasAtual)miniTrack=aulasAtual;
  if(!miniTrack)miniTrack=miniPick();
  if(!miniTrack){miniEl.hidden=true;return}
- const a=miniTrack,p=aulasProg[a.id]||{};
+ const a=miniTrack,ehLei=a.serie==="leis",p=miniProgAtual();
  const au=miniAudioAtivo();
- const pos=(au===aulasAudio||miniAudio.src)?au.currentTime:(p.pos||0);
- const dur=au.duration||p.dur||a.duracaoSeg||0;
+ const auDaFaixa=au&&au.src&&(!au.dataset.trackId||au.dataset.trackId===a.id);
+ const pos=auDaFaixa?au.currentTime:(p.pos||0);
+ const dur=(auDaFaixa&&au.duration)||p.dur||a.duracaoSeg||0;
  const playing=au&&!au.paused&&!au.ended;
  /* Thumb e título só mudam quando troca a aula: recriar a <img> a cada
     timeupdate forçava decode da logo várias vezes por segundo. */
  const thumb=$("#dgMiniThumb");
- if(thumb.dataset.slug!==a.slug){thumb.dataset.slug=a.slug;
+ if(thumb.dataset.trackId!==a.id){thumb.dataset.trackId=a.id;thumb.dataset.slug=a.slug;
   thumb.style.background=MINI_CORES[a.slug]||MINI_CORES["sp-aguas"];
   thumb.innerHTML=`<img src="assets/logos/${a.slug}.png" alt="" decoding="async">`;
   thumb.classList.add("org-thumb");
   $("#dgMiniTitulo").textContent=a.titulo;}
- const subTxt=`${a.concurso} · Aula ${String(a.numero).padStart(2,"0")}`+
+ const subTxt=`${a.concurso} · ${ehLei?"Leis":"Aula"} ${String(a.numero).padStart(2,"0")}`+
   (pos>5&&dur?` · ${fmtTempo(pos)} de ${fmtTempo(dur)}`:` · ${a.duracao}`);
  const subEl=$("#dgMiniSub");
  if(subEl.textContent!==subTxt)subEl.textContent=subTxt;
  syncSlimProgress($("#dgMiniProgress"),$("#dgMiniBar"),pos,dur);
- if(pdfMiniSerie!=="leis")pdfMiniSync(pos,dur,playing);
+ if(ehLei){pdfMiniSerie="leis";pdfMiniLeisId=a.id;pdfMiniSync(pos,dur,playing)}
+ else if(pdfMiniSerie!=="leis")pdfMiniSync(pos,dur,playing);
  if(miniSeekBar&&!miniSeekBar.isDragging())miniSeekBar.sync(pos,dur);
  syncAulaNav();
  const sl=$("#dgMiniSlides");
  if(sl&&sl.dataset.pdfAula!==a.id){sl.dataset.pdf=a.acompanhamento;
   sl.dataset.pdfAula=a.id;
-  sl.dataset.pdfTitle=`Acompanhamento · ${a.concurso} · Aula ${a.numero}`}
+  sl.dataset.pdfTitle=ehLei?`Slides · Leis em Aula · ${a.concurso} · Aula ${a.numero}`
+   :`Acompanhamento · ${a.concurso} · Aula ${a.numero}`}
  const mk=$("#dgMiniMark");
  const mkTxt=p.done?"✓ Ouvido":"✓ Marcar ouvido";
  if(mk&&mk.textContent!==mkTxt)mk.textContent=mkTxt;
@@ -1215,21 +1286,21 @@ function miniRender(){
  b.setAttribute("aria-pressed",playing?"true":"false");
  b.setAttribute("aria-label",playing?"Pausar aula":"Ouvir aula");
  miniEl.classList.toggle("tocando",!!playing);
- /* Some quando o player grande das Aulas está aberto na própria aba
-    e também com Leis tocando/aberta: o mini antigo é da série Aulas e
-    ficava duplicado (e com duração errada) ao lado do player de Leis. */
+ /* Some só quando o player grande da mesma série está aberto na aba
+    dele. Fora da aba, o mini é o controle do áudio que está rolando
+    (antes ele sumia com lei tocando e o áudio ficava órfão). */
  const aulasAberta=!!document.querySelector('.section[data-s="aulas"].on');
  const playerAberto=!$("#aulasPlayer").hidden;
  const leisAberta=!!document.querySelector('.section[data-s="leis"].on');
- const leisPlayerEl=$("#leisPlayer"),leisAudioEl=$("#leisAudio");
+ const leisPlayerEl=$("#leisPlayer");
  const leisPlayerAberto=!!(leisPlayerEl&&!leisPlayerEl.hidden);
- const leisTocando=!!(leisAudioEl&&!leisAudioEl.paused&&!leisAudioEl.ended);
- miniEl.hidden=miniDismissed||(aulasAberta&&playerAberto)||
-  (leisAberta&&leisPlayerAberto)||leisTocando;
+ miniEl.hidden=miniDismissed||(!ehLei&&aulasAberta&&playerAberto)||
+  (ehLei&&leisAberta&&leisPlayerAberto);
  document.body.classList.toggle("dg-mini-on",!miniEl.hidden);
 }
 function miniSave(origem){
  if(!miniTrack)return;
+ if(miniTrack.serie==="leis"){leisSavePos();return}
  const au=origem||miniAudioAtivo();
  if(!au||!au.src)return;
  /* Só grava do elemento que realmente guarda esta faixa: o pause do
@@ -1256,17 +1327,24 @@ function miniRenderCaps(a){
    <span style="flex:1">${esc(c.titulo)}</span><span>${esc(c.tempo||"")}</span></button>`}).join(""):"";
  $$("#dgMiniCaps [data-mini-cap]").forEach(b=>b.onclick=()=>{
   if(b.dataset.miniCap!=="")miniSeekTo(+b.dataset.miniCap,true)});
+ /* miniSeekTo resolve a série (leis/aulas) pelo miniTrack atual */
 }
 function miniEnsureAudio(){
  if(!miniTrack)miniTrack=miniPick();if(!miniTrack)return null;
  const a=miniTrack;
+ if(a.serie==="leis"){
+  const leisAu=$("#leisAudio");if(!leisAu)return null;
+  if(!leisAtual||leisAtual.id!==a.id||!leisAu.src)leisPlay(a.id,false);
+  return leisAu;
+ }
  if(aulasAtual&&aulasAtual.id===a.id&&aulasAudio.src){
   const p=aulasProg[a.id]||{};
   if(!aulasResumePendente&&aulasAudio.paused&&aulasAudio.currentTime<1&&p.pos>10&&!p.done&&
      aulasAudio.readyState>=1&&p.pos<(aulasAudio.duration||0)-10)
    aulasAudio.currentTime=p.pos;
   return aulasAudio;}
- if(aulasAudio&&!aulasAudio.paused){aulasSavePos();aulasAudio.pause()}
+ if(aulasAudio&&!aulasAudio.paused){aulasSavePos();dgPause(aulasAudio)}
+ const leisAuMini=$("#leisAudio");if(leisAuMini)dgPause(leisAuMini);
  if(miniAudio.dataset.trackId===a.id&&miniAudio.src){
   /* Mesmo áudio já carregado no mini: não reseta o src nem a posição. */
   const p=aulasProg[a.id]||{};
@@ -1301,16 +1379,18 @@ function miniSeekTo(seg,tocar){
  const au=miniEnsureAudio();if(!au)return;
  if(au===miniAudio)miniResumePendente=null;
  if(au===aulasAudio)aulasResumePendente=null;
+ if(miniTrack&&miniTrack.serie==="leis")leisResumePendente=null;
  const aplicar=()=>{au.currentTime=Math.min(au.duration||seg,Math.max(0,seg));
   delete au.dataset.seekPendente;miniSave(au);miniRender();
-  if(tocar)au.play();};
+  if(tocar)dgPlay(au);};
  if(au.duration)aplicar();
  else{au.dataset.seekPendente="1";
   au.addEventListener("loadedmetadata",aplicar,{once:true});}
 }
 function miniSeekBy(delta){
  const au=miniAudioAtivo();
- const base=(au&&au.src)?au.currentTime:((aulasProg[(miniTrack||{}).id]||{}).pos||0);
+ const base=(au&&au.src&&(!au.dataset.trackId||au.dataset.trackId===(miniTrack||{}).id))
+  ?au.currentTime:(miniProgAtual().pos||0);
  miniSeekTo(Math.max(0,base+delta),false);
 }
 function miniSeekRatio(r){
@@ -1319,10 +1399,18 @@ function miniSeekRatio(r){
 }
 function miniToggle(){
  if(!miniTrack)miniTrack=miniPick();if(!miniTrack)return;
+ if(miniTrack.serie==="leis"){
+  pdfMiniSerie="leis";pdfMiniLeisId=miniTrack.id;
+  const leisAu=$("#leisAudio");
+  if(leisAtual&&leisAtual.id===miniTrack.id&&leisAu&&leisAu.src)
+   leisPlay(miniTrack.id,true,true);
+  else leisPlay(miniTrack.id);
+  miniRender();return;
+ }
  pdfMiniSerie="aulas";
- const leisAu=$("#leisAudio");if(leisAu&&!leisAu.paused)leisAu.pause();
  const au=miniEnsureAudio();if(!au)return;
- if(au.paused)au.play();else au.pause();
+ if(au.paused)dgPlay(au);else dgPause(au);
+ miniRender();
 }
 $("#dgMiniPlay").addEventListener("click",e=>{
  miniToggle();if(e.detail>0)e.currentTarget.blur();
@@ -1352,12 +1440,17 @@ miniSeekBar=wireSeekBar($("#dgMiniSeek"),{
  onCancel:()=>miniRender()});
 function miniGo(delta){
  if(!miniTrack)miniTrack=miniPick();if(!miniTrack)return false;
+ if(miniTrack.serie==="leis"){
+  const alvo=leiVizinhaDe(miniTrack,delta);if(!alvo)return false;
+  leisSavePos();miniTrack=alvo;miniCapsTrackId=null;leisPlay(alvo.id);
+  miniRender();return true;
+ }
  /* Se a aula está no player grande, troca lá para não duplicar áudio */
  if(aulasAtual&&aulasAtual.id===miniTrack.id&&aulasAudio.src)return aulasGo(delta);
  const alvo=aulaVizinha(miniTrack,delta);
  if(!alvo)return false;
  miniSave();miniTrack=alvo;miniCapsTrackId=null;
- const au=miniEnsureAudio();if(au)au.play();
+ const au=miniEnsureAudio();if(au)dgPlay(au);
  miniRender();aulasMarcarAtual();
  return true;
 }
@@ -1370,11 +1463,19 @@ $("#dgMiniSpeed").addEventListener("click",e=>{
  e.currentTarget.textContent=String(v).replace(".",",")+"×";});
 $("#dgMiniMark").addEventListener("click",()=>{
  if(!miniTrack)miniTrack=miniPick();if(!miniTrack)return;
+ if(miniTrack.serie==="leis"){
+  const p=leisProg[miniTrack.id]||{};p.done=!p.done;
+  if(p.done)p.pos=miniAudioAtivo().duration||miniTrack.duracaoSeg||p.pos||0;
+  leisProg[miniTrack.id]=p;leisSave();
+  if(leisAtual&&leisAtual.id===miniTrack.id)
+   $("#leisMark").textContent=p.done?"✓ Ouvido":"✓ Marcar ouvido";
+  miniRender();leisRender();return;
+ }
  const p=aulasProg[miniTrack.id]||{};p.done=!p.done;
  if(p.done)p.pos=miniAudioAtivo().duration||miniTrack.duracaoSeg||p.pos||0;
  aulasProg[miniTrack.id]=p;aulasSave();miniRender();aulasAtualizarCard(miniTrack.id);});
 $("#dgMiniX").addEventListener("click",()=>{
- miniSave();
+ miniSave();dgPause(miniAudioAtivo()); /* fechar pausa, sem órfão */
  setSlimExpanded(miniEl,$("#dgMiniMain"),false);
  miniDismissed=true;
  try{sessionStorage.setItem("dg:mini-dismissed","1")}catch(e){}
@@ -1390,12 +1491,12 @@ let miniLastSave=0,miniLastRender=0;
    if(Date.now()-miniLastSave>=5000){miniLastSave=Date.now();miniSave(miniAudio)}
    miniRender();return}
   miniLastSave=Date.now();miniSave(miniAudio);miniRender();
-  if((ev==="ended"||ev==="pause")&&miniTrack)aulasAtualizarCard(miniTrack.id);
+  if((ev==="ended"||ev==="pause")&&miniTrack&&miniTrack.serie!=="leis")aulasAtualizarCard(miniTrack.id);
   if(ev==="ended")miniGo(1);
  }));
 if(aulasAudio){
  aulasAudio.addEventListener("play",()=>{
-  if(!miniAudio.paused)miniAudio.pause();
+  if(aulasAudio.paused)return; /* play atrasado barrado pelo árbitro */
   if(aulasAtual)miniTrack=aulasAtual;
   miniRender();
  });
@@ -1409,7 +1510,8 @@ document.addEventListener("click",e=>{
  if(e.target.closest&&e.target.closest("[data-tab],[data-go]"))setTimeout(miniRender,0);
 });
 const salvarPosicoes=()=>{aulasSavePos();miniSave(miniAudio);
- if(miniTrack&&aulasAtual&&aulasAtual.id===miniTrack.id)miniSave(aulasAudio)};
+ if(miniTrack&&aulasAtual&&aulasAtual.id===miniTrack.id)miniSave(aulasAudio);
+ try{leisSavePos()}catch(e){}};
 window.addEventListener("pagehide",salvarPosicoes);
 document.addEventListener("visibilitychange",()=>{
  if(document.visibilityState==="hidden")salvarPosicoes()});
@@ -1521,7 +1623,7 @@ function leisRender(){
        <button type="button" class="btn dg-aula-ouvir" data-leis-play="${esc(a.id)}">▶ ${pct&&!p.done?"Continuar":"Ouvir"}</button>
        <button type="button" class="btn soft" data-pdf="${esc(a.acompanhamento)}" data-pdf-aula="${esc(a.id)}"
         data-pdf-title="Slides · Leis em Aula · ${esc(g.nome)} · Aula ${a.numero}">Slides</button>
-       <button type="button" class="btn soft" data-pdf="${esc(a.roteiro)}"
+       <button type="button" class="btn soft" data-pdf="${esc(a.roteiro)}" data-pdf-track="${esc(a.id)}"
         data-pdf-title="Roteiro · Leis em Aula · ${esc(g.nome)} · Aula ${a.numero}">Roteiro</button>
        <button type="button" class="btn soft" data-leis-mark="${esc(a.id)}"
         aria-pressed="${p.done?"true":"false"}">${p.done?"✓ Ouvido":"✓ Marcar"}</button>
@@ -1614,29 +1716,37 @@ function pdfMiniSeekBy(delta){
  else{const pr=leisProg[a.id]||{};pos=pr.done?0:(pr.pos||0)}
  pdfMiniSeekRatio(Math.min(1,Math.max(0,(pos+delta)/dur)));
 }
-function leiVizinha(delta){
- if(!leisAtual)return null;
- const g=LEIS_DADOS.grupos.find(x=>x.slug===leisAtual.slug);if(!g)return null;
- const i=g.aulas.findIndex(a=>a.id===leisAtual.id),alvo=g.aulas[i+delta];
+function leiVizinhaDe(atual,delta){
+ if(!atual)return null;
+ const g=LEIS_DADOS.grupos.find(x=>x.slug===atual.slug);if(!g)return null;
+ const i=g.aulas.findIndex(a=>a.id===atual.id),alvo=g.aulas[i+delta];
  return alvo?{...alvo,concurso:g.nome,slug:g.slug,serie:"leis"}:null;
 }
+function leiVizinha(delta){return leiVizinhaDe(leisAtual,delta)}
 function leisPlay(id,autoplay=true,alternar=false){
  const a=LEIS_FLAT.find(x=>x.id===id);if(!a||!leisAudio)return;
  if(leisAtual&&leisAtual.id===id&&leisAudio.src){
   $("#leisPlayer").hidden=false;leisSyncSlidesBtn();
-  pdfMiniSerie="leis";pdfMiniLeisId=id;pdfMiniSyncLeis();miniRender();
+  pdfMiniSerie="leis";pdfMiniLeisId=id;miniTrack=a;
+  /* Retomar lei já carregada também pausa Aula/mini que estejam rolando */
+  if(aulasAudio){aulasSavePos();dgPause(aulasAudio)}
+  if(miniAudio&&miniAudio.src)miniSave(miniAudio);
+  dgPause(miniAudio);
+  const aulasPlayerEl=$("#aulasPlayer");if(aulasPlayerEl)aulasPlayerEl.hidden=true;
+  pdfMiniSyncLeis();miniRender();
   if(!autoplay)return;
-  if(!leisAudio.paused){if(alternar)leisAudio.pause();return}
+  if(!leisAudio.paused){if(alternar)dgPause(leisAudio);miniRender();return}
   const p=leisProg[id]||{};
   if(!leisResumePendente&&leisAudio.currentTime<1&&p.pos>10&&!p.done&&leisAudio.readyState>=1&&p.pos<(leisAudio.duration||0)-10)
    leisAudio.currentTime=p.pos;
-  leisAudio.play();return;
+  dgPlay(leisAudio);miniRender();return;
  }
  leisSavePos();
- if(aulasAudio&&!aulasAudio.paused){aulasSavePos();aulasAudio.pause()}
- if(miniTrack)miniSave(miniAudio);
- if(miniAudio&&!miniAudio.paused)miniAudio.pause();
- leisAtual=a;pdfMiniSerie="leis";pdfMiniLeisId=a.id;
+ if(aulasAudio){aulasSavePos();dgPause(aulasAudio)}
+ if(miniAudio&&miniAudio.src)miniSave(miniAudio);
+ dgPause(miniAudio);
+ const aulasPlayerEl2=$("#aulasPlayer");if(aulasPlayerEl2)aulasPlayerEl2.hidden=true;
+ leisAtual=a;pdfMiniSerie="leis";pdfMiniLeisId=a.id;miniTrack=a;
  const p=leisProg[a.id]||{},posSalva=(!p.done&&p.pos>0)?p.pos:0;
  leisResumePendente=posSalva?{id:a.id,pos:posSalva}:null;
  leisAudio.dataset.trackId=a.id;leisAudio.src=a.mp3;
@@ -1664,15 +1774,16 @@ function leisPlay(id,autoplay=true,alternar=false){
   return `<button type="button" class="dg-cap" ${seg===null?"disabled":""} data-leis-cap="${seg??""}">
    <span style="flex:1">${esc(c.titulo)}</span><span>${esc(c.tempo||"")}</span></button>`}).join(""):"";
  $$("#leisCaps [data-leis-cap]").forEach(b=>b.onclick=()=>{
-  if(b.dataset.leisCap!==""){leisResumePendente=null;leisAudio.currentTime=+b.dataset.leisCap;leisAudio.play()}});
+  if(b.dataset.leisCap!==""){leisResumePendente=null;miniTrack=a;pdfMiniSerie="leis";pdfMiniLeisId=a.id;
+   leisAudio.currentTime=+b.dataset.leisCap;dgPlay(leisAudio)}});
  $("#leisPrev").disabled=!leiVizinha(-1);$("#leisNext").disabled=!leiVizinha(1);
  leisRender();pdfMiniSyncLeis();miniRender();
- if(autoplay)leisAudio.play();
+ if(autoplay)dgPlay(leisAudio);
 }
 if(leisAudio){
  wireSlim($("#leisPlayer"),$("#leisExpand"));
  makeMiniDraggable($("#leisPlayer"),"leis");
- $("#leisClose").addEventListener("click",()=>{leisSavePos();leisAudio.pause();
+ $("#leisClose").addEventListener("click",()=>{leisSavePos();dgPause(leisAudio);
   setSlimExpanded($("#leisPlayer"),$("#leisExpand"),false);$("#leisPlayer").hidden=true;leisRender();miniRender()});
  leisSec.addEventListener("click",e=>{
   const play=e.target.closest("[data-leis-play]");
@@ -1689,7 +1800,7 @@ if(leisAudio){
    if(leisAtual&&leisAtual.id===card.dataset.lei&&leisAudio.src){
     $("#leisPlayer").hidden=false;
     setSlimExpanded($("#leisPlayer"),$("#leisExpand"),true);
-    if(leisAudio.paused)leisAudio.play();
+    leisPlay(card.dataset.lei);
    }else leisPlay(card.dataset.lei);
   }
  });
@@ -1735,13 +1846,28 @@ if(leisAudio){
    $("#leisPlayerTempo").textContent=fmtTempo(leisAudio.currentTime)+" de "+fmtTempo(leisAudio.duration||(leisAtual||{}).duracaoSeg);
   syncSlimProgress($("#leisProgress"),$("#leisProgressFill"),leisAudio.currentTime,leisAudio.duration||(leisAtual||{}).duracaoSeg||0);
   pdfMiniSyncLeis();
+  if(miniTrack&&miniTrack.serie==="leis"&&Date.now()-miniLastRender>=450){
+   miniLastRender=Date.now();miniRender()}
   if(Date.now()-leisLastSave>5000){leisLastSave=Date.now();leisSavePos()}});
  ["play","pause","ended","loadedmetadata"].forEach(ev=>leisAudio.addEventListener(ev,()=>{
+  if(ev==="play"&&!leisAudio.paused&&leisAtual)miniTrack=leisAtual;
   leisSyncPlay();leisSavePos();pdfMiniSyncLeis();miniRender();
   if(ev==="ended"){const a=leiVizinha(1);if(a)leisPlay(a.id);else leisRender()}
   else if(ev==="pause")leisRender()}));
  leisSyncPlay();leisRender();
  if(location.hash==="#leis")showTab("leis");
+ /* Sem nada tocando, o mini mostra o mais recente entre Aulas e Leis */
+ if(!aulasAtual&&!leisAtual){
+  let melhorLei=null,melhorAt=-1;
+  LEIS_FLAT.forEach(a=>{const pr=leisProg[a.id];
+   if(pr&&(pr.pos>0||pr.done)&&(pr.at||0)>melhorAt){melhorLei=a;melhorAt=pr.at||0}});
+  let melhorAulaAt=-1;
+  AULAS_FLAT.forEach(a=>{const pr=aulasProg[a.id];
+   if(pr&&(pr.pos>0||pr.done)&&(pr.at||0)>melhorAulaAt)melhorAulaAt=pr.at||0});
+  if(melhorLei&&!(leisProg[melhorLei.id]||{}).done&&melhorAt>melhorAulaAt)
+   miniTrack=melhorLei;
+  miniRender();
+ }
 }
 
 
@@ -1795,15 +1921,41 @@ function slidesFollowCtx(a){
   }
  };
 }
+/* Popup sobre PDF/slides/apostila comanda o áudio que está rolando;
+   sem nada rolando, comanda a faixa do material aberto. Nunca mostra
+   uma faixa pausada enquanto outra toca escondida atrás do PDF. */
+function pdfMiniApontar(alvo){
+ const tocando=au=>!!(au&&!au.paused&&!au.ended);
+ if(tocando(leisAudio)&&leisAtual){
+  pdfMiniSerie="leis";pdfMiniLeisId=leisAtual.id;miniTrack=leisAtual;pdfMiniSyncLeis();
+ }else if(tocando(aulasAudio)&&aulasAtual){
+  pdfMiniSerie="aulas";miniTrack=aulasAtual;miniRender();
+ }else if(tocando(miniAudio)){
+  pdfMiniSerie="aulas";miniRender();
+ }else if(alvo){
+  miniTrack=alvo;
+  if(alvo.serie==="leis"){pdfMiniSerie="leis";pdfMiniLeisId=alvo.id;pdfMiniSyncLeis()}
+  else{pdfMiniSerie="aulas";miniRender()}
+ }else if(miniTrack&&miniTrack.serie==="leis"){
+  pdfMiniSerie="leis";pdfMiniLeisId=miniTrack.id;pdfMiniSyncLeis();
+ }else{pdfMiniSerie="aulas";miniRender()}
+}
 document.addEventListener("click",e=>{
  const b=e.target.closest&&e.target.closest("[data-pdf-aula]");
  if(!b)return;
  const a=AULAS_FLAT.find(x=>x.id===b.dataset.pdfAula)||LEIS_FLAT.find(x=>x.id===b.dataset.pdfAula);
  if(!a||!window.DGPdf)return;
  e.preventDefault();e.stopPropagation();
- if(a.serie==="leis"){pdfMiniSerie="leis";pdfMiniLeisId=a.id;pdfMiniSyncLeis()}
- else{pdfMiniSerie="aulas";miniRender()}
+ pdfMiniApontar(a);
  DGPdf.open(b.dataset.pdf,b.dataset.pdfTitle,{follow:slidesFollowCtx(a)});
+},true);
+document.addEventListener("click",e=>{
+ const b=e.target.closest&&e.target.closest("[data-pdf]");
+ if(!b||b.dataset.pdfAula)return;
+ const alvo=b.dataset.pdfTrack
+  ?(AULAS_FLAT.find(x=>x.id===b.dataset.pdfTrack)||
+    LEIS_FLAT.find(x=>x.id===b.dataset.pdfTrack)):null;
+ pdfMiniApontar(alvo);
 },true);
 
 /* Questões reais */
