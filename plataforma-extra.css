@@ -359,7 +359,7 @@ input[type=range]{accent-color:var(--dg-sprout);min-height:40px}
 }
 @media(min-width:980px){.topbar .dg-mark{display:none}}
 .speed{min-height:44px}
-body .dgpdf-head a,body .dgpdf-head button{min-height:44px}
+@media(min-width:641px){body .dgpdf-head a,body .dgpdf-head button{min-height:36px}}
 body .dgpdf-head button:focus-visible,body .dgpdf-head a:focus-visible{
  outline:3px solid var(--green2);outline-offset:2px}
 @media(min-width:760px){.dg-etapas{grid-template-columns:1fr 1fr}}
@@ -1476,7 +1476,11 @@ body.dg-pdf-open .dg-pdf-mini,.dgpdf:fullscreen .dg-pdf-mini{right:48px}
  transform:none;background:none}
 .dg-draggable.dg-expanded .dg-slim-main{cursor:pointer;touch-action:auto}
 /* Arrastando: só transform muda (sem transição atrasando o dedo) */
-.dg-draggable.dg-arrastando{transition:none!important;will-change:transform}
+.dg-draggable.dg-arrastando{transition:none!important;will-change:transform;
+ /* Sem blur durante o arrasto: backdrop-filter sobre o canvas do PDF
+    repinta o fundo a cada frame e o mini travava seguindo o dedo. */
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ background:linear-gradient(120deg,#1d4a2e,#0a180f)!important}
 /* Slides/apostila abertos: quem fica é o mini quadradinho sobre o PDF;
    o player grande das Aulas some atrás da gaveta (como o mini global)
    e volta como estava ao fechar, sem perder posição nem estado. */

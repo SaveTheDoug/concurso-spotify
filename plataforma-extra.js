@@ -163,7 +163,9 @@ function makeMiniDraggable(box,chave){
  const vw=()=>window.innerWidth||0, vh=()=>window.innerHeight||0;
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
  const bottomMinimo=()=>miniBottomMinimo(box,chave);
+ let ultimaAplicada="";
  function limparCustom(){
+  ultimaAplicada="";
   box.classList.remove("dg-pos-custom");
   box.style.width=box.style.left=box.style.right=
    box.style.top=box.style.bottom=box.style.transform="";
@@ -195,7 +197,11 @@ function makeMiniDraggable(box,chave){
   salvo=null;store.remove("dg:mini-pos:"+chaveAtual());limparCustom();
  }
  function aplicar(){
-  if(!salvo){if(box.classList.contains("dg-pos-custom"))limparCustom();
+  /* Nunca no meio do arrasto: um aplicar() enfileirado (observer/rAF)
+     rodando durante o gesto apagava transform/posição do dedo. */
+  if(box.classList.contains("dg-arrastando"))return;
+  if(!salvo){ultimaAplicada="";
+   if(box.classList.contains("dg-pos-custom"))limparCustom();
    return;}
   if(box.classList.contains("dg-expanded")||
      box.classList.contains("dg-arrastando"))return;
@@ -222,9 +228,12 @@ function makeMiniDraggable(box,chave){
       (acima da navegação) e apaga o salvo para não renascer no meio. */
    if(bottom>minBottom+28){descartarSalvo();return;}
   }
+  const chavePos=Math.round(w)+"|"+Math.round(left)+"|"+Math.round(bottom);
+  if(chavePos===ultimaAplicada&&box.classList.contains("dg-pos-custom"))return;
+  ultimaAplicada=chavePos;
   box.style.width=w+"px";box.style.left=left+"px";
   box.style.right="auto";box.style.top="auto";box.style.bottom=bottom+"px";
-  box.style.transform="";
+  if(box.style.transform)box.style.transform="";
   box.classList.add("dg-pos-custom");
  }
  aplicar();
@@ -234,27 +243,42 @@ function makeMiniDraggable(box,chave){
     mudança de viewport/orientação. Fixo na viewport: rolar a página
     não muda a posição do mini. */
  let pdfAberto=document.body.classList.contains("dg-pdf-open");
+ let estavaVisivel=!box.hidden,estavaExpandido=box.classList.contains("dg-expanded");
  const obs=new MutationObserver(()=>{
   const aberto=document.body.classList.contains("dg-pdf-open");
   if(aberto!==pdfAberto){pdfAberto=aberto;salvo=carregar();
    if(!salvo)limparCustom();
-   requestAnimationFrame(aplicar);}
-  else aplicar();
+   requestAnimationFrame(aplicar);return;}
+  /* Classe qualquer (tocando, is-playing...) não reaplica posição:
+     aplicar() lia getBoundingClientRect e reescrevia estilo a cada
+     mutação, forçando layout. Só aparecer/recolher importa. */
+  const visivel=!box.hidden,expandido=box.classList.contains("dg-expanded");
+  if(visivel===estavaVisivel&&expandido===estavaExpandido)return;
+  estavaVisivel=visivel;estavaExpandido=expandido;
+  if(visivel&&!expandido)requestAnimationFrame(aplicar);
  });
  obs.observe(box,{attributes:true,attributeFilter:["hidden","class"]});
  obs.observe(document.body,{attributes:true,attributeFilter:["class"]});
- const aoMudarViewport=()=>{
-  if(box.classList.contains("dg-expanded"))clampExpandedMini(box);
-  else aplicar();};
- window.addEventListener("resize",aoMudarViewport);
+ /* visualViewport/resize disparam sem parar no celular quando a barra
+    de endereço aparece/some na rolagem (só altura muda). Mini fixo em
+    bottom não precisa reaplicar: só largura, orientação ou tela
+    cheia mudam a referência. Coalescido num rAF por mini. */
+ let ultimaVW=vw(),viewportRaf=0;
+ const aoMudarViewport=(forcar)=>{
+  if(!forcar&&Math.abs(vw()-ultimaVW)<2)return;
+  ultimaVW=vw();
+  if(viewportRaf)return;
+  viewportRaf=requestAnimationFrame(()=>{viewportRaf=0;
+   if(box.classList.contains("dg-expanded"))clampExpandedMini(box);
+   else aplicar();});};
+ window.addEventListener("resize",()=>aoMudarViewport(false));
  window.addEventListener("orientationchange",
-  ()=>requestAnimationFrame(aoMudarViewport));
+  ()=>requestAnimationFrame(()=>aoMudarViewport(true)));
  try{if(window.visualViewport)
-  window.visualViewport.addEventListener("resize",aoMudarViewport);}catch(e){}
- /* Entrar/sair da tela cheia muda a referência do mini dos slides:
-    reaplica a posição salva já no novo tamanho. */
+  window.visualViewport.addEventListener("resize",
+   ()=>aoMudarViewport(false));}catch(e){}
  document.addEventListener("fullscreenchange",
-  ()=>requestAnimationFrame(aoMudarViewport));
+  ()=>requestAnimationFrame(()=>aoMudarViewport(true)));
  const posicionar=(left,top,w,h)=>{
   box.style.width=w+"px";box.style.left=left+"px";
   box.style.right="auto";box.style.top="auto";
@@ -280,7 +304,7 @@ function makeMiniDraggable(box,chave){
   aplicar(); /* parte de posição sã, nunca de salvo velho no meio */
   const r=box.getBoundingClientRect();
   if(!r.width||!r.height)return;
-  start={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top,
+  start={id:e.pointerId,alca,x:e.clientX,y:e.clientY,left:r.left,top:r.top,
    w:r.width,h:r.height,arrastando:false,
    tinhaCustom:box.classList.contains("dg-pos-custom"),
    finalLeft:r.left,finalTop:r.top};
@@ -291,8 +315,9 @@ function makeMiniDraggable(box,chave){
  });
  /* Move/solta no document: mesmo se a captura falhar ou o dedo sair
     do player, o arrasto continua seguindo o dedo até soltar. */
+ let dragRaf=0,dragPendente=null;
  document.addEventListener("pointermove",e=>{
-  if(!start||e.pointerId!==start.id)return;
+  if(!start||e.pointerId!==start.id||e.isPrimary===false)return;
   /* Último ponto do lote: sem isso o player anda um passo atrás. */
   let ev=e;
   try{const lote=e.getCoalescedEvents&&e.getCoalescedEvents();
@@ -312,16 +337,28 @@ function makeMiniDraggable(box,chave){
   /* Nem arrastando ele cobre a navegação inferior no celular. */
   start.finalTop=clamp(start.top+dy,4,
    Math.max(4,vh()-start.h-bottomMinimo()));
-  /* Durante o arrasto só transform: mexer em left/bottom a cada
-     movimento forçava layout+pintura do blur e o player não
-     acompanhava o dedo no tablet. A posição definitiva entra ao soltar. */
-  box.style.transform="translate3d("+(start.finalLeft-start.left)+"px,"+
+  /* Só transform, e um por frame: pointermove chega a 60-120Hz e
+     escrever a cada evento repintava o player (com blur) sem ganho.
+     A posição definitiva entra ao soltar. */
+  dragPendente="translate3d("+(start.finalLeft-start.left)+"px,"+
    (start.finalTop-start.top)+"px,0)";
+  const agora=Date.now();
+  if(agora-(start.ultimaPintura||0)>=16){
+   start.ultimaPintura=agora;box.style.transform=dragPendente;}
+  else if(!dragRaf)dragRaf=requestAnimationFrame(()=>{
+   dragRaf=0;
+   if(start&&start.arrastando&&dragPendente){
+    start.ultimaPintura=Date.now();box.style.transform=dragPendente;}});
   e.preventDefault();
  });
  const soltar=(e,cancelou)=>{
   if(!start||e.pointerId!==start.id)return;
-  const st=start;start=null;
+  const st=start;start=null;dragPendente=null;
+  if(dragRaf&&typeof cancelAnimationFrame==="function")
+   cancelAnimationFrame(dragRaf);
+  dragRaf=0;
+  try{if(st.alca&&st.alca.releasePointerCapture)
+   st.alca.releasePointerCapture(e.pointerId)}catch(err){}
   box.classList.remove("dg-arrastando");
   box.style.transform="";
   if(!st.arrastando)return;
@@ -330,6 +367,7 @@ function makeMiniDraggable(box,chave){
    else limparCustom();
    return;}
   posicionar(st.finalLeft,st.finalTop,st.w,st.h);
+  box.classList.add("dg-pos-custom");
   /* O clique que vem depois do arrasto não pode expandir/recolher */
   box.dataset.dgSuppressClick=String(Date.now()+400);
   if(vw()&&vh()){
@@ -1428,7 +1466,8 @@ function pdfMiniSync(pos,dur,playing){
  if(tempo&&tempo.textContent!==txt)tempo.textContent=txt;
  syncSlimProgress($("#dgPdfMiniProgress"),$("#dgPdfMiniBar"),pos||0,dur||0);
  const b=$("#dgPdfMiniPlay");
- if(b){b.classList.toggle("is-playing",!!playing);
+ if(b&&b._dgPlaying!==!!playing){b._dgPlaying=!!playing;
+  b.classList.toggle("is-playing",!!playing);
   b.setAttribute("aria-pressed",playing?"true":"false");
   b.setAttribute("aria-label",playing?"Pausar aula":"Ouvir aula")}
 }
@@ -1496,10 +1535,12 @@ function miniRender(){
  if(mk&&mk.textContent!==mkTxt)mk.textContent=mkTxt;
  if(miniCapsTrackId!==a.id){miniCapsTrackId=a.id;miniRenderCaps(a)}
  const b=$("#dgMiniPlay");
- b.classList.toggle("is-playing",!!playing);
- b.setAttribute("aria-pressed",playing?"true":"false");
- b.setAttribute("aria-label",playing?"Pausar aula":"Ouvir aula");
- miniEl.classList.toggle("tocando",!!playing);
+ if(b._dgPlaying!==!!playing){b._dgPlaying=!!playing;
+  b.classList.toggle("is-playing",!!playing);
+  b.setAttribute("aria-pressed",playing?"true":"false");
+  b.setAttribute("aria-label",playing?"Pausar aula":"Ouvir aula");}
+ if(miniEl._dgTocando!==!!playing){miniEl._dgTocando=!!playing;
+  miniEl.classList.toggle("tocando",!!playing);}
  /* Some só quando o player grande da mesma série está aberto na aba
     dele. Fora da aba, o mini é o controle do áudio que está rolando
     (antes ele sumia com lei tocando e o áudio ficava órfão). */
@@ -1508,9 +1549,11 @@ function miniRender(){
  const leisAberta=!!document.querySelector('.section[data-s="leis"].on');
  const leisPlayerEl=$("#leisPlayer");
  const leisPlayerAberto=!!(leisPlayerEl&&!leisPlayerEl.hidden);
- miniEl.hidden=miniDismissed||(!ehLei&&aulasAberta&&playerAberto)||
+ const miniOculto=miniDismissed||(!ehLei&&aulasAberta&&playerAberto)||
   (ehLei&&leisAberta&&leisPlayerAberto);
- document.body.classList.toggle("dg-mini-on",!miniEl.hidden);
+ if(miniEl.hidden!==miniOculto)miniEl.hidden=miniOculto;
+ if(document.body._dgMiniOn!==!miniOculto){document.body._dgMiniOn=!miniOculto;
+  document.body.classList.toggle("dg-mini-on",!miniOculto);}
 }
 function miniSave(origem){
  if(!miniTrack)return;
@@ -3024,7 +3067,14 @@ function enrichContinue(){
  const div=document.createElement("div");div.className="dg-continue-extra";
  div.innerHTML=lines.join("");box.appendChild(div);
 }
-new MutationObserver(enrichContinue).observe(document.body,{childList:true,subtree:true});
+/* Observers do body inteiro: coalescidos num rAF. Sem isto, cada
+   texto de tempo/contador mutando disparava varredura síncrona. */
+let bodyScanQueued=false;
+function queueBodyScan(){
+ if(bodyScanQueued)return;bodyScanQueued=true;
+ requestAnimationFrame(()=>{bodyScanQueued=false;
+  enrichContinue();addDocs();});}
+new MutationObserver(queueBodyScan).observe(document.body,{childList:true,subtree:true});
 enrichContinue();
 
 /* Painel: documento e dia da prova em cada card de concurso */
@@ -3049,7 +3099,6 @@ function addDocs(){
   if(actions)actions.before(div);else card.appendChild(div);
  });
 }
-new MutationObserver(addDocs).observe(document.body,{childList:true,subtree:true});
 addDocs();
 /* Segunda passada: as abas dinâmicas (Aulas, Leis, Questões e Revisão)
    só existem depois da primeira decoração, lá no topo do arquivo. */

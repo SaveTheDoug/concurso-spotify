@@ -30,18 +30,25 @@
        da gaveta — o mini saía da tela ao arrastar/reabrir. Sem transform,
        o mini volta a ser fixo na tela, dentro do root p/ a tela cheia. */
     ".dgpdf.open{transform:none;visibility:visible}",
-    ".dgpdf-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(167,243,208,.16);flex-wrap:wrap}",
-    ".dgpdf-head strong{font-size:15px;margin-right:auto;white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.25;min-width:120px;flex:1 1 220px}",
+    /* Cabeçalho fino (23/12/2026): no celular eram 3 fileiras de botão
+       grande comendo um quarto da tela em tela cheia. Agora são duas
+       linhas finas: título truncado + fechar, e a fileira de controles
+       com ícones pequenos. No desktop, uma linha só. */
+    ".dgpdf-head{display:flex;align-items:center;gap:6px;padding:7px 10px;border-bottom:1px solid rgba(167,243,208,.16);flex:none}",
+    ".dgpdf-head strong{font-size:14px;margin-right:auto;white-space:nowrap;overflow:hidden;",
+    " text-overflow:ellipsis;line-height:1.25;min-width:0;flex:1 1 auto}",
+    ".dgpdf-tools{display:flex;align-items:center;gap:5px;flex:none}",
     ".dgpdf-head a,.dgpdf-head button{border:1px solid rgba(167,243,208,.16);background:rgba(255,255,255,.06);color:#4ade80;",
-    " border-radius:999px;padding:8px 12px;font-weight:800;font-size:13px;white-space:nowrap;min-height:40px;cursor:pointer;",
-    " font-family:inherit;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}",
+    " border-radius:999px;padding:0 10px;font-weight:800;font-size:12.5px;white-space:nowrap;min-height:34px;height:34px;cursor:pointer;",
+    " font-family:inherit;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;flex:none}",
+    ".dgpdf-head .dgpdf-ico{min-width:34px;padding:0 6px;font-size:15px}",
     ".dgpdf-head button:disabled{opacity:.4;cursor:default}",
     ".dgpdf-follow{color:#052e16!important;background:#22c55e!important;border-color:#22c55e!important}",
     ".dgpdf-follow[aria-pressed='true']{background:rgba(34,197,94,.18)!important;color:#4ade80!important}",
     ".dgpdf-follow[hidden]{display:none!important}",
-    ".dgpdf-zoom{display:flex;align-items:center;gap:4px}",
-    ".dgpdf-zoom button{min-width:40px;padding:8px 6px;font-size:16px}",
-    ".dgpdf-zoom span{font-size:12.5px;color:#a9d6cb;min-width:44px;text-align:center;font-variant-numeric:tabular-nums}",
+    ".dgpdf-zoom{display:flex;align-items:center;gap:3px}",
+    ".dgpdf-zoom button{min-width:32px;padding:0 4px;font-size:15px}",
+    ".dgpdf-zoom span{font-size:12px;color:#a9d6cb;min-width:38px;text-align:center;font-variant-numeric:tabular-nums}",
     ".dgpdf-bar{height:3px;background:rgba(255,255,255,.08);flex:none}",
     ".dgpdf-bar i{display:block;height:100%;width:0;background:#22c55e;transition:width .25s ease}",
     ".dgpdf-body{flex:1;display:flex;min-height:0;position:relative}",
@@ -71,8 +78,17 @@
     " font-size:13px;font-weight:800;border-radius:999px;padding:6px 12px;white-space:nowrap;",
     " pointer-events:none;opacity:0;transition:opacity .15s ease;font-variant-numeric:tabular-nums}",
     ".dgpdf-rail-bubble.show{opacity:1}",
-    "@media (max-width:520px){.dgpdf-rail{width:38px}.dgpdf-rail-thumb{width:22px;margin-left:-11px}",
-    " .dgpdf-rail-bubble{right:46px}}",
+    "@media (max-width:640px){.dgpdf{width:100vw}.dgpdf-head{flex-wrap:wrap;padding:6px 8px 5px;row-gap:4px}",
+    " .dgpdf-head strong{font-size:13px;flex:1 1 calc(100% - 42px)}",
+    " .dgpdf-tools{order:3;flex:1 1 100%;justify-content:flex-start}",
+    " .dgpdf-head a,.dgpdf-head button{min-height:32px;height:32px;padding:0 8px;font-size:12px}",
+    " .dgpdf-head .dgpdf-ico{min-width:32px;font-size:14px}",
+    " .dgpdf-zoom button{min-width:30px}.dgpdf-zoom span{min-width:34px;font-size:11.5px}",
+    " .dgpdf-scroll{padding:8px 6px 30px}.dgpdf-page{margin-bottom:10px}",
+    " .dgpdf-foot{padding:5px 10px;font-size:12px}.dgpdf-foot .dgpdf-hint{display:none}",
+    " .dgpdf-rail{width:32px}.dgpdf-rail-thumb{width:20px;margin-left:-10px}",
+    " .dgpdf-rail-bubble{right:40px}}",
+    ".dgpdf:fullscreen{width:100%;height:100dvh}",
     ".dgpdf-page{margin:0 auto 14px;background:#fff;border-radius:4px;overflow:hidden;",
     " box-shadow:0 10px 30px rgba(0,0,0,.45);position:relative}",
     ".dgpdf-page canvas{display:block;width:100%;height:100%}",
@@ -83,7 +99,7 @@
     ".dgpdf-msg a,.dgpdf-msg button{display:inline-flex;margin:14px 6px 0;border:0;border-radius:999px;padding:11px 18px;",
     " background:#22c55e;color:#052e16;font-weight:850;font-size:14px;cursor:pointer;font-family:inherit;text-decoration:none}",
     ".dgpdf-msg button{background:rgba(255,255,255,.1);color:#f2fdf9}",
-    ".dgpdf-foot{color:#a9d6cb;font-size:13px;padding:9px 14px;border-top:1px solid rgba(167,243,208,.16);",
+    ".dgpdf-foot{color:#a9d6cb;font-size:13px;padding:7px 14px;border-top:1px solid rgba(167,243,208,.16);flex:none;",
     " display:flex;gap:10px;align-items:center;flex-wrap:wrap}",
     ".dgpdf-foot .dgpdf-pg{font-variant-numeric:tabular-nums;font-weight:750;color:#f2fdf9}",
     ".dgpdf-foot a{color:#4ade80;font-weight:800;text-decoration:none;margin-left:auto}",
@@ -96,13 +112,23 @@
   var libPromise = null;
   var doc = null, docUrl = "", pages = [], observer = null;
   var zoom = 1, baseRatio = 1.4142, currentPage = 1, loadToken = 0;
+  /* Caches anti-travamento (23/12/2026): geometria das páginas e da
+     barra só é relida quando o layout muda; escritas de estilo/texto
+     só acontecem quando o valor muda. Antes, cada frame de rolagem
+     relia scrollHeight/offsetTop de tudo e reescrevia polegar, aria
+     e balão — layout forçado a 60fps no celular. */
+  var pageTops = null, railCache = null, lastLayoutKey = "";
+  var lastRailKey = "", lastPageLabel = "";
   /* Acompanhamento automático dos slides: contexto vindo de quem abriu
      (plataforma-extra.js) com getState()/play() da aula. Ligado pelo
      botão "Seguir áudio" no topo; rolar na mão desliga e o botão vira
      "Retomar seguir". */
   var followBtn = null, hintEl = null;
   var followCtx = null, followOn = false, followTimer = null;
-  var followManualOff = false;
+  var followManualOff = false, lastHint = "";
+  function setHint(t) {
+    if (hintEl && t !== lastHint) { lastHint = t; hintEl.textContent = t; }
+  }
   var programmaticUntil = 0, programmaticTop = -1;
 
   function el(tag, cls, html) {
@@ -147,12 +173,12 @@
     zoomEl = el("span", null, "100%");
     var zIn = el("button", null, "+"); zIn.type = "button";
     zIn.setAttribute("aria-label", "Aumentar zoom");
-    var zFit = el("button", null, "Ajustar"); zFit.type = "button";
+    var zFit = el("button", null, "Ajustar"); zFit.type = "button"; zFit.title = "Ajustar à largura";
     zFit.setAttribute("aria-label", "Ajustar à largura");
     zOut.onclick = function () { setZoom(zoom / 1.25); };
     zIn.onclick = function () { setZoom(zoom * 1.25); };
     zFit.onclick = function () { setZoom(1); };
-    var zFull = el("button", null, "⛶"); zFull.type = "button";
+    var zFull = el("button", "dgpdf-ico", "⛶"); zFull.type = "button";
     zFull.setAttribute("aria-label", "Tela cheia");
     zFull.title = "Tela cheia";
     zFull.onclick = function () {
@@ -164,19 +190,25 @@
     zoomBox.appendChild(zIn); zoomBox.appendChild(zFit);
     zoomBox.appendChild(zFull);
 
-    followBtn = el("button", "dgpdf-follow", "▶ Seguir áudio");
+    followBtn = el("button", "dgpdf-follow", "▶ Seguir");
     followBtn.type = "button"; followBtn.hidden = true;
     followBtn.setAttribute("aria-pressed", "false");
     followBtn.setAttribute("aria-label", "Seguir o áudio: os slides avançam sozinhos conforme a aula");
     followBtn.title = "Os slides avançam sozinhos conforme o tempo da aula";
     followBtn.onclick = function () { setFollow(!followOn, false); };
-    openTabEl = el("a", null, "Abrir em nova aba");
+    openTabEl = el("a", "dgpdf-ico", "↗");
     openTabEl.target = "_blank"; openTabEl.rel = "noopener";
-    var close = el("button", null, "✕"); close.type = "button";
+    openTabEl.setAttribute("aria-label", "Abrir em nova aba");
+    openTabEl.title = "Abrir em nova aba";
+    var close = el("button", "dgpdf-ico", "✕"); close.type = "button";
     close.setAttribute("aria-label", "Fechar apostila");
+    close.title = "Fechar";
     close.onclick = hide;
-    head.appendChild(titleEl); head.appendChild(followBtn); head.appendChild(zoomBox);
-    head.appendChild(openTabEl); head.appendChild(close);
+    var tools = el("div", "dgpdf-tools");
+    tools.appendChild(followBtn); tools.appendChild(zoomBox);
+    tools.appendChild(openTabEl);
+    head.appendChild(titleEl); head.appendChild(tools);
+    head.appendChild(close);
 
     var bar = el("div", "dgpdf-bar"); barEl = el("i"); bar.appendChild(barEl);
     scrollEl = el("div", "dgpdf-scroll");
@@ -199,7 +231,7 @@
 
     var foot = el("div", "dgpdf-foot");
     pageEl = el("span", "dgpdf-pg", "");
-    hintEl = el("span", null, "Role para ler · toque duas vezes para ampliar");
+    hintEl = el("span", "dgpdf-hint", "Role para ler · toque duas vezes para ampliar");
     var hint = hintEl;
     footOpenEl = el("a", null, "Abrir em nova aba");
     footOpenEl.target = "_blank"; footOpenEl.rel = "noopener";
@@ -239,18 +271,33 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && root.classList.contains("open")) hide();
     });
-    var resizeT = null;
+    var resizeT = null, lastResizeW = window.innerWidth || 0;
     window.addEventListener("resize", function () {
       if (!root.classList.contains("open") || !doc) return;
+      /* Só altura mudou = barra de endereço do navegador aparecendo/
+         sumindo na rolagem: relayout de todas as páginas aqui era
+         uma das causas do travamento. Largura/orientação sim. */
+      var w = window.innerWidth || 0;
+      if (Math.abs(w - lastResizeW) < 2 && !document.fullscreenElement) return;
+      lastResizeW = w;
       clearTimeout(resizeT);
       resizeT = setTimeout(function () { layout(true); }, 250);
+    });
+    document.addEventListener("fullscreenchange", function () {
+      lastResizeW = window.innerWidth || 0;
+      pageTops = null; railCache = null; lastRailKey = "";
+      if (root.classList.contains("open") && doc) {
+        clearTimeout(resizeT);
+        resizeT = setTimeout(function () { layout(true); }, 60);
+      }
     });
   }
 
 
 
   /* ---- Barra de rolagem larga à direita ---- */
-  function railGeom() {
+  function railGeom(force) {
+    if (railCache && !force) return railCache;
     var railH = railEl ? railEl.clientHeight : 0;
     var viewH = scrollEl ? scrollEl.clientHeight : 0;
     var totalH = scrollEl ? scrollEl.scrollHeight : 0;
@@ -259,30 +306,36 @@
     var thumbH = maxTop > 0 && totalH > 0
       ? Math.max(56, Math.min(trackH, trackH * viewH / totalH))
       : trackH;
-    return { railH: railH, trackH: trackH, thumbH: thumbH, maxTop: maxTop };
+    railCache = { railH: railH, trackH: trackH, thumbH: thumbH, maxTop: maxTop };
+    return railCache;
   }
 
-  function syncRail() {
+  function syncRail(force) {
     if (!railEl || !thumbEl || !scrollEl) return;
-    var g = railGeom();
-    if (!g.railH || g.maxTop <= 0 || !pages.length) {
-      railEl.classList.add("off");
-      thumbEl.style.height = Math.max(56, g.trackH) + "px";
-      thumbEl.style.top = "8px";
-      return;
-    }
-    railEl.classList.remove("off");
-    var frac = Math.min(1, Math.max(0, scrollEl.scrollTop / g.maxTop));
-    var top = 8 + frac * Math.max(0, g.trackH - g.thumbH);
-    thumbEl.style.height = g.thumbH + "px";
+    var g = railGeom(force);
+    var off = !g.railH || g.maxTop <= 0 || !pages.length;
+    var frac = off ? 0 :
+      Math.min(1, Math.max(0, scrollEl.scrollTop / g.maxTop));
+    var top = off ? 8 : 8 + frac * Math.max(0, g.trackH - g.thumbH);
+    var thumbH = off ? Math.max(56, g.trackH) : g.thumbH;
+    if (force) lastRailKey = "";
+    var key = (off ? "off" : "on") + "|" + Math.round(top) + "|" +
+      Math.round(thumbH) + "|" + currentPage + "|" + pages.length;
+    if (key === lastRailKey) return;
+    lastRailKey = key;
+    railEl.classList.toggle("off", off);
+    thumbEl.style.height = thumbH + "px";
     thumbEl.style.top = top + "px";
-    railEl.setAttribute("aria-valuemax", String(pages.length));
-    railEl.setAttribute("aria-valuenow", String(currentPage));
-    railEl.setAttribute("aria-valuetext",
-      "Página " + currentPage + " de " + pages.length);
-    if (bubbleEl) {
-      bubbleEl.textContent = "Página " + currentPage + " de " + pages.length;
-      bubbleEl.style.top = (top + g.thumbH / 2) + "px";
+    if (!off) {
+      railEl.setAttribute("aria-valuemax", String(pages.length));
+      railEl.setAttribute("aria-valuenow", String(currentPage));
+      railEl.setAttribute("aria-valuetext",
+        "Página " + currentPage + " de " + pages.length);
+      if (bubbleEl) {
+        var bt = "Página " + currentPage + " de " + pages.length;
+        if (bubbleEl.textContent !== bt) bubbleEl.textContent = bt;
+        bubbleEl.style.top = (top + thumbH / 2) + "px";
+      }
     }
   }
 
@@ -300,6 +353,16 @@
 
   function wireRail() {
     var dragging = false, grabOffset = 0, bubbleT = null;
+    var railRaf = 0, railPendingY = null;
+    function railMove(y) {
+      railPendingY = y;
+      if (railRaf) return;
+      railRaf = requestAnimationFrame(function () {
+        railRaf = 0;
+        if (dragging && railPendingY != null)
+          railScrollTo(railPendingY, grabOffset);
+      });
+    }
     function showBubble() {
       if (!bubbleEl) return;
       bubbleEl.classList.add("show");
@@ -312,7 +375,7 @@
       }, 700);
     }
     railEl.addEventListener("pointerdown", function (e) {
-      var g = railGeom();
+      var g = railGeom(true);
       if (g.maxTop <= 0) return;
       e.preventDefault();
       if (followOn) setFollow(false, true); /* arrastar é rolar na mão */
@@ -334,7 +397,7 @@
     railEl.addEventListener("pointermove", function (e) {
       if (!dragging) return;
       e.preventDefault();
-      railScrollTo(e.clientY, grabOffset);
+      railMove(e.clientY); /* um scroll por frame, não por evento */
     });
     function endDrag() {
       if (!dragging) return;
@@ -357,7 +420,7 @@
       alvo = Math.min(pages.length, Math.max(1, alvo));
       var w = pages[alvo - 1] && pages[alvo - 1].wrap;
       if (w) {
-        programmaticTop = Math.max(0, w.offsetTop - 14);
+        programmaticTop = Math.max(0, tops()[alvo - 1] - 14);
         programmaticUntil = Date.now() + 900;
         scrollEl.scrollTop = programmaticTop;
         trackPage(); syncRail(); showBubble(); hideBubbleSoon();
@@ -430,18 +493,18 @@
       return c && isFinite(c.seg);
     }).length >= 2;
     if (hintEl) {
-      hintEl.textContent = temSlides
+      setHint(temSlides
         ? "Seguindo o áudio pelos tempos dos slides · role para pausar o acompanhamento"
         : temCaps
         ? "Seguindo o áudio pelos capítulos da aula · role para pausar o acompanhamento"
-        : "Seguindo o áudio (estimativa proporcional) · role para pausar o acompanhamento";
+        : "Seguindo o áudio (estimativa proporcional) · role para pausar o acompanhamento");
     }
     if (!pages.length) return;
     var target = followPageFor(st.pos, st.dur, caps, pages.length, slides);
     if (target === currentPage) return;
     var w = pages[target - 1] && pages[target - 1].wrap;
     if (!w) return;
-    var top = Math.max(0, w.offsetTop - 14);
+    var top = Math.max(0, tops()[target - 1] - 14);
     programmaticTop = top;
     programmaticUntil = Date.now() + 900;
     scrollEl.scrollTop = top;
@@ -459,19 +522,19 @@
       if (manual) followManualOff = true;
       if (followTimer) { clearInterval(followTimer); followTimer = null; }
       if (hintEl) {
-        hintEl.textContent = followCtx
+        setHint(followCtx
           ? (followManualOff
-              ? "Acompanhamento pausado · toque em Retomar seguir para voltar"
-              : "Role para ler · ▶ Seguir áudio avança os slides com a aula")
-          : "Role para ler · toque duas vezes para ampliar";
+              ? "Acompanhamento pausado · toque em Retomar para voltar"
+              : "Role para ler · ▶ Seguir avança os slides com a aula")
+          : "Role para ler · toque duas vezes para ampliar");
       }
     }
     if (followBtn) {
       followBtn.hidden = !followCtx;
       followBtn.setAttribute("aria-pressed", followOn ? "true" : "false");
-      followBtn.textContent = followOn
-        ? "● Seguindo áudio"
-        : (followManualOff ? "▶ Retomar seguir" : "▶ Seguir áudio");
+      var ftxt = followOn ? "● Seguindo"
+        : (followManualOff ? "▶ Retomar" : "▶ Seguir");
+      if (followBtn.textContent !== ftxt) followBtn.textContent = ftxt;
     }
   }
 
@@ -505,27 +568,40 @@
     return Math.max(260, (scrollEl.clientWidth - 24) * zoom);
   }
 
+  function tops() {
+    if (pageTops && pageTops.length === pages.length) return pageTops;
+    var ts = pages.map(function (p) { return p.wrap.offsetTop; });
+    /* Só cacheia geometria válida; sem layout ainda, relê na próxima. */
+    if (ts.every(function (t) { return isFinite(t); })) pageTops = ts;
+    return ts;
+  }
   function layout(keepAnchor) {
     if (!pages.length) return;
-    var anchor = keepAnchor ? anchorInfo() : null;
     var w = pageWidth();
-    pages.forEach(function (p) {
-      p.wrap.style.width = w + "px";
-      p.wrap.style.height = Math.round(w * (p.ratio || baseRatio)) + "px";
-      if (p.renderedZoom !== zoom) p.dirty = true;
-    });
-    zoomEl.textContent = Math.round(zoom * 100) + "%";
+    var key = Math.round(w) + "|" + zoom + "|" + pages.length;
+    var anchor = keepAnchor ? anchorInfo() : null;
+    if (key !== lastLayoutKey) {
+      lastLayoutKey = key;
+      pages.forEach(function (p) {
+        p.wrap.style.width = w + "px";
+        p.wrap.style.height = Math.round(w * (p.ratio || baseRatio)) + "px";
+        if (p.renderedZoom !== zoom) p.dirty = true;
+      });
+      pageTops = null; railCache = null; lastRailKey = "";
+    }
+    var zt = Math.round(zoom * 100) + "%";
+    if (zoomEl.textContent !== zt) zoomEl.textContent = zt;
     if (anchor) restoreAnchor(anchor);
     refreshVisible();
     syncRail();
   }
 
   function anchorInfo() {
-    var top = scrollEl.scrollTop;
+    var top = scrollEl.scrollTop, ts = tops();
     for (var i = 0; i < pages.length; i++) {
-      var w = pages[i].wrap;
-      if (w.offsetTop + w.offsetHeight > top) {
-        return { page: i, frac: (top - w.offsetTop) / Math.max(1, w.offsetHeight) };
+      var h = pages[i].wrap.offsetHeight;
+      if (ts[i] + h > top) {
+        return { page: i, frac: (top - ts[i]) / Math.max(1, h) };
       }
     }
     return { page: 0, frac: 0 };
@@ -533,7 +609,7 @@
   function restoreAnchor(a) {
     var w = pages[a.page] && pages[a.page].wrap;
     if (w) {
-      programmaticTop = w.offsetTop + a.frac * w.offsetHeight;
+      programmaticTop = tops()[a.page] + a.frac * w.offsetHeight;
       programmaticUntil = Date.now() + 900;
       scrollEl.scrollTop = programmaticTop;
     }
@@ -547,25 +623,41 @@
   function refreshVisible() {
     /* Redesenha na hora o que está perto da tela (ex.: depois do zoom,
        quando o IntersectionObserver não dispara de novo). */
-    var top = scrollEl.scrollTop - 650;
-    var bottom = scrollEl.scrollTop + scrollEl.clientHeight + 650;
-    pages.forEach(function (p) {
-      if (p.dirty && p.wrap.offsetTop + p.wrap.offsetHeight > top &&
-          p.wrap.offsetTop < bottom) renderPage(p);
+    var margem = (window.innerWidth || 999) <= 640 ? 400 : 650;
+    var top = scrollEl.scrollTop - margem;
+    var bottom = scrollEl.scrollTop + scrollEl.clientHeight + margem;
+    var ts = tops();
+    pages.forEach(function (p, i) {
+      if (p.dirty && ts[i] + p.wrap.offsetHeight > top &&
+          ts[i] < bottom) renderPage(p);
     });
   }
 
+  function cancelRender(p) {
+    if (p.task && p.task.cancel) { try { p.task.cancel(); } catch (e) {} }
+    p.task = null; p.rendering = false; p.seq = (p.seq || 0) + 1;
+  }
   function renderPage(p) {
     if (!doc || p.rendering || !p.dirty) return;
     p.rendering = true;
-    var myZoom = zoom;
+    var myZoom = zoom, seq = (p.seq = (p.seq || 0) + 1), myDoc = doc;
     doc.getPage(p.n).then(function (page) {
+      if (seq !== p.seq || doc !== myDoc) { p.rendering = false; return null; }
       var vp1 = page.getViewport({ scale: 1 });
-      p.ratio = vp1.height / vp1.width;
+      if (p.ratio !== vp1.height / vp1.width) {
+        p.ratio = vp1.height / vp1.width; pageTops = null; railCache = null;
+      }
       var cssW = pageWidth();
-      p.wrap.style.height = Math.round(cssW * p.ratio) + "px";
-      var dpr = Math.min(window.devicePixelRatio || 1, 1.6);
+      var novaH = Math.round(cssW * p.ratio) + "px";
+      if (p.wrap.style.height !== novaH) p.wrap.style.height = novaH;
+      var dpr = Math.min(window.devicePixelRatio || 1,
+        (window.innerWidth || 999) <= 640 ? 1.5 : 1.6);
       var scale = (cssW / vp1.width) * dpr;
+      /* Teto de pixels por canvas: zoom alto em apostila retrato
+         gerava canvas de vários megapixels por página e o celular
+         engasgava ao rolar. Acima do teto, reduz a resolução. */
+      var px = vp1.width * scale * vp1.height * scale;
+      if (px > 2200000) scale *= Math.sqrt(2200000 / px);
       var vp = page.getViewport({ scale: scale });
       var canvas = p.canvas;
       canvas.width = Math.floor(vp.width);
@@ -573,30 +665,35 @@
       var task = page.render({ canvasContext: canvas.getContext("2d"), viewport: vp });
       p.task = task;
       return task.promise.then(function () {
+        if (seq !== p.seq) return;
         p.renderedZoom = myZoom; p.failedZoom = 0;
         if (zoom === myZoom) p.dirty = false;
       });
     }).catch(function () {
-        p.failedZoom = myZoom; /* erro pontual: tenta de novo ao rolar */
+        if (seq === p.seq) p.failedZoom = myZoom;
       })
       .then(function () {
-        p.rendering = false;
-        if (p.dirty && p.failedZoom !== zoom) refreshVisible();
+        if (seq !== p.seq) return;
+        p.rendering = false; p.task = null;
+        if (p.dirty && p.failedZoom !== zoom &&
+            root && root.classList.contains("open")) refreshVisible();
       });
   }
 
   function trackPage() {
     if (!pages.length) return;
     var mid = scrollEl.scrollTop + scrollEl.clientHeight * 0.35;
-    var cur = 1;
-    for (var i = 0; i < pages.length; i++) {
-      if (pages[i].wrap.offsetTop <= mid) cur = i + 1; else break;
+    var ts = tops(), lo = 0, hi = ts.length - 1, cur = 1;
+    while (lo <= hi) {
+      var m = (lo + hi) >> 1;
+      if (ts[m] <= mid) { cur = m + 1; lo = m + 1; } else hi = m - 1;
     }
     if (cur !== currentPage) {
       currentPage = cur;
       try { localStorage.setItem("dg-pdf-page:" + docUrl, String(cur)); } catch (e) {}
     }
-    pageEl.textContent = "Página " + cur + " de " + pages.length;
+    var label = "Página " + cur + " de " + pages.length;
+    if (label !== lastPageLabel) { lastPageLabel = label; pageEl.textContent = label; }
     syncRail();
   }
 
@@ -620,6 +717,10 @@
 
   function load(url, force) {
     var token = ++loadToken;
+    pages.forEach(cancelRender);
+    if (observer) observer.disconnect();
+    if (doc && doc.destroy) { try { doc.destroy(); } catch (e) {} }
+    doc = null; pages = []; pageTops = null; railCache = null;
     barEl.style.width = "8%";
     showMessage("Carregando a apostila…",
       "Baixando o PDF para ler aqui do lado, sem parar o áudio.", url, false);
@@ -636,7 +737,11 @@
       };
       return task.promise;
     }).then(function (pdf) {
-      if (!pdf || token !== loadToken) return;
+      if (!pdf) return;
+      if (token !== loadToken) {
+        if (pdf.destroy) { try { pdf.destroy(); } catch (e) {} }
+        return;
+      }
       doc = pdf; docUrl = url;
       return pdf.getPage(1).then(function (first) {
         if (token !== loadToken) return;
@@ -656,8 +761,10 @@
   }
 
   function buildPages(num) {
+    pages.forEach(cancelRender);
     scrollEl.innerHTML = "";
-    pages = [];
+    pages = []; pageTops = null; railCache = null;
+    lastLayoutKey = ""; lastRailKey = ""; lastPageLabel = "";
     if (observer) observer.disconnect();
     observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
@@ -665,14 +772,19 @@
         if (!p) return;
         if (en.isIntersecting) {
           renderPage(p);
-        } else if (p.renderedZoom && !p.rendering) {
-          /* Página longe da tela: libera o canvas da memória (apostila
-             longa no tablet) e redesenha quando voltar para perto. */
-          p.canvas.width = 0; p.canvas.height = 0;
-          p.renderedZoom = 0; p.dirty = true;
+        } else {
+          /* Página longe: cancela render em andamento (rolagem rápida/
+             arrasto da barra enfileirava renders de páginas já passadas)
+             e libera o canvas da memória. */
+          if (p.rendering) cancelRender(p);
+          if (p.renderedZoom) {
+            p.canvas.width = 0; p.canvas.height = 0;
+            p.renderedZoom = 0; p.dirty = true;
+          }
         }
       });
-    }, { root: scrollEl, rootMargin: "650px 0px" });
+    }, { root: scrollEl,
+         rootMargin: ((window.innerWidth || 999) <= 640 ? 400 : 650) + "px 0px" });
 
     for (var i = 1; i <= num; i++) {
       var wrap = el("div", "dgpdf-page");
@@ -696,7 +808,7 @@
     currentPage = saved;
     requestAnimationFrame(function () {
       var w = pages[saved - 1] && pages[saved - 1].wrap;
-      programmaticTop = saved > 1 && w ? w.offsetTop - 14 : 0;
+      programmaticTop = saved > 1 && w ? tops()[saved - 1] - 14 : 0;
       programmaticUntil = Date.now() + 900;
       scrollEl.scrollTop = programmaticTop;
       trackPage();
@@ -737,8 +849,17 @@
   function hide() {
     if (!root) return;
     setFollow(false, false);
+    /* Fechou: nenhum render continua atrás, canvas liberado.
+       Reabrir o mesmo PDF redesenha só o que está perto da tela. */
+    pages.forEach(function (p) {
+      cancelRender(p);
+      if (p.renderedZoom) {
+        p.canvas.width = 0; p.canvas.height = 0;
+        p.renderedZoom = 0; p.dirty = true;
+      }
+    });
     followManualOff = false;
-    if (followBtn) followBtn.textContent = "▶ Seguir áudio";
+    if (followBtn) followBtn.textContent = "▶ Seguir";
     root.classList.remove("open");
     if (backEl) backEl.classList.remove("open");
     document.body.classList.remove("dg-pdf-open");
