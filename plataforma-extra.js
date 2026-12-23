@@ -7,7 +7,8 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},
- set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+ set(k,v){try{localStorage.setItem(k,v)}catch(e){}},
+ remove(k){try{localStorage.removeItem(k)}catch(e){}}};
 /* Ordem lógica única da navegação (23/12/2026): estudar, treinar e
    acompanhar. Vale para barra inferior do celular, lateral do index
    e navegação das playlists; os hashes continuam os mesmos
@@ -67,7 +68,26 @@ document.addEventListener("play",e=>{
  dgAudioAtual=au;dgAudioPendente=false;dgPausarOutros(au);
 },true);
 /* Barra fina flutuante (todos os players): thumb + título/subtítulo + play,
-   progresso fino clicável na base e controles extras só no painel expansível. */
+   progresso fino clicável na base e controles extras só no painel expansível.
+   Posição padrão: fixa na viewport (acompanha a rolagem) e, no celular/
+   tablet, sempre acima da navegação inferior. */
+function miniNavAltura(){
+ if((window.innerWidth||0)>979)return 0;
+ const nav=document.querySelector(".bottomnav");
+ const h=nav&&nav.getBoundingClientRect?nav.getBoundingClientRect().height:0;
+ return h>20&&h<160?h:61;
+}
+function miniBottomMinimo(box,chave){
+ /* Sobre o PDF quem manda é o rodapé do visualizador, não a nav
+    (que fica coberta pela gaveta): quadradinho acima do rodapé,
+    miniatura do podcast no canto inferior como já era. */
+ if(chave==="pdf-mini"||(box&&box.classList&&
+    box.classList.contains("dg-pdf-mini")))return 56;
+ if(chave==="podcast"&&document.body.classList.contains("dg-pdf-open"))
+  return 8;
+ const nav=miniNavAltura();
+ return nav?nav+8:8;
+}
 function setSlimExpanded(box,btn,open){
  if(!box||!btn)return;
  box.classList.toggle("dg-expanded",!!open);
@@ -77,25 +97,41 @@ function setSlimExpanded(box,btn,open){
  if(panel)panel.setAttribute("aria-hidden",open?"false":"true");
  if(open){const inner=box.querySelector(".dg-slim-panel-in");
   if(inner)inner.scrollTop=0;
-  /* Player movido para o alto da tela: ao expandir, o painel cresce
-     para cima (âncora embaixo) e pode sair da tela. Desce só o
-     necessário e guarda a posição para voltar ao recolher. */
-  if(box.classList.contains("dg-pos-custom"))
-   requestAnimationFrame(()=>clampExpandedMini(box));}
+  /* Expandido tem que caber na viewport e acima da navegação,
+     tenha ele nascido na base ou sido arrastado para outro canto.
+     Confere já e de novo ao fim da transição do painel. */
+  requestAnimationFrame(()=>clampExpandedMini(box));
+  setTimeout(()=>{if(box.classList.contains("dg-expanded"))
+   clampExpandedMini(box)},380);}
  else if(box.dataset.dgBottomRestore!==undefined){
-  box.style.bottom=box.dataset.dgBottomRestore+"px";
+  box.style.bottom=box.dataset.dgBottomRestore?
+   box.dataset.dgBottomRestore+"px":"";
   delete box.dataset.dgBottomRestore;}
 }
 function clampExpandedMini(box){
- if(!box.classList.contains("dg-expanded")||!box.getBoundingClientRect)return;
- const vh=window.innerHeight||0;if(!vh)return;
+ if(!box||!box.classList.contains("dg-expanded")||
+    !box.getBoundingClientRect)return;
+ const vw=window.innerWidth||0,vh=window.innerHeight||0;
+ if(!vw||!vh)return;
  const r=box.getBoundingClientRect();
- const bottom=parseFloat(box.style.bottom)||0;
- let novo=bottom;
- if(r.top<4)novo=Math.max(4,bottom-(4-r.top));
- else if(r.bottom>vh-4)novo=bottom+(r.bottom-(vh-4));
- if(novo!==bottom){box.dataset.dgBottomRestore=String(bottom);
+ if(!r.width||!r.height)return;
+ const minBottom=miniBottomMinimo(box,box.dataset.dgDraggable);
+ const maxBottom=Math.max(minBottom,vh-r.height-4);
+ const atual=parseFloat(box.style.bottom);
+ const bottomAtual=Number.isFinite(atual)?atual:vh-r.bottom;
+ const novo=Math.min(maxBottom,Math.max(minBottom,bottomAtual));
+ if(Math.abs(novo-bottomAtual)>0.5){
+  if(box.dataset.dgBottomRestore===undefined)
+   box.dataset.dgBottomRestore=Number.isFinite(atual)?String(atual):"";
   box.style.bottom=novo+"px";}
+ /* Largura/esquerda de posição arrastada também cabem na tela atual
+    (ex.: arrastou no tablet, expandiu no celular estreito). */
+ if(box.classList.contains("dg-pos-custom")){
+  const w=Math.min(r.width,vw-8);
+  if(w<r.width)box.style.width=w+"px";
+  const left=Math.min(Math.max(4,r.left),Math.max(4,vw-w-4));
+  if(Math.abs(left-r.left)>0.5)box.style.left=left+"px";
+  box.style.right="auto";}
 }
 /* Mini-players minimizados móveis (23/12/2026, pedido do Douglas):
    arrastar pelo título/thumb com dedo ou mouse para qualquer posição
@@ -124,42 +160,101 @@ function makeMiniDraggable(box,chave){
     apostila aberta. Cada uma lembra a própria posição. */
  const chaveAtual=()=>chave+(chave==="podcast"&&
    document.body.classList.contains("dg-pdf-open")?"-pdf":"");
- const carregar=()=>{try{return JSON.parse(
-   store.get("dg:mini-pos:"+chaveAtual())||"null")}catch(e){return null}};
- let salvo=carregar();
  const vw=()=>window.innerWidth||0, vh=()=>window.innerHeight||0;
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+ const bottomMinimo=()=>miniBottomMinimo(box,chave);
+ function limparCustom(){
+  box.classList.remove("dg-pos-custom");
+  box.style.width=box.style.left=box.style.right=
+   box.style.top=box.style.bottom=box.style.transform="";
+  delete box.dataset.dgBottomRestore;
+ }
+ /* Posição salva só vale se for íntegra e intencional. Formato antigo
+    (sem marca de intenção) longe da base é descartado: era assim que
+    o mini nascia no meio da tela no celular, cobrindo o conteúdo,
+    sem o Douglas ter deixado ele lá. Arrastar de novo salva no
+    formato novo, com intenção, tamanho e orientação da tela. */
+ function validar(salvoBruto){
+  if(!salvoBruto||typeof salvoBruto!=="object")return null;
+  const x=+salvoBruto.x,y=+salvoBruto.y;
+  if(!Number.isFinite(x)||!Number.isFinite(y)||
+     x<-0.001||x>1.001||y<-0.001||y>1.001)return null;
+  const w=+salvoBruto.w;
+  return {...salvoBruto,x:clamp(x,0,1),y:clamp(y,0,1),
+   w:Number.isFinite(w)&&w>0?w:0};
+ }
+ const carregar=()=>{
+  const bruto=store.get("dg:mini-pos:"+chaveAtual());
+  if(!bruto)return null;
+  let parsed=null;try{parsed=JSON.parse(bruto)}catch(e){}
+  const valido=validar(parsed);
+  if(!valido)store.remove("dg:mini-pos:"+chaveAtual());
+  return valido;};
+ let salvo=carregar();
+ function descartarSalvo(){
+  salvo=null;store.remove("dg:mini-pos:"+chaveAtual());limparCustom();
+ }
  function aplicar(){
-  if(!salvo||!vw()||!vh()||!box.getBoundingClientRect)return;
+  if(!salvo){if(box.classList.contains("dg-pos-custom"))limparCustom();
+   return;}
+  if(box.classList.contains("dg-expanded")||
+     box.classList.contains("dg-arrastando"))return;
+  if(!vw()||!vh()||!box.getBoundingClientRect)return;
   const r=box.getBoundingClientRect();
   if(!r.width||!r.height)return; /* escondido: reaplica ao aparecer */
-  const w=clamp(salvo.w||r.width,120,vw()-8);
-  const left=4+clamp(salvo.x||0,0,1)*Math.max(0,vw()-w-8);
-  const bottom=4+clamp(salvo.y||0,0,1)*Math.max(0,vh()-r.height-8);
+  const tetoW=box.classList.contains("dg-slim")?480:vw()-8;
+  const w=clamp(salvo.w||r.width,Math.min(120,vw()-8),
+   Math.max(40,Math.min(tetoW,vw()-8)));
+  const minBottom=bottomMinimo();
+  const maxBottom=Math.max(minBottom,vh()-r.height-4);
+  let left,bottom;
+  if(salvo.v>=2&&salvo.intencional&&
+     Number.isFinite(+salvo.left)&&Number.isFinite(+salvo.bottom)){
+   /* Intenção registrada: distância da esquerda/baixo preservada e
+      clampada na viewport atual (girar, redimensionar, trocar de
+      aparelho de tela menor: nunca fora, nunca sobre a navegação). */
+   left=clamp(+salvo.left,4,Math.max(4,vw()-w-4));
+   bottom=clamp(+salvo.bottom,minBottom,maxBottom);
+  }else{
+   left=4+salvo.x*Math.max(0,vw()-w-8);
+   bottom=minBottom+salvo.y*Math.max(0,maxBottom-minBottom);
+   /* Sem intenção comprovada e longe da base: volta para a base
+      (acima da navegação) e apaga o salvo para não renascer no meio. */
+   if(bottom>minBottom+28){descartarSalvo();return;}
+  }
   box.style.width=w+"px";box.style.left=left+"px";
   box.style.right="auto";box.style.top="auto";box.style.bottom=bottom+"px";
+  box.style.transform="";
   box.classList.add("dg-pos-custom");
  }
  aplicar();
  requestAnimationFrame(aplicar);
- /* Reaplica quando o player aparece (hidden/classe) ou o PDF abre/fecha
-    (a miniatura do podcast muda de largura sobre a apostila). */
+ /* Reaplica quando o player aparece (hidden/classe), quando o PDF
+    abre/fecha (a miniatura do podcast muda de forma) e em qualquer
+    mudança de viewport/orientação. Fixo na viewport: rolar a página
+    não muda a posição do mini. */
  let pdfAberto=document.body.classList.contains("dg-pdf-open");
  const obs=new MutationObserver(()=>{
   const aberto=document.body.classList.contains("dg-pdf-open");
   if(aberto!==pdfAberto){pdfAberto=aberto;salvo=carregar();
-   if(!salvo){box.classList.remove("dg-pos-custom");
-    box.style.width=box.style.left=box.style.right=
-     box.style.top=box.style.bottom="";}
+   if(!salvo)limparCustom();
    requestAnimationFrame(aplicar);}
-  else if(salvo&&!box.classList.contains("dg-pos-custom"))aplicar();
+  else aplicar();
  });
  obs.observe(box,{attributes:true,attributeFilter:["hidden","class"]});
  obs.observe(document.body,{attributes:true,attributeFilter:["class"]});
- window.addEventListener("resize",aplicar);
+ const aoMudarViewport=()=>{
+  if(box.classList.contains("dg-expanded"))clampExpandedMini(box);
+  else aplicar();};
+ window.addEventListener("resize",aoMudarViewport);
+ window.addEventListener("orientationchange",
+  ()=>requestAnimationFrame(aoMudarViewport));
+ try{if(window.visualViewport)
+  window.visualViewport.addEventListener("resize",aoMudarViewport);}catch(e){}
  /* Entrar/sair da tela cheia muda a referência do mini dos slides:
     reaplica a posição salva já no novo tamanho. */
- document.addEventListener("fullscreenchange",()=>requestAnimationFrame(aplicar));
+ document.addEventListener("fullscreenchange",
+  ()=>requestAnimationFrame(aoMudarViewport));
  const posicionar=(left,top,w,h)=>{
   box.style.width=w+"px";box.style.left=left+"px";
   box.style.right="auto";box.style.top="auto";
@@ -182,6 +277,7 @@ function makeMiniDraggable(box,chave){
    if(!naLinha)return;
   }
   if(!box.getBoundingClientRect||!vw())return;
+  aplicar(); /* parte de posição sã, nunca de salvo velho no meio */
   const r=box.getBoundingClientRect();
   if(!r.width||!r.height)return;
   start={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top,
@@ -213,7 +309,9 @@ function makeMiniDraggable(box,chave){
    box.classList.add("dg-arrastando","dg-pos-custom");
   }
   start.finalLeft=clamp(start.left+dx,4,Math.max(4,vw()-start.w-4));
-  start.finalTop=clamp(start.top+dy,4,Math.max(4,vh()-start.h-4));
+  /* Nem arrastando ele cobre a navegação inferior no celular. */
+  start.finalTop=clamp(start.top+dy,4,
+   Math.max(4,vh()-start.h-bottomMinimo()));
   /* Durante o arrasto só transform: mexer em left/bottom a cada
      movimento forçava layout+pintura do blur e o player não
      acompanhava o dedo no tablet. A posição definitiva entra ao soltar. */
@@ -229,17 +327,21 @@ function makeMiniDraggable(box,chave){
   if(!st.arrastando)return;
   if(cancelou){ /* gesto interrompido: volta para onde estava */
    if(st.tinhaCustom)posicionar(st.left,st.top,st.w,st.h);
-   else{box.classList.remove("dg-pos-custom");
-    box.style.width=box.style.left=box.style.right=
-     box.style.top=box.style.bottom="";}
+   else limparCustom();
    return;}
   posicionar(st.finalLeft,st.finalTop,st.w,st.h);
   /* O clique que vem depois do arrasto não pode expandir/recolher */
   box.dataset.dgSuppressClick=String(Date.now()+400);
   if(vw()&&vh()){
-   salvo={w:Math.round(st.w),
+   const bottom=Math.round(vh()-(st.finalTop+st.h));
+   const minBottom=bottomMinimo();
+   const maxBottom=Math.max(minBottom,vh()-st.h-4);
+   salvo={v:2,intencional:true,w:Math.round(st.w),
+    left:Math.round(st.finalLeft),bottom,
     x:clamp((st.finalLeft-4)/Math.max(1,vw()-st.w-8),0,1),
-    y:clamp(((vh()-(st.finalTop+st.h))-4)/Math.max(1,vh()-st.h-8),0,1)};
+    y:clamp((bottom-minBottom)/Math.max(1,maxBottom-minBottom),0,1),
+    vw:vw(),vh:vh(),
+    orientacao:vw()>=vh()?"paisagem":"retrato",ts:Date.now()};
    store.set("dg:mini-pos:"+chaveAtual(),JSON.stringify(salvo));
   }
  };

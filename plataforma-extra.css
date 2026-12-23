@@ -1789,3 +1789,19 @@ body.dg-pdf-open #leisPlayer{display:none!important}
  .dg-rev-grip{display:none}}
 @media(prefers-reduced-motion:reduce){
  .dg-rev-modo,.dg-rev-chip,.dg-rev-carta-in,.dg-rev-progress i{transition:none}}
+
+/* Mini no celular (23/12/2026): padrão sempre fixo na viewport, acima
+   da navegação inferior, acompanhando a rolagem sem cobrir o conteúdo
+   no meio da tela. Posição arrastada (inline) continua valendo, mas
+   nunca mais larga que a tela; expandido cabe acima da navegação,
+   com o painel rolando por dentro se a tela for baixa. */
+#dgMini,#aulasPlayer,#leisPlayer,#podcastPlayer,.dg-pdf-mini{position:fixed}
+.dg-pos-custom{max-width:calc(100vw - 8px);box-sizing:border-box}
+@media(max-width:979px){
+ #dgMini,#aulasPlayer,#leisPlayer,
+ body:not(.dg-pdf-open) #podcastPlayer{
+  bottom:calc(var(--nav-h,61px) + 8px + env(safe-area-inset-bottom))}
+ .dg-slim.dg-expanded .dg-slim-panel-in{
+  max-height:max(120px,min(56dvh,
+   calc(100dvh - var(--nav-h,61px) - 128px)))}
+}
