@@ -31,7 +31,7 @@
        o mini volta a ser fixo na tela, dentro do root p/ a tela cheia. */
     ".dgpdf.open{transform:none;visibility:visible}",
     ".dgpdf-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(167,243,208,.16);flex-wrap:wrap}",
-    ".dgpdf-head strong{font-size:15px;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:120px;flex:1}",
+    ".dgpdf-head strong{font-size:15px;margin-right:auto;white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.25;min-width:120px;flex:1 1 220px}",
     ".dgpdf-head a,.dgpdf-head button{border:1px solid rgba(167,243,208,.16);background:rgba(255,255,255,.06);color:#4ade80;",
     " border-radius:999px;padding:8px 12px;font-weight:800;font-size:13px;white-space:nowrap;min-height:40px;cursor:pointer;",
     " font-family:inherit;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}",
@@ -718,6 +718,7 @@
       followBtn.hidden = !followCtx;
     }
     titleEl.textContent = title || "Apostila";
+    titleEl.title = titleEl.textContent;
     openTabEl.href = url;
     footOpenEl.href = url;
     root.classList.add("open");

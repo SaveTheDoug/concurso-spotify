@@ -1519,3 +1519,9 @@ body.dg-pdf-open #leisPlayer{display:none!important}
  #examCards{grid-template-columns:repeat(3,minmax(0,1fr))}
  .cals{grid-template-columns:repeat(6,minmax(0,1fr))}
 }
+
+/* Título do player sem truncar numa linha só (23/12/2026): Leis/Aulas
+   quebram em até duas linhas; o título completo também vai no title=. */
+#aulasPlayer .dg-slim-txt b,#leisPlayer .dg-slim-txt b{
+ white-space:normal;overflow:hidden;text-overflow:clip;overflow-wrap:anywhere;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
