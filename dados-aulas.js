@@ -19,7 +19,7 @@ window.DG_AULAS_DADOS={
     {
      "id": "sp-aguas-01",
      "numero": 1,
-     "titulo": "Da Bacia à Decisão (piloto)",
+     "titulo": "Da Bacia à Decisão",
      "tema": "Específicos — plano de bacia, enquadramento, outorga, cobrança e fiscalização",
      "duracao": "62:30",
      "duracaoSeg": 3750,
