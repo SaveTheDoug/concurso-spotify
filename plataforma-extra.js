@@ -1280,13 +1280,10 @@ function qRender(){
  if(qIdx>=qList.length)qIdx=0;
  const q=qList[qIdx],key=q.slug+"|"+q.fonte+"|"+q.stem.slice(0,60);
  const opts=q.alts&&q.alts.length?q.alts.map((a,i)=>[String.fromCharCode(65+i),a])
-   :(q.ans==="Certo"||q.ans==="Errado"?[["Certo","Certo"],["Errado","Errado"]]
-   :["A","B","C","D","E"].map(l=>[l,"Alternativa "+l+" (texto completo na apostila)"]));
+   :(q.ans==="Certo"||q.ans==="Errado"?[["Certo","Certo"],["Errado","Errado"]]:[]);
  box.innerHTML=`<article class="dg-q">
   <div class="fonte">${esc(q.concurso)} · Questão real · ${esc(q.fonte)}</div>
   <p class="stem">${esc(q.stem)}</p>
-  ${(!q.alts||!q.alts.length)&&q.ans!=="Certo"&&q.ans!=="Errado"
-    ?`<p class="hint" style="margin:-6px 0 12px">Alternativas completas na apostila.</p>`:""}
   <div id="qAlts">${opts.map(o=>`<button type="button" class="dg-alt" data-ans="${esc(o[0])}">
     <span class="letra">${esc(o[0]==="Certo"?"C":o[0]==="Errado"?"E":o[0])}</span><span>${esc(o[1])}</span></button>`).join("")}</div>
   <div id="qFeed" aria-live="polite"></div>
@@ -1400,12 +1397,17 @@ const LEI_SECA={
 ["Receita Federal · CF e CTN","Sistema tributário nacional, princípios, imunidades, competência tributária, obrigação, crédito, lançamento, prescrição e decadência formam a base de Direito Tributário."],
 ["Extrema/MG · Lei nº 12.651/2012","Engenheiro Florestal municipal: APP, Reserva Legal, CAR, supressão e recomposição de vegetação nativa. Prova em 18/04/2027, mesmo dia da ANPD."]]
 };
+const LEIS_PDF={"SP Águas":"apostila-leis-sp-aguas.pdf","Câmara":"apostila-leis-camara.pdf",
+ "IPA-SP":"apostila-leis-ipa-sp.pdf","Jandira":"apostila-leis-jandira.pdf",
+ "CETESB":"apostila-leis-cetesb.pdf","TJ-SP":"apostila-leis-tj-sp.pdf"};
 function rLeiRender(v){
  const el=$("#rLei");if(!el)return;
  if(!v){el.innerHTML=`<p class="lead">Escolha um concurso no filtro acima para ver a lei seca dele.</p>`;return}
  const itens=LEI_SECA[v]||[];
- el.innerHTML=itens.length?itens.map(([t,p])=>`<details class="dg-lei"><summary>${esc(t)}</summary><p>${p}</p></details>`).join("")
-  :`<p class="lead">Sem lei seca cadastrada para este tema.</p>`;
+ const pdf=LEIS_PDF[v];
+ el.innerHTML=(pdf?`<div class="dg-extra-actions" style="margin:0 0 12px"><button type="button" class="btn" data-pdf="${pdf}" data-pdf-title="Apostila de leis · ${esc(v)}">Apostila de leis · ${esc(v)}</button></div>`:"")
+  +(itens.length?itens.map(([t,p])=>`<details class="dg-lei"><summary>${esc(t)}</summary><p>${p}</p></details>`).join("")
+  :`<p class="lead">Sem lei seca cadastrada para este tema.</p>`);
 }
 let rList=CARDS.slice(),rIdx=0,rState={};
 try{rState=JSON.parse(store.get("dg:revisao")||"{}")}catch(e){}

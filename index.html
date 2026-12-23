@@ -256,7 +256,7 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
  .grid{grid-template-columns:repeat(3,1fr)} .cals{grid-template-columns:repeat(4,1fr)}
 }
 </style>
-<link rel="stylesheet" href="plataforma-extra.css?v=20261222195842">
+<link rel="stylesheet" href="plataforma-extra.css?v=20261223010147">
 </head>
 <body>
 
@@ -337,7 +337,7 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
  <section class="section" data-s="apostilas">
   <p class="eyebrow">Apostilas</p>
   <h1>Apostilas</h1>
-  <p class="lead">Teoria, lei seca e questões reais por bloco.</p>
+  <p class="lead">Teoria, lei seca e questões reais integrais por bloco. Cada concurso tem também a apostila de leis.</p>
   <div class="chips" data-chips role="group" aria-label="Filtrar apostilas"></div>
   <div class="grid" id="bookCards"></div>
  </section>
@@ -347,7 +347,7 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
 
 <nav class="bottomnav" id="bottomNav" aria-label="Navegação principal"></nav>
 
-<script src="pdf-viewer.js?v=20261222195842"></script>
+<script src="pdf-viewer.js?v=20261223010147"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -364,7 +364,7 @@ const EXAMS=[
  minimos:"18 em básicos, 27 em específicos, 54 no total, 30 na discursiva. Discursiva corrigida só até o 62º de cada lista.",
  caiB:"Português, Inglês, Dir. Administrativo e Adm. Pública, Dir. Constitucional e Regimento, TI e Dados",
  caiE:"Linguística; Reconhecimento de fala, transcrição e IA; Processo legislativo e Regimentos; Ciência Política",
- audio:"camara.html",audioMeta:"8 episódios · 5h11min",book:"apostila-camara.pdf",bookMeta:"98 páginas · 49 questões reais"},
+ audio:"camara.html",audioMeta:"8 episódios · 5h11min",book:"apostila-camara.pdf",bookMeta:"106 páginas · 49 questões reais",leis:"apostila-leis-camara.pdf",leisMeta:"Leis · 83 páginas"},
 {slug:"sp-aguas",n:"SP Águas",org:"SP Águas · Agência de Águas do Estado de São Paulo",cargo:"Especialista em Regulação e Fiscalização de RH I · Gestão Ambiental e Recursos Hídricos",date:"2027-01-31",when:"Dom 31/01/2027, 8h–12h e 15h–19h",inscrito:true,icon:"drop",color:"#f47230",bg:"linear-gradient(145deg,#0f766e,#052e2b)",salary:"R$ 12.070,00 · 40h · + VR R$ 55/dia · CLT",banca:"FGV",vagas:"59 vagas",tip:"Errada não desconta · chute tudo",
  provaLocal:"São Paulo/SP · endereço em 25/01/2027",trabalho:"Sede em São Paulo ou unidade regional conforme a necessidade (Piracicaba, Ribeirão Preto, S. J. do Rio Preto, Taubaté, Itanhaém, Registro, Piraju, Marília, Pres. Prudente, Birigui). Sem garantia de Piracicaba.",
  note:["Retificação de 17/12/2026","Inscrições prorrogadas até 21/12/2026 às 18h e pagamento da taxa até 22/12/2026. O conteúdo mudou só na ênfase Direito e Regulação Econômica; Gestão Ambiental e Recursos Hídricos ficou sem mudança e a prova segue em 31/01/2027. Lista preliminar de inscrições prevista para 30/12/2026."],
@@ -373,7 +373,7 @@ const EXAMS=[
  minimos:"8 de 20 gerais, 20 de 50 específicas, 10 pts em cada discursiva. Discursiva corrigida só até o 236º.",
  caiB:"Raciocínio analítico, quantitativo e ciência de dados; gestão e regulação de RH e legislação; Estado, Dir. Administrativo e ética; transformação digital",
  caiE:"Política e governança ambiental em SP; águas, ecossistemas aquáticos e bacias; geoprocessamento e sensoriamento remoto; qualidade ambiental, poluição e infrações; hidrologia e mudanças climáticas",
- audio:"sp-aguas.html",audioMeta:"6 episódios · 3h46min",book:"apostila.pdf",bookMeta:"141 páginas · 85 questões reais"},
+ audio:"sp-aguas.html",audioMeta:"6 episódios · 3h46min",book:"apostila.pdf",bookMeta:"166 páginas · 80 questões reais",leis:"apostila-leis-sp-aguas.pdf",leisMeta:"Leis · 55 páginas"},
 {slug:"ipa-sp",n:"IPA-SP",org:"IPA-SP · Instituto de Pesquisas Ambientais",cargo:"Pesquisador Científico I-A · Restauração de Ecossistemas (área 39)",date:"2027-02-14",when:"Dom 14/02/2027, tarde",inscrito:true,icon:"leaf",color:"#00b894",bg:"linear-gradient(145deg,#15803d,#052e16)",salary:"R$ 9.052,47 · 40h · dedicação exclusiva",banca:"Vunesp",vagas:"10 vagas",tip:"Errada não desconta · chute tudo",
  provaLocal:"São Paulo/SP · endereço na convocação",trabalho:"São Paulo/SP: 5 vagas no Jardim Botânico e 5 no Horto Florestal",
  note:["Mudou e importa","Mais graduações aceitas na área, então a concorrência deve subir. Estude pela versão consolidada do edital de 03/12/2026."],
@@ -382,13 +382,13 @@ const EXAMS=[
  minimos:"195 na objetiva e 155 na dissertativa.",
  caiB:"Interpretação de texto (5), Noções de Administração Pública (5), Noções de Informática (5)",
  caiE:"Ecologia da restauração; reabilitação, revegetação e recuperação de áreas degradadas; metas e indicadores ecológicos; técnicas e escolha de espécies; legislação ambiental",
- audio:"ipa-sp.html",audioMeta:"6 episódios · 3h21min",book:"apostila-ipa-sp.pdf",bookMeta:"69 páginas · 36 questões reais"},
+ audio:"ipa-sp.html",audioMeta:"6 episódios · 3h21min",book:"apostila-ipa-sp.pdf",bookMeta:"76 páginas · 36 questões reais",leis:"apostila-leis-ipa-sp.pdf",leisMeta:"Leis · 45 páginas"},
 {slug:"jandira",n:"Jandira",org:"Prefeitura de Jandira",cargo:"Engenheiro Florestal",date:"2027-02-21",when:"Dom 21/02/2027, tarde",inscrito:true,icon:"tree",color:"#ee7fac",bg:"linear-gradient(145deg,#65a30d,#365314)",salary:"R$ 6.812,14 · 30h · + alimentação e transporte",banca:"Vunesp",vagas:"1 vaga",tip:"Errada não desconta · chute tudo",
  provaLocal:"Jandira/SP ou cidades vizinhas · endereço na convocação",trabalho:"Jandira/SP, na Prefeitura",
  weights:[["Gerais 25 questões",50,"#878787"],["Específicos 25 questões",50,"#3F8F45"]],weightsTotal:"Peso na nota final (100 pts)",
  provaDesc:"50 questões em 3h, todas com o mesmo valor. Sem discursiva.",minimos:"50 pontos (25 acertos).",
  caiB:"Português (10), Matemática (10), Noções de Informática (5)",caiE:"Conhecimentos de Engenharia Florestal do edital (25)",
- audio:"jandira.html",audioMeta:"6 episódios · 3h08min",book:"apostila-jandira.pdf",bookMeta:"54 páginas · 35 questões reais"},
+ audio:"jandira.html",audioMeta:"6 episódios · 3h08min",book:"apostila-jandira.pdf",bookMeta:"58 páginas · 35 questões reais",leis:"apostila-leis-jandira.pdf",leisMeta:"Leis · 65 páginas"},
 {slug:"cetesb",n:"CETESB",org:"CETESB · Companhia Ambiental do Estado de São Paulo",cargo:"Analista Ambiental · Engenharia Florestal",date:"2027-03-07",when:"Dom 07/03/2027, tarde",inscrito:true,icon:"factory",color:"#f2a600",bg:"linear-gradient(145deg,#0369a1,#082f49)",salary:"R$ 12.023,52 · 40h · CLT",banca:"FCC",vagas:"1 vaga + CR",tip:"Errada não desconta · chute tudo",
  provaLocal:"São Paulo/SP (cidade escolhida) · endereço em 05/02/2027",trabalho:"Vaga imediata no polo Grande SP (São Paulo, S. Bernardo, Guarulhos, Osasco, Embu das Artes ou Mogi das Cruzes). Cadastro de reserva: 2º Piracicaba, 3º Ribeirão Preto.",
  note:["Mudou e importa","Prova remarcada de 21/02 para 07/03. No conteúdo, saem NBR 7229/93 e NBR 13969/97 e entra NBR 17076/2024."],
@@ -397,7 +397,7 @@ const EXAMS=[
  minimos:"5 nas objetivas e 5 na redação. Redação corrigida só até o 146º em Eng. Florestal.",
  caiB:"Português (12), Raciocínio Lógico (6), Informática (6), Noções de Administração Pública (6)",
  caiE:"Licenciamento e AIA; ecologia; resíduos sólidos; recursos hídricos; emissões atmosféricas; mudanças climáticas; solos contaminados; planejamento ambiental; vegetação, APP, Reserva Legal e CAR; áreas degradadas; geoprocessamento; legislação ambiental; NBR 17076/2024",
- audio:"cetesb.html",audioMeta:"7 episódios · 3h58min",book:"apostila-cetesb.pdf",bookMeta:"93 páginas · 59 questões reais"},
+ audio:"cetesb.html",audioMeta:"7 episódios · 3h58min",book:"apostila-cetesb.pdf",bookMeta:"113 páginas · 59 questões reais",leis:"apostila-leis-cetesb.pdf",leisMeta:"Leis · 66 páginas"},
 {slug:"tj-sp",n:"TJ-SP",org:"TJ-SP · Tribunal de Justiça de São Paulo",cargo:"Escrevente Técnico Judiciário · circunscrição de Piracicaba",date:"2027-03-14",when:"Dom 14/03/2027, tarde",inscrito:true,icon:"scale",color:"#6a4ce2",bg:"linear-gradient(145deg,#b45309,#451a03)",salary:"R$ 6.782,54 · 40h · + auxílios",banca:"Vunesp",vagas:"Cadastro de reserva",tip:"Errada não desconta · chute tudo",
  provaLocal:"Campinas/SP (sede da 4ª RAJ) · endereço na convocação",trabalho:"Circunscrição de Piracicaba, nesta ordem: Piracicaba, São Pedro, Monte Mor, Capivari, Cerquilho, Rio das Pedras, Laranjal Paulista, Tietê",
  note:["Mudou e importa","Caneta permitida: preta ou azul-escura."],
@@ -406,7 +406,7 @@ const EXAMS=[
  minimos:"50% em Português, 50% em Direito, nota 5 no total e 24 na redação.",
  caiB:"Português (16); Atualidades (4), Matemática (4), Informática (9), Raciocínio Lógico (7)",
  caiE:"Penal, Processo Penal, Processo Civil, Constitucional, Administrativo e normas do TJ-SP, nos artigos do edital (30)",
- audio:"tj-sp.html",audioMeta:"7 episódios · 4h08min",book:"apostila-tj-sp.pdf",bookMeta:"77 páginas · 27 questões reais"},
+ audio:"tj-sp.html",audioMeta:"7 episódios · 4h08min",book:"apostila-tj-sp.pdf",bookMeta:"80 páginas · 27 questões reais",leis:"apostila-leis-tj-sp.pdf",leisMeta:"Leis · 71 páginas"},
 {slug:"receita",n:"Receita Federal",org:"Receita Federal do Brasil",cargo:"Analista-Tributário ou Auditor-Fiscal · qualquer área",date:"2027-03-21",when:"Dom 21/03/2027 · ainda não inscrito, para decidir",inscrito:false,icon:"receipt",color:"#0891b2",bg:"linear-gradient(145deg,#0e7490,#164e63)",salary:"Analista R$ 12.735,99 · Auditor R$ 22.921,71",banca:"FGV",vagas:"Analista 116 vagas · Auditor 30 vagas",tip:"Taxa: Analista R$ 130 · Auditor R$ 230",
  provaLocal:"Capitais e DF · São Paulo/SP para você",trabalho:"Lotação a definir pela Receita",
  inscricao:"Inscrições de 21/12/2026 às 16h até 04/02/2027 às 16h, na FGV. Nível superior em qualquer área. Sem conflito com as provas já assumidas, fica uma semana depois do TJ-SP.",
@@ -532,7 +532,7 @@ function card(e,kind){
   :`<div class="progress card-prog-vazio" aria-hidden="true"><i style="width:0"></i></div>
   <div class="progress-lab card-prog-vazio" aria-hidden="true"><span>0 de 0 min ouvidos</span><span>0%</span></div>`}
   <div class="spacer"></div>
-  ${ready?(kind==="book"?`<button type="button" class="btn" data-pdf="${ready}" data-pdf-title="Apostila \u00b7 ${esc(e.n)}">${icon("book")} Abrir apostila</button>`:`<a class="btn" href="${ready}?play=1">${icon("play","fill")}${prog&&prog.pct>0?" Continuar playlist":" Ouvir playlist"}</a>`)
+  ${ready?(kind==="book"?`<button type="button" class="btn" data-pdf="${ready}" data-pdf-title="Apostila \u00b7 ${esc(e.n)}">${icon("book")} Abrir apostila</button>${e.leis?`<button type="button" class="btn soft" data-pdf="${e.leis}" data-pdf-title="Apostila de leis \u00b7 ${esc(e.n)}">${icon("book")} Apostila de leis \u00b7 ${esc(e.leisMeta||"")}</button>`:""}`:`<a class="btn" href="${ready}?play=1">${icon("play","fill")}${prog&&prog.pct>0?" Continuar playlist":" Ouvir playlist"}</a>`)
         :`<span class="btn ghost" aria-disabled="true">${icon("clock")} Em preparação</span>`}
  </article>`;
 }
@@ -584,6 +584,7 @@ function examCard(e){
   <div class="actions">
    ${e.audio?`<a class="btn" href="${e.audio}?play=1">${icon("play","fill")} ${prog&&prog.pct>0?"Continuar":"Ouvir"}</a>`:""}
    ${e.book?`<button type="button" class="btn soft" data-pdf="${e.book}" data-pdf-title="Apostila \u00b7 ${esc(e.n)}">${icon("book")} Apostila</button>`:""}
+   ${e.leis?`<button type="button" class="btn soft" data-pdf="${e.leis}" data-pdf-title="Apostila de leis \u00b7 ${esc(e.n)}">${icon("book")} Leis</button>`:""}
    ${!e.audio&&!e.book?`<span class="btn ghost">${icon("clock")} Em preparação</span>`:""}
   </div>
  </article>`;
@@ -705,8 +706,8 @@ render();
 const start=location.hash.slice(1)==="podcasts"?"audios":location.hash.slice(1);
 go((TABS.some(t=>t[0]===start)||["questoes","revisao","aulas"].includes(start))?start:"inicio");
 </script>
-<script src="dados-questoes.js?v=20261222195842"></script>
-<script src="dados-aulas.js?v=20261222195842"></script>
-<script src="plataforma-extra.js?v=20261222195842"></script>
+<script src="dados-questoes.js?v=20261223010147"></script>
+<script src="dados-aulas.js?v=20261223010147"></script>
+<script src="plataforma-extra.js?v=20261223010147"></script>
 </body>
 </html>
