@@ -477,7 +477,7 @@ const AULA_META={"sp-aguas":{data:"31/01",prova:"2027-01-31",cor:"#f47230",org:"
 function aulasLinksHTML(a){
  const links=(a.linksExternos||[]).filter(l=>l&&l.url&&/^https?:\/\//.test(l.url));
  if(!links.length)return "";
- return `<details class="dg-aula-mais"><summary>Mais aulas do tema <span>${links.length}</span></summary>
+ return `<details class="dg-aula-mais"><summary><span class="dg-aula-mais-rotulo">Mais aulas do tema</span> <span class="dg-aula-mais-count">${links.length}</span></summary>
   <ul>${links.map(l=>`<li><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">
    <span class="dg-aula-mais-fonte">${esc(l.fonte||"")}${l.tipo?" · "+esc(l.tipo):""}</span>
    <span class="dg-aula-mais-titulo">${esc(l.titulo||l.url)}</span>
