@@ -39,8 +39,35 @@
     ".dgpdf-zoom span{font-size:12.5px;color:#a9d6cb;min-width:44px;text-align:center;font-variant-numeric:tabular-nums}",
     ".dgpdf-bar{height:3px;background:rgba(255,255,255,.08);flex:none}",
     ".dgpdf-bar i{display:block;height:100%;width:0;background:#22c55e;transition:width .25s ease}",
-    ".dgpdf-scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;",
-    " background:#0a2e2c;padding:14px 12px 40px;scrollbar-width:thin}",
+    ".dgpdf-body{flex:1;display:flex;min-height:0;position:relative}",
+    ".dgpdf-scroll{flex:1;min-width:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;",
+    " background:#0a2e2c;padding:14px 12px 40px;scrollbar-width:none}",
+    ".dgpdf-scroll::-webkit-scrollbar{width:0;height:12px}",
+    ".dgpdf-scroll::-webkit-scrollbar-thumb{background:rgba(74,222,128,.45);border-radius:999px}",
+    /* Barra de rolagem própria, larga e arrastável com dedo ou mouse.
+       Fica numa faixa reservada à direita (fora da área das páginas),
+       então não cobre o conteúdo. A nativa do Android é fina demais
+       para navegar numa apostila de 100+ páginas. */
+    ".dgpdf-rail{flex:none;width:34px;position:relative;background:#07211f;",
+    " border-left:1px solid rgba(167,243,208,.14);touch-action:none;cursor:pointer;",
+    " -webkit-tap-highlight-color:transparent;outline:none}",
+    ".dgpdf-rail:focus-visible{box-shadow:inset 0 0 0 2px #4ade80}",
+    ".dgpdf-rail-track{position:absolute;top:8px;bottom:8px;left:50%;width:6px;margin-left:-3px;",
+    " border-radius:999px;background:rgba(255,255,255,.12)}",
+    ".dgpdf-rail-thumb{position:absolute;left:50%;width:20px;margin-left:-10px;border-radius:999px;",
+    " background:linear-gradient(180deg,#4ade80,#22c55e);box-shadow:0 2px 10px rgba(0,0,0,.45);",
+    " display:flex;align-items:center;justify-content:center;min-height:56px}",
+    ".dgpdf-rail-thumb::before{content:'';width:8px;height:22px;border-radius:2px;",
+    " background:repeating-linear-gradient(180deg,rgba(5,46,22,.55) 0 2px,transparent 2px 6px)}",
+    ".dgpdf-rail.dragging .dgpdf-rail-thumb,.dgpdf-rail:hover .dgpdf-rail-thumb{background:linear-gradient(180deg,#86efac,#4ade80)}",
+    ".dgpdf-rail.off{opacity:.35;pointer-events:none}",
+    ".dgpdf-rail-bubble{position:absolute;right:42px;transform:translateY(-50%);z-index:1001;",
+    " background:rgba(4,20,20,.92);color:#d1fae5;border:1px solid rgba(167,243,208,.3);",
+    " font-size:13px;font-weight:800;border-radius:999px;padding:6px 12px;white-space:nowrap;",
+    " pointer-events:none;opacity:0;transition:opacity .15s ease;font-variant-numeric:tabular-nums}",
+    ".dgpdf-rail-bubble.show{opacity:1}",
+    "@media (max-width:520px){.dgpdf-rail{width:38px}.dgpdf-rail-thumb{width:22px;margin-left:-11px}",
+    " .dgpdf-rail-bubble{right:46px}}",
     ".dgpdf-page{margin:0 auto 14px;background:#fff;border-radius:4px;overflow:hidden;",
     " box-shadow:0 10px 30px rgba(0,0,0,.45);position:relative}",
     ".dgpdf-page canvas{display:block;width:100%;height:100%}",
@@ -58,7 +85,8 @@
     "@media (prefers-reduced-motion:reduce){.dgpdf,.dgpdf-back{transition:none}}"
   ].join("\n");
 
-  var root = null, backEl = null, scrollEl = null, titleEl = null, barEl = null,
+  var root = null, backEl = null, scrollEl = null, railEl = null, thumbEl = null,
+      bubbleEl = null, titleEl = null, barEl = null,
       pageEl = null, zoomEl = null, openTabEl = null, footOpenEl = null;
   var libPromise = null;
   var doc = null, docUrl = "", pages = [], observer = null;
@@ -147,6 +175,22 @@
 
     var bar = el("div", "dgpdf-bar"); barEl = el("i"); bar.appendChild(barEl);
     scrollEl = el("div", "dgpdf-scroll");
+    var bodyEl = el("div", "dgpdf-body");
+    railEl = el("div", "dgpdf-rail off");
+    railEl.setAttribute("role", "slider");
+    railEl.setAttribute("tabindex", "0");
+    railEl.setAttribute("aria-label", "Barra de rolagem da apostila: arraste para navegar pelas páginas");
+    railEl.setAttribute("aria-valuemin", "1");
+    railEl.setAttribute("aria-valuemax", "1");
+    railEl.setAttribute("aria-valuenow", "1");
+    railEl.title = "Arraste para navegar pelas páginas";
+    railEl.appendChild(el("div", "dgpdf-rail-track"));
+    thumbEl = el("div", "dgpdf-rail-thumb");
+    railEl.appendChild(thumbEl);
+    bubbleEl = el("div", "dgpdf-rail-bubble", "");
+    bodyEl.appendChild(scrollEl); bodyEl.appendChild(railEl);
+    bodyEl.appendChild(bubbleEl);
+    wireRail();
 
     var foot = el("div", "dgpdf-foot");
     pageEl = el("span", "dgpdf-pg", "");
@@ -157,7 +201,7 @@
     foot.appendChild(pageEl); foot.appendChild(hint); foot.appendChild(footOpenEl);
 
     root.appendChild(head); root.appendChild(bar);
-    root.appendChild(scrollEl); root.appendChild(foot);
+    root.appendChild(bodyEl); root.appendChild(foot);
     document.body.appendChild(root);
 
     var ticking = false;
@@ -168,7 +212,7 @@
         setFollow(false, true);
       }
       if (ticking) return; ticking = true;
-      requestAnimationFrame(function () { ticking = false; trackPage(); });
+      requestAnimationFrame(function () { ticking = false; trackPage(); syncRail(); });
     }, { passive: true });
     ["wheel", "touchmove"].forEach(function (ev) {
       scrollEl.addEventListener(ev, function () {
@@ -198,6 +242,123 @@
     });
   }
 
+
+
+  /* ---- Barra de rolagem larga à direita ---- */
+  function railGeom() {
+    var railH = railEl ? railEl.clientHeight : 0;
+    var viewH = scrollEl ? scrollEl.clientHeight : 0;
+    var totalH = scrollEl ? scrollEl.scrollHeight : 0;
+    var maxTop = Math.max(0, totalH - viewH);
+    var trackH = Math.max(0, railH - 16); /* respiro de 8px em cima/baixo */
+    var thumbH = maxTop > 0 && totalH > 0
+      ? Math.max(56, Math.min(trackH, trackH * viewH / totalH))
+      : trackH;
+    return { railH: railH, trackH: trackH, thumbH: thumbH, maxTop: maxTop };
+  }
+
+  function syncRail() {
+    if (!railEl || !thumbEl || !scrollEl) return;
+    var g = railGeom();
+    if (!g.railH || g.maxTop <= 0 || !pages.length) {
+      railEl.classList.add("off");
+      thumbEl.style.height = Math.max(56, g.trackH) + "px";
+      thumbEl.style.top = "8px";
+      return;
+    }
+    railEl.classList.remove("off");
+    var frac = Math.min(1, Math.max(0, scrollEl.scrollTop / g.maxTop));
+    var top = 8 + frac * Math.max(0, g.trackH - g.thumbH);
+    thumbEl.style.height = g.thumbH + "px";
+    thumbEl.style.top = top + "px";
+    railEl.setAttribute("aria-valuemax", String(pages.length));
+    railEl.setAttribute("aria-valuenow", String(currentPage));
+    railEl.setAttribute("aria-valuetext",
+      "Página " + currentPage + " de " + pages.length);
+    if (bubbleEl) {
+      bubbleEl.textContent = "Página " + currentPage + " de " + pages.length;
+      bubbleEl.style.top = (top + g.thumbH / 2) + "px";
+    }
+  }
+
+  function railScrollTo(clientY, grabOffset) {
+    var g = railGeom();
+    if (g.maxTop <= 0 || !railEl.getBoundingClientRect) return;
+    var rect = railEl.getBoundingClientRect();
+    var travel = Math.max(1, g.trackH - g.thumbH);
+    var thumbTop = clientY - rect.top - grabOffset;
+    var frac = Math.min(1, Math.max(0, (thumbTop - 8) / travel));
+    scrollEl.scrollTop = frac * g.maxTop;
+    trackPage();
+    syncRail();
+  }
+
+  function wireRail() {
+    var dragging = false, grabOffset = 0, bubbleT = null;
+    function showBubble() {
+      if (!bubbleEl) return;
+      bubbleEl.classList.add("show");
+      clearTimeout(bubbleT);
+    }
+    function hideBubbleSoon() {
+      clearTimeout(bubbleT);
+      bubbleT = setTimeout(function () {
+        if (bubbleEl && !dragging) bubbleEl.classList.remove("show");
+      }, 700);
+    }
+    railEl.addEventListener("pointerdown", function (e) {
+      var g = railGeom();
+      if (g.maxTop <= 0) return;
+      e.preventDefault();
+      if (followOn) setFollow(false, true); /* arrastar é rolar na mão */
+      var rect = railEl.getBoundingClientRect();
+      var thumbTop = parseFloat(thumbEl.style.top || "8") || 8;
+      var y = e.clientY - rect.top;
+      /* Pegou no polegar: mantém onde pegou. Pegou na trilha: o
+         polegar pula centrado no dedo e já segue arrastando. */
+      grabOffset = (y >= thumbTop && y <= thumbTop + g.thumbH)
+        ? y - thumbTop : g.thumbH / 2;
+      dragging = true;
+      railEl.classList.add("dragging");
+      showBubble();
+      if (railEl.setPointerCapture) {
+        try { railEl.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      railScrollTo(e.clientY, grabOffset);
+    });
+    railEl.addEventListener("pointermove", function (e) {
+      if (!dragging) return;
+      e.preventDefault();
+      railScrollTo(e.clientY, grabOffset);
+    });
+    function endDrag() {
+      if (!dragging) return;
+      dragging = false;
+      railEl.classList.remove("dragging");
+      hideBubbleSoon();
+    }
+    railEl.addEventListener("pointerup", endDrag);
+    railEl.addEventListener("pointercancel", endDrag);
+    railEl.addEventListener("keydown", function (e) {
+      if (!pages.length) return;
+      var alvo = null;
+      if (e.key === "ArrowDown" || e.key === "PageDown") alvo = currentPage + 1;
+      else if (e.key === "ArrowUp" || e.key === "PageUp") alvo = currentPage - 1;
+      else if (e.key === "Home") alvo = 1;
+      else if (e.key === "End") alvo = pages.length;
+      if (alvo == null) return;
+      e.preventDefault();
+      if (followOn) setFollow(false, true);
+      alvo = Math.min(pages.length, Math.max(1, alvo));
+      var w = pages[alvo - 1] && pages[alvo - 1].wrap;
+      if (w) {
+        programmaticTop = Math.max(0, w.offsetTop - 14);
+        programmaticUntil = Date.now() + 900;
+        scrollEl.scrollTop = programmaticTop;
+        trackPage(); syncRail(); showBubble(); hideBubbleSoon();
+      }
+    });
+  }
 
   function fmtClock(sec) {
     sec = Math.max(0, Math.floor(sec || 0));
@@ -351,6 +512,7 @@
     zoomEl.textContent = Math.round(zoom * 100) + "%";
     if (anchor) restoreAnchor(anchor);
     refreshVisible();
+    syncRail();
   }
 
   function anchorInfo() {
@@ -430,10 +592,12 @@
       try { localStorage.setItem("dg-pdf-page:" + docUrl, String(cur)); } catch (e) {}
     }
     pageEl.textContent = "Página " + cur + " de " + pages.length;
+    syncRail();
   }
 
   function showMessage(title, body, url, retry) {
     scrollEl.innerHTML = "";
+    if (railEl) railEl.classList.add("off");
     var box = el("div", "dgpdf-msg");
     box.appendChild(el("b", null, title));
     box.appendChild(el("span", null, body));
@@ -576,7 +740,7 @@
     if (document.fullscreenElement) document.exitFullscreen();
   }
 
-  window.DGPdf = { open: open, close: hide,
+  window.DGPdf = { open: open, close: hide, _rail: { sync: syncRail, geom: railGeom },
     _follow: { pageFor: followPageFor, tick: followTick,
       set: setFollow,
       state: function () { return { on: followOn,

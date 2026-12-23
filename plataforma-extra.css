@@ -1455,3 +1455,9 @@ body.dg-pdf-open .player:not(.dg-expanded) .dg-pdf-mini-seek{
 .dg-pdf-mini-bar i{position:absolute;left:0;top:50%;transform:translateY(-50%);
  height:4px}
 .dg-pdf-mini-bar:focus-visible{box-shadow:0 0 0 2px rgba(165,221,126,.65)}
+
+/* Barra de rolagem larga do PDF (23/12/2026): os mini-players sobre a
+   apostila/slides recuam para a esquerda da faixa da barra (34-38px),
+   para não tampar o polegar arrastável no canto inferior direito. */
+body.dg-pdf-open .player{right:48px}
+body.dg-pdf-open .dg-pdf-mini,.dgpdf:fullscreen .dg-pdf-mini{right:48px}
