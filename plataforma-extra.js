@@ -251,6 +251,38 @@ if(audio&&$("#list")){
   d=>{audio.currentTime=Math.min(audio.duration||0,Math.max(0,audio.currentTime+d));syncProg()},
   r=>syncSlimProgress(progEl,progFill,r*100,100));
  syncProg();
+ /* Miniatura do podcast sobre a apostila aberta: mantém título,
+    subtítulo e play como estão e só acrescenta a barra de evolução
+    clicável/arrastável com tempo atual/total rolando (antes só havia
+    a barrinha fina de 3px na base, sem tempo). O CSS só mostra esta
+    linha com o PDF aberto e o player recolhido; expandido, vale a
+    barra grande do painel. */
+ if(playerEl&&!$("#playerMiniSeek")){
+  const miniSeek=document.createElement("div");
+  miniSeek.className="dg-pdf-mini-seek";miniSeek.id="playerMiniSeek";
+  miniSeek.innerHTML=`<span class="dg-pdf-mini-seek-time" id="playerMiniCur">0:00</span>
+   <div class="dg-seekbar dg-pdf-mini-seekbar" id="playerMiniBar" role="slider" tabindex="0"
+    aria-label="Posição do episódio" aria-valuemin="0" aria-valuemax="100"
+    aria-valuenow="0" aria-valuetext="0:00 de 0:00">
+    <span class="dg-seek-track"><i class="dg-seek-fill"></i></span>
+    <span class="dg-seek-knob" aria-hidden="true"></span></div>
+   <span class="dg-pdf-mini-seek-time" id="playerMiniTot">0:00</span>`;
+  const slimRow=playerEl.querySelector(".dg-slim-row");
+  if(slimRow&&slimRow.after)slimRow.after(miniSeek);
+  else playerEl.appendChild(miniSeek);
+  const miniSeekBar=wireSeekBar($("#playerMiniBar"),{
+   curEl:$("#playerMiniCur"),totEl:$("#playerMiniTot"),
+   getDur:()=>audio.duration||0,
+   onSeek:r=>seekAudioRatio(audio,r,syncProg),
+   onDelta:d=>{audio.currentTime=Math.min(audio.duration||0,Math.max(0,audio.currentTime+d));syncProg()},
+   onCancel:()=>miniSeekBar.sync(audio.currentTime||0,audio.duration||0)});
+  const syncMiniSeek=()=>{
+   if(miniSeekBar.isDragging())miniSeekBar.previewText();
+   else miniSeekBar.sync(audio.currentTime||0,audio.duration||0)};
+  ["timeupdate","loadedmetadata","play","pause","ended","seeked"]
+   .forEach(ev=>audio.addEventListener(ev,syncMiniSeek));
+  syncMiniSeek();
+ }
  /* Barra de evolução grande no painel: substitui o range fininho,
     mantendo os tempos #cur/#tot que o script da página já atualiza */
  const rangeEl=$("#seek"),seekWrapEl=rangeEl?rangeEl.closest(".dg-slim-seek"):null;
@@ -933,13 +965,15 @@ pdfMiniEl.innerHTML=`
   <path class="dg-mini-ico-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
  </button>
  <span class="dg-pdf-mini-tempo" id="dgPdfMiniTempo">0:00 / 0:00</span>
- <span class="dg-pdf-mini-bar" aria-hidden="true"><i id="dgPdfMiniBar"></i></span>`;
+ <div class="dg-pdf-mini-bar" id="dgPdfMiniProgress" role="slider" tabindex="0"
+  aria-label="Posição da aula" aria-valuemin="0" aria-valuemax="100"
+  aria-valuenow="0"><i id="dgPdfMiniBar"></i></div>`;
 document.body.appendChild(pdfMiniEl);
 function pdfMiniSync(pos,dur,playing){
  const tempo=$("#dgPdfMiniTempo");
  const txt=fmtTempo(pos||0)+" / "+fmtTempo(dur||0);
  if(tempo&&tempo.textContent!==txt)tempo.textContent=txt;
- syncSlimProgress(null,$("#dgPdfMiniBar"),pos||0,dur||0);
+ syncSlimProgress($("#dgPdfMiniProgress"),$("#dgPdfMiniBar"),pos||0,dur||0);
  const b=$("#dgPdfMiniPlay");
  if(b){b.classList.toggle("is-playing",!!playing);
   b.setAttribute("aria-pressed",playing?"true":"false");
@@ -1103,6 +1137,15 @@ $("#dgMiniPlay").addEventListener("click",e=>{
 $("#dgPdfMiniPlay").addEventListener("click",e=>{
  miniToggle();if(e.detail>0)e.currentTarget.blur();
 });
+/* Barra do mini sobre os slides também busca: tocar vai ao ponto,
+   arrastar mostra a prévia no tempo e soltar busca, igual às outras. */
+wireSlimProgress($("#dgPdfMiniProgress"),
+ r=>miniSeekRatio(r),
+ d=>miniSeekBy(d),
+ r=>{const dur=miniAudioAtivo().duration||(miniTrack||{}).duracaoSeg||0;
+  syncSlimProgress($("#dgPdfMiniProgress"),$("#dgPdfMiniBar"),r*100,100);
+  const tempo=$("#dgPdfMiniTempo");
+  if(tempo)tempo.textContent=fmtTempo(r*dur)+" / "+fmtTempo(dur)});
 wireSlim(miniEl,$("#dgMiniMain"));
 wireSlimProgress($("#dgMiniProgress"),miniSeekRatio,miniSeekBy,
  r=>syncSlimProgress($("#dgMiniProgress"),$("#dgMiniBar"),r*100,100));

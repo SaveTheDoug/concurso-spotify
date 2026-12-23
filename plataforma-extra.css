@@ -1424,3 +1424,34 @@ body.dg-pdf-open .player .dg-slim-chev{display:none}
  flex:none;display:block}
 .dg-slim .dg-slim-play:focus-visible{outline:none;border-radius:50%;
  box-shadow:0 0 0 3px #08130c,0 0 0 6px var(--green2,#8bc34a)}
+
+/* Miniatura do podcast sobre a apostila: barra de evolução + tempo
+   (23/12/2026). Título, subtítulo e play ficam como estavam; entra só
+   esta linha embaixo deles, visível apenas com o PDF aberto e o
+   player recolhido. Expandido, a barra grande do painel já cumpre o
+   papel e esta some para não duplicar. */
+.dg-pdf-mini-seek{display:none}
+body.dg-pdf-open .player:not(.dg-expanded) .dg-pdf-mini-seek{
+ display:flex;align-items:center;gap:8px;padding:2px 4px 5px}
+.dg-pdf-mini-seek-time{flex:none;min-width:36px;text-align:center;
+ font-size:12px;font-weight:800;line-height:1.2;color:#fff;
+ font-variant-numeric:tabular-nums}
+.dg-pdf-mini-seek-time:last-child{color:rgba(243,239,227,.72)}
+.dg-pdf-mini-seekbar{flex:1;min-width:0;height:28px;margin:0}
+.dg-pdf-mini-seekbar .dg-seek-track{height:6px}
+.dg-pdf-mini-seekbar.dg-seek-drag .dg-seek-track{height:8px}
+.dg-pdf-mini-seekbar .dg-seek-knob{width:14px;height:14px;border-width:2px}
+.dg-pdf-mini-seek:has(.dg-seek-drag) .dg-pdf-mini-seek-time:first-child{
+ color:var(--dg-sprout,#8bc34a)}
+/* Barra do mini das aulas sobre os slides: área de toque maior para
+   clicar/arrastar sem cobrir a leitura (trilha visual continua fina). */
+.dg-pdf-mini-bar{position:relative;height:16px;margin:-4px 0 -6px;
+ background:transparent;overflow:visible;
+ cursor:pointer;touch-action:none;outline:none;border-radius:999px;
+ -webkit-tap-highlight-color:transparent}
+.dg-pdf-mini-bar::before{content:"";position:absolute;left:0;right:0;top:50%;
+ transform:translateY(-50%);height:4px;border-radius:999px;
+ background:rgba(255,255,255,.2)}
+.dg-pdf-mini-bar i{position:absolute;left:0;top:50%;transform:translateY(-50%);
+ height:4px}
+.dg-pdf-mini-bar:focus-visible{box-shadow:0 0 0 2px rgba(165,221,126,.65)}
