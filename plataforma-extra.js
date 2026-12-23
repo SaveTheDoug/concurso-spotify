@@ -427,6 +427,98 @@ new MutationObserver(muts=>{
 }).observe(document.body,{childList:true,subtree:true});
 decorateCovers();
 
+/* Cabeçalhos com identidade própria (23/12/2026): cada aba ganha um
+   painel translúcido com construção gráfica desenhada em SVG aqui mesmo
+   (sem imagem externa, sem peso de download). A arte mora à direita,
+   desvanece para a esquerda e fica atrás do texto, dos filtros e da
+   busca, que seguem nos mesmos elementos e com os mesmos listeners.
+   Nas playlists, o hero entra no mesmo sistema com ondas de podcast e
+   acento da cor do órgão, sem mexer na capa, no logo nem nos botões. */
+const HEAD_ART={
+ inicio:`<g fill="none" stroke="currentColor" stroke-width="2">
+  <path d="M318 238c54-76 118-112 226-128" stroke-dasharray="3 10" stroke-linecap="round"/>
+  <ellipse cx="448" cy="86" rx="150" ry="82"/><ellipse cx="448" cy="86" rx="116" ry="61"/>
+  <ellipse cx="448" cy="86" rx="82" ry="42"/><ellipse cx="448" cy="86" rx="49" ry="24"/>
+  <path d="M448 238v-64M448 190c0-24 17-39 43-39 0 27-16 42-43 39zM448 176c0-21-15-34-38-34 0 23 14 36 38 34z"/>
+  <path d="M392 238c24-13 48-13 72 0s48 13 72 0" stroke-linecap="round"/></g>
+  <g fill="currentColor"><circle cx="318" cy="238" r="5"/><circle cx="394" cy="184" r="4"/>
+  <circle cx="448" cy="86" r="5"/></g>`,
+ audios:`<g fill="none" stroke="currentColor" stroke-width="2">
+  <circle cx="452" cy="132" r="104"/><circle cx="452" cy="132" r="76"/>
+  <path d="M438 88l58 44-58 44z" stroke-linejoin="round"/></g>
+  <g fill="currentColor" opacity=".82">
+  <rect x="292" y="112" width="9" height="42" rx="4.5"/><rect x="316" y="88" width="9" height="90" rx="4.5"/>
+  <rect x="340" y="122" width="9" height="22" rx="4.5"/><rect x="364" y="70" width="9" height="126" rx="4.5"/>
+  <rect x="388" y="102" width="9" height="62" rx="4.5"/></g>`,
+ aulas:`<g fill="none" stroke="currentColor" stroke-width="2">
+  <rect x="306" y="42" width="226" height="146" rx="18"/>
+  <path d="M306 76h226M334 116h74M334 140h52M366 188v28M330 238h146M354 216h98"/>
+  <path d="M442 104l48 30-48 30z" stroke-linejoin="round"/>
+  <circle cx="334" cy="59" r="4" fill="currentColor"/><circle cx="354" cy="59" r="4" fill="currentColor"/>
+  <path d="M286 238h34M486 238h34" stroke-linecap="round"/></g>`,
+ leis:`<g fill="none" stroke="currentColor" stroke-width="2">
+  <path d="M318 92l104-54 104 54zM330 92h184M330 224h184M318 244h208"/>
+  <path d="M352 112v92M396 112v92M440 112v92M484 112v92"/>
+  <path d="M338 112h28M382 112h28M426 112h28M470 112h28M338 204h28M382 204h28M426 204h28M470 204h28"/>
+  <circle cx="422" cy="72" r="13"/><path d="M422 64v16M414 72h16"/></g>`,
+ apostilas:`<g fill="none" stroke="currentColor" stroke-width="2">
+  <rect x="344" y="52" width="154" height="190" rx="14" transform="rotate(7 421 147)"/>
+  <rect x="316" y="42" width="154" height="190" rx="14" transform="rotate(-4 393 137)"/>
+  <path d="M350 92h88M350 120h88M350 148h64M350 188h88"/>
+  <path d="M452 42v58l-16-13-16 13V42"/></g>
+  <circle cx="350" cy="188" r="5" fill="currentColor"/>`,
+ questoes:`<g fill="none" stroke="currentColor" stroke-width="2">
+  <circle cx="448" cy="126" r="96"/><circle cx="448" cy="126" r="66"/><circle cx="448" cy="126" r="36"/>
+  <path d="M424 104a25 25 0 1 1 35 22c-8 4-11 8-11 17" stroke-linecap="round"/>
+  <circle cx="448" cy="164" r="5" fill="currentColor"/>
+  <path d="M300 82h54M300 132h54M300 182h54"/>
+  <circle cx="282" cy="82" r="13"/><circle cx="282" cy="132" r="13"/><circle cx="282" cy="182" r="13"/>
+  <path d="M276 132l5 5 9-11" stroke-linecap="round" stroke-linejoin="round"/></g>`,
+ revisao:`<g fill="none" stroke="currentColor" stroke-width="2">
+  <rect x="352" y="58" width="154" height="112" rx="16" transform="rotate(8 429 114)"/>
+  <rect x="318" y="82" width="154" height="112" rx="16" transform="rotate(-5 395 138)"/>
+  <path d="M352 122h86M352 148h58M352 174h72"/>
+  <path d="M330 228a92 92 0 0 0 150-28M486 176v30h-30" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M474 104l8 8 15-17" stroke-linecap="round" stroke-linejoin="round"/></g>`,
+ concursos:`<g fill="none" stroke="currentColor" stroke-width="2">
+  <rect x="322" y="48" width="204" height="178" rx="18"/><path d="M322 92h204M370 32v32M478 32v32"/>
+  <path d="M354 122h140M354 154h140M354 186h92"/>
+  <circle cx="354" cy="122" r="5" fill="currentColor"/><circle cx="424" cy="154" r="17"/>
+  <path d="M424 154V92l42 14-42 14" stroke-linejoin="round"/>
+  <path d="M286 238c42-18 84-18 126 0s84 18 126 0" stroke-linecap="round"/></g>`
+};
+const headArtHTML=id=>`<span class="dg-head-art" aria-hidden="true"><svg viewBox="0 0 560 280" focusable="false">${HEAD_ART[id]||HEAD_ART.inicio}</svg></span>`;
+function decoratePageHeaders(){
+ const hero=$(".hero");
+ if(hero&&$("#list")){
+  if(!hero.querySelector(".dg-head-art")){
+   const slug=(location.pathname.split("/").pop()||"").replace(".html","");
+   hero.classList.add("dg-page-head","dg-head-audios","dg-head-playlist");
+   if(slug)hero.classList.add("dg-head-playlist-"+slug);
+   hero.insertAdjacentHTML("afterbegin",headArtHTML("audios"));
+  }
+  return;
+ }
+ $$(".section[data-s]").forEach(sec=>{
+  const id=sec.dataset.s;
+  if(!HEAD_ART[id]||sec.querySelector(".dg-page-head"))return;
+  const kids=[...sec.children];
+  const start=kids.findIndex(el=>el.classList&&el.classList.contains("eyebrow"));
+  if(start<0)return;
+  let end=start+1;
+  while(end<kids.length&&["H1"].includes(kids[end].tagName))end++;
+  if(end<kids.length&&kids[end].classList&&kids[end].classList.contains("lead"))end++;
+  if(end<kids.length&&kids[end].classList&&
+    ["chips","dg-aulas-tools","dg-tools"].some(c=>kids[end].classList.contains(c)))end++;
+  const head=document.createElement("header");
+  head.className="dg-page-head dg-head-"+id;
+  sec.insertBefore(head,kids[start]);
+  head.innerHTML=headArtHTML(id);
+  kids.slice(start,end).forEach(el=>head.appendChild(el));
+ });
+}
+decoratePageHeaders();
+
 /* ---------- Players limpos: barra, anterior/próxima, velocidade, capítulos, marcar, fechar ---------- */
 const audio=$("#audio");
 if(audio&&$("#list")){
@@ -2261,4 +2353,7 @@ function addDocs(){
 }
 new MutationObserver(addDocs).observe(document.body,{childList:true,subtree:true});
 addDocs();
+/* Segunda passada: as abas dinâmicas (Aulas, Leis, Questões e Revisão)
+   só existem depois da primeira decoração, lá no topo do arquivo. */
+decoratePageHeaders();
 })();

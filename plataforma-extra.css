@@ -1525,3 +1525,111 @@ body.dg-pdf-open #leisPlayer{display:none!important}
 #aulasPlayer .dg-slim-txt b,#leisPlayer .dg-slim-txt b{
  white-space:normal;overflow:hidden;text-overflow:clip;overflow-wrap:anywhere;
  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+/* ===== Cabeçalhos com identidade por aba (23/12/2026) =====
+   Pedido do Douglas a partir do print da aba Leis: o topo de cada página
+   era igual e vazio à direita. Cada aba vira um painel próprio, com arte
+   SVG desenhada na plataforma (curvas de nível, ondas, quadro, colunas,
+   páginas, alvo, cartões e calendário), translúcida e concentrada à
+   direita. O lado do texto fica escuro o bastante para leitura, busca e
+   filtros ganham fundo próprio e nada aqui usa imagem externa, blur
+   pesado ou animação: é só gradiente + vetor leve. */
+.dg-page-head{
+ --head-ink:#a5dd7e;--head-ink2:#d9a05b;--head-glow:rgba(139,195,74,.30);
+ --head-deep:rgba(13,34,22,.94);--head-mid:rgba(18,48,31,.72);
+ position:relative;isolation:isolate;overflow:hidden;
+ border:1px solid rgba(243,239,227,.13);border-radius:26px;
+ padding:24px 26px 22px;margin:2px 0 18px;
+ background:
+  radial-gradient(620px 300px at 96% -34%,var(--head-glow),transparent 66%),
+  linear-gradient(102deg,var(--head-deep) 0%,var(--head-mid) 58%,rgba(8,19,12,.42) 100%);
+ box-shadow:inset 0 1px 0 rgba(243,239,227,.07),0 18px 42px rgba(0,0,0,.28)}
+.dg-page-head::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+ background:
+  linear-gradient(180deg,rgba(243,239,227,.055),transparent 34%),
+  linear-gradient(0deg,rgba(0,0,0,.20),transparent 42%)}
+.dg-page-head::after{content:"";position:absolute;left:26px;right:26px;bottom:0;height:1px;
+ background:linear-gradient(90deg,var(--head-ink),transparent 72%);opacity:.55;pointer-events:none}
+.dg-page-head>*:not(.dg-head-art){position:relative;z-index:2}
+.dg-head-art{position:absolute;z-index:1;top:50%;right:-18px;width:min(560px,58%);
+ transform:translateY(-50%);color:var(--head-ink);opacity:.46;pointer-events:none;
+ -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%,#000 92%,transparent 100%);
+ mask-image:linear-gradient(90deg,transparent 0,#000 30%,#000 92%,transparent 100%)}
+.dg-head-art svg{display:block;width:100%;height:auto;overflow:visible}
+.dg-page-head .eyebrow{color:var(--head-ink);margin:0}
+.dg-page-head h1{max-width:780px;margin:7px 0 8px;text-shadow:0 2px 18px rgba(0,0,0,.42)}
+.dg-page-head .lead{max-width:720px;color:rgba(245,241,230,.82)}
+.dg-page-head .chips{padding:14px 2px 0;margin:0}
+.dg-page-head .dg-aulas-tools,.dg-page-head .dg-tools{margin:16px 0 0}
+.dg-page-head .chip,.dg-page-head .dg-aulas-busca,.dg-page-head .dg-select{
+ background:rgba(3,10,7,.46);border:1px solid rgba(243,239,227,.14);
+ backdrop-filter:none;-webkit-backdrop-filter:none}
+.dg-page-head .chip:hover{border-color:rgba(243,239,227,.34)}
+.dg-page-head .chip.on{background:var(--head-ink);border-color:transparent;color:#0a1a0f}
+.dg-page-head .dg-aulas-busca::placeholder{color:rgba(245,241,230,.62)}
+.dg-page-head .dg-select option{color:#052e2b}
+
+/* Uma cor e um clima por aba, sempre dentro da mata DG */
+.dg-head-inicio{--head-ink:#a5dd7e;--head-glow:rgba(139,195,74,.34);
+ --head-deep:rgba(12,38,24,.95);--head-mid:rgba(20,58,34,.74)}
+.dg-head-audios{--head-ink:#7dd3c8;--head-glow:rgba(45,212,191,.30);
+ --head-deep:rgba(7,38,42,.95);--head-mid:rgba(10,58,60,.72)}
+.dg-head-aulas{--head-ink:#93c5fd;--head-glow:rgba(96,165,250,.28);
+ --head-deep:rgba(13,34,58,.95);--head-mid:rgba(18,50,80,.72)}
+.dg-head-leis{--head-ink:#e8c476;--head-glow:rgba(217,160,91,.34);
+ --head-deep:rgba(43,34,18,.95);--head-mid:rgba(64,48,22,.72)}
+.dg-head-apostilas{--head-ink:#f0abfc;--head-glow:rgba(217,70,239,.22);
+ --head-deep:rgba(43,22,52,.95);--head-mid:rgba(61,31,74,.72)}
+.dg-head-questoes{--head-ink:#67e8f9;--head-glow:rgba(34,211,238,.27);
+ --head-deep:rgba(8,40,54,.95);--head-mid:rgba(10,58,76,.72)}
+.dg-head-revisao{--head-ink:#fda4af;--head-glow:rgba(251,113,133,.25);
+ --head-deep:rgba(52,24,32,.95);--head-mid:rgba(74,32,44,.72)}
+.dg-head-concursos{--head-ink:#fbbf24;--head-glow:rgba(245,158,11,.30);
+ --head-deep:rgba(48,36,12,.95);--head-mid:rgba(70,52,16,.72)}
+
+/* Playlist: mesmo sistema, com o acento do órgão e a capa intacta.
+   O hero já é grade capa + texto; aqui só entram painel e ondas atrás. */
+.dg-head-playlist{padding:26px;margin-top:18px;align-items:center}
+.dg-head-playlist .dg-head-art{width:min(620px,64%);right:-34px;opacity:.34}
+.dg-head-playlist .org{color:var(--head-ink)}
+.dg-head-playlist .sub{color:rgba(245,241,230,.84)}
+.dg-head-playlist .meta{color:rgba(245,241,230,.72)}
+.dg-head-playlist-camara{--head-ink:#c4b5fd;--head-glow:rgba(139,92,246,.32);
+ --head-deep:rgba(35,27,70,.95);--head-mid:rgba(49,38,96,.72)}
+.dg-head-playlist-sp-aguas{--head-ink:#5eead4;--head-glow:rgba(20,184,166,.34);
+ --head-deep:rgba(5,46,43,.95);--head-mid:rgba(8,66,60,.72)}
+.dg-head-playlist-ipa-sp{--head-ink:#86efac;--head-glow:rgba(34,197,94,.32);
+ --head-deep:rgba(8,47,26,.95);--head-mid:rgba(12,68,36,.72)}
+.dg-head-playlist-jandira{--head-ink:#f9a8d4;--head-glow:rgba(236,72,153,.27);
+ --head-deep:rgba(52,24,42,.95);--head-mid:rgba(74,34,58,.72)}
+.dg-head-playlist-cetesb{--head-ink:#7dd3fc;--head-glow:rgba(56,189,248,.30);
+ --head-deep:rgba(8,47,73,.95);--head-mid:rgba(12,68,102,.72)}
+.dg-head-playlist-tj-sp{--head-ink:#fcd34d;--head-glow:rgba(245,158,11,.32);
+ --head-deep:rgba(69,26,3,.95);--head-mid:rgba(96,40,8,.72)}
+
+/* Tablet: arte menor e mais para a borda, texto continua mandando */
+@media(max-width:979px){
+ .dg-page-head{border-radius:22px;padding:20px 20px 18px}
+ .dg-head-art{width:min(470px,66%);right:-76px;opacity:.38}
+ .dg-head-playlist{padding:20px}
+ .dg-head-playlist .dg-head-art{width:min(520px,78%);right:-96px;opacity:.30}
+}
+/* Celular estreito: painel compacto, arte vira textura de fundo e os
+   filtros quebram sem sair do painel nem cobrir o título */
+@media(max-width:639px){
+ .dg-page-head{border-radius:19px;padding:17px 15px 15px;margin-bottom:14px}
+ .dg-page-head::after{left:15px;right:15px}
+ .dg-head-art{width:92%;right:-112px;opacity:.30}
+ .dg-page-head h1{max-width:92%}
+ .dg-page-head .lead{max-width:94%}
+ .dg-page-head .chips{padding-top:12px}
+ .dg-page-head .dg-aulas-tools,.dg-page-head .dg-tools{margin-top:13px}
+ .dg-head-playlist{padding:17px 15px 15px;margin-top:14px}
+ .dg-head-playlist .dg-head-art{width:105%;right:-132px;opacity:.26}
+}
+@media(max-width:420px){
+ .dg-page-head{padding:15px 13px 13px}
+ .dg-head-art{right:-126px;opacity:.27}
+ .dg-head-playlist .dg-head-art{right:-148px}
+}
+@media(prefers-reduced-motion:reduce){.dg-page-head,.dg-head-art{transition:none;animation:none}}
