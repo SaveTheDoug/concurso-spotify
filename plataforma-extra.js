@@ -18,11 +18,152 @@ function setSlimExpanded(box,btn,open){
  const panel=box.querySelector(".dg-slim-panel");
  if(panel)panel.setAttribute("aria-hidden",open?"false":"true");
  if(open){const inner=box.querySelector(".dg-slim-panel-in");
-  if(inner)inner.scrollTop=0;}
+  if(inner)inner.scrollTop=0;
+  /* Player movido para o alto da tela: ao expandir, o painel cresce
+     para cima (âncora embaixo) e pode sair da tela. Desce só o
+     necessário e guarda a posição para voltar ao recolher. */
+  if(box.classList.contains("dg-pos-custom"))
+   requestAnimationFrame(()=>clampExpandedMini(box));}
+ else if(box.dataset.dgBottomRestore!==undefined){
+  box.style.bottom=box.dataset.dgBottomRestore+"px";
+  delete box.dataset.dgBottomRestore;}
+}
+function clampExpandedMini(box){
+ if(!box.classList.contains("dg-expanded")||!box.getBoundingClientRect)return;
+ const vh=window.innerHeight||0;if(!vh)return;
+ const r=box.getBoundingClientRect();
+ const bottom=parseFloat(box.style.bottom)||0;
+ let novo=bottom;
+ if(r.top<4)novo=Math.max(4,bottom-(4-r.top));
+ else if(r.bottom>vh-4)novo=bottom+(r.bottom-(vh-4));
+ if(novo!==bottom){box.dataset.dgBottomRestore=String(bottom);
+  box.style.bottom=novo+"px";}
+}
+/* Mini-players minimizados móveis (23/12/2026, pedido do Douglas):
+   arrastar pelo título/thumb com dedo ou mouse para qualquer posição
+   da tela, lembrando onde ficou (localStorage, em proporção da tela
+   para sobreviver a girar/redimensionar). Toque curto continua
+   expandindo; play e barra de evolução não arrastam, funcionam como
+   antes. Expandido não arrasta (controles do painel livres). */
+const MINI_DRAG_EXCLUI=["dg-slim-play","dg-pdf-mini-play","dg-seekbar",
+ "dg-slim-progress","dg-pdf-mini-bar","dg-slim-panel"];
+function miniDragExcluido(box,alvo){
+ let n=alvo;
+ while(n&&n!==box){
+  if(n.classList&&MINI_DRAG_EXCLUI.some(c=>n.classList.contains(c)))return true;
+  const tag=(n.tagName||"").toUpperCase();
+  if((tag==="BUTTON"&&!(n.classList&&n.classList.contains("dg-slim-main")))||
+     tag==="A"||tag==="INPUT"||tag==="SELECT"||tag==="TEXTAREA")return true;
+  n=n.parentNode||n.parent;
+ }
+ return false;
+}
+function makeMiniDraggable(box,chave){
+ if(!box||box.dataset.dgDraggable)return;
+ box.dataset.dgDraggable=chave;
+ box.classList.add("dg-draggable");
+ /* Podcast tem duas formas: barra larga normal e miniatura sobre a
+    apostila aberta. Cada uma lembra a própria posição. */
+ const chaveAtual=()=>chave+(chave==="podcast"&&
+   document.body.classList.contains("dg-pdf-open")?"-pdf":"");
+ const carregar=()=>{try{return JSON.parse(
+   store.get("dg:mini-pos:"+chaveAtual())||"null")}catch(e){return null}};
+ let salvo=carregar();
+ const vw=()=>window.innerWidth||0, vh=()=>window.innerHeight||0;
+ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+ function aplicar(){
+  if(!salvo||!vw()||!vh()||!box.getBoundingClientRect)return;
+  const r=box.getBoundingClientRect();
+  if(!r.width||!r.height)return; /* escondido: reaplica ao aparecer */
+  const w=clamp(salvo.w||r.width,120,vw()-8);
+  const left=4+clamp(salvo.x||0,0,1)*Math.max(0,vw()-w-8);
+  const bottom=4+clamp(salvo.y||0,0,1)*Math.max(0,vh()-r.height-8);
+  box.style.width=w+"px";box.style.left=left+"px";
+  box.style.right="auto";box.style.top="auto";box.style.bottom=bottom+"px";
+  box.classList.add("dg-pos-custom");
+ }
+ aplicar();
+ requestAnimationFrame(aplicar);
+ /* Reaplica quando o player aparece (hidden/classe) ou o PDF abre/fecha
+    (a miniatura do podcast muda de largura sobre a apostila). */
+ let pdfAberto=document.body.classList.contains("dg-pdf-open");
+ const obs=new MutationObserver(()=>{
+  const aberto=document.body.classList.contains("dg-pdf-open");
+  if(aberto!==pdfAberto){pdfAberto=aberto;salvo=carregar();
+   if(!salvo){box.classList.remove("dg-pos-custom");
+    box.style.width=box.style.left=box.style.right=
+     box.style.top=box.style.bottom="";}
+   requestAnimationFrame(aplicar);}
+  else if(salvo&&!box.classList.contains("dg-pos-custom"))aplicar();
+ });
+ obs.observe(box,{attributes:true,attributeFilter:["hidden","class"]});
+ obs.observe(document.body,{attributes:true,attributeFilter:["class"]});
+ window.addEventListener("resize",aplicar);
+ let start=null;
+ box.addEventListener("pointerdown",e=>{
+  if(box.classList.contains("dg-expanded")||box.hidden)return;
+  if(e.button!==undefined&&e.button>0)return;
+  if(e.isPrimary===false)return;
+  if(miniDragExcluido(box,e.target))return;
+  /* Nos players finos, a alça é a linha do título; no quadradinho
+     sobre os slides, o corpo inteiro (play/barra já excluídos). */
+  if(box.classList.contains("dg-slim")){
+   let n=e.target,naLinha=false;
+   while(n&&n!==box){if(n.classList&&n.classList.contains("dg-slim-row")){naLinha=true;break}
+    n=n.parentNode||n.parent;}
+   if(!naLinha)return;
+  }
+  if(!box.getBoundingClientRect||!vw())return;
+  const r=box.getBoundingClientRect();
+  if(!r.width||!r.height)return;
+  start={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top,
+   w:r.width,h:r.height,arrastando:false};
+ });
+ box.addEventListener("pointermove",e=>{
+  if(!start||e.pointerId!==start.id)return;
+  const dx=e.clientX-start.x,dy=e.clientY-start.y;
+  if(!start.arrastando){
+   if(Math.hypot(dx,dy)<7)return; /* toque curto: expande, não move */
+   start.arrastando=true;
+   /* Encolhe o suficiente para caber mover de lado também: barra
+      larga de ponta a ponta só andaria na vertical. */
+   if(box.classList.contains("dg-slim"))
+    start.w=Math.min(start.w,480,Math.round(vw()*0.88));
+   box.classList.add("dg-arrastando");
+   try{box.setPointerCapture(e.pointerId)}catch(err){}
+  }
+  const left=clamp(start.left+dx,4,Math.max(4,vw()-start.w-4));
+  const top=clamp(start.top+dy,4,Math.max(4,vh()-start.h-4));
+  box.style.width=start.w+"px";box.style.left=left+"px";
+  box.style.right="auto";box.style.top="auto";
+  box.style.bottom=(vh()-top-start.h)+"px";
+  box.classList.add("dg-pos-custom");
+  e.preventDefault();
+ });
+ const soltar=e=>{
+  if(!start||e.pointerId!==start.id)return;
+  const foiArrasto=start.arrastando;
+  start=null;
+  box.classList.remove("dg-arrastando");
+  if(!foiArrasto)return;
+  /* O clique que vem depois do arrasto não pode expandir/recolher */
+  box.dataset.dgSuppressClick=String(Date.now()+400);
+  const r=box.getBoundingClientRect?box.getBoundingClientRect():null;
+  if(r&&vw()&&vh()){
+   salvo={w:Math.round(r.width),
+    x:clamp((r.left-4)/Math.max(1,vw()-r.width-8),0,1),
+    y:clamp(((vh()-r.bottom)-4)/Math.max(1,vh()-r.height-8),0,1)};
+   store.set("dg:mini-pos:"+chaveAtual(),JSON.stringify(salvo));
+  }
+ };
+ box.addEventListener("pointerup",soltar);
+ box.addEventListener("pointercancel",soltar);
 }
 function wireSlim(box,btn){
  if(!box||!btn)return;
- btn.addEventListener("click",()=>setSlimExpanded(box,btn,!box.classList.contains("dg-expanded")));
+ btn.addEventListener("click",()=>{
+  if(Date.now()<+(box.dataset.dgSuppressClick||0))return;
+  setSlimExpanded(box,btn,!box.classList.contains("dg-expanded"));});
  /* Clicar/tocar fora do painel expandido minimiza sem pausar.
     pointerdown (antes do clique) para o toque num card/nav já
     recolher o painel e a ação do alvo seguir normal. */
@@ -243,6 +384,7 @@ if(audio&&$("#list")){
  syncPlayState();
  const playerEl=$("#podcastPlayer"),expandBtn=$("#playerExpand");
  wireSlim(playerEl,expandBtn);
+ makeMiniDraggable(playerEl,"podcast");
  const progEl=$("#playerProgress"),progFill=$("#playerProgressFill");
  const syncProg=()=>syncSlimProgress(progEl,progFill,audio.currentTime||0,audio.duration||0);
  ["timeupdate","loadedmetadata","play","pause","ended"].forEach(ev=>audio.addEventListener(ev,syncProg));
@@ -706,6 +848,7 @@ renderHomeAulas();
 const aulasAudio=$("#aulasAudio");
 const aulasCloseBtn=$("#aulasClose");
 wireSlim($("#aulasPlayer"),$("#aulasExpand"));
+makeMiniDraggable($("#aulasPlayer"),"aulas");
 if(aulasCloseBtn)aulasCloseBtn.addEventListener("click",()=>{aulasSavePos();if(aulasAudio)aulasAudio.pause();
  setSlimExpanded($("#aulasPlayer"),$("#aulasExpand"),false);
  $("#aulasPlayer").hidden=true;document.body.classList.remove("dg-aulas-tocando");if(aulasAtual)aulasAtualizarCard(aulasAtual.id);
@@ -1147,6 +1290,8 @@ wireSlimProgress($("#dgPdfMiniProgress"),
   const tempo=$("#dgPdfMiniTempo");
   if(tempo)tempo.textContent=fmtTempo(r*dur)+" / "+fmtTempo(dur)});
 wireSlim(miniEl,$("#dgMiniMain"));
+makeMiniDraggable(miniEl,"mini");
+makeMiniDraggable(pdfMiniEl,"pdf-mini");
 wireSlimProgress($("#dgMiniProgress"),miniSeekRatio,miniSeekBy,
  r=>syncSlimProgress($("#dgMiniProgress"),$("#dgMiniBar"),r*100,100));
 miniSeekBar=wireSeekBar($("#dgMiniSeek"),{
