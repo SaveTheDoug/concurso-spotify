@@ -8,6 +8,27 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},
  set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+/* Ordem lógica única da navegação (23/12/2026): estudar, treinar e
+   acompanhar. Vale para barra inferior do celular, lateral do index
+   e navegação das playlists; os hashes continuam os mesmos
+   (#audios é Podcasts, com #podcasts como alias). */
+const NAV_ORDEM=["inicio","audios","aulas","leis","apostilas",
+ "questoes","revisao","concursos"];
+const NAV_GRUPOS=[["Estudar",["inicio","audios","aulas","leis","apostilas"]],
+ ["Treinar",["questoes","revisao"]],["Acompanhar",["concursos"]]];
+function navItemId(el){
+ if(!el)return "";
+ if(el.dataset&&el.dataset.tab)return el.dataset.tab;
+ const href=el.getAttribute?el.getAttribute("href")||"":"";
+ return href.includes("#")?href.split("#").pop():"";
+}
+function ordenarNav(nav){
+ if(!nav)return;
+ NAV_ORDEM.forEach(id=>{
+  const el=[...nav.children].find(x=>navItemId(x)===id);
+  if(el)nav.appendChild(el);
+ });
+}
 /* Áudio único (23/12/2026): Podcasts, Aulas, Leis, mini global e popup
    dos slides nunca tocam juntos. dgPlay é a única porta de play: pausa
    os outros elementos, invalida play pendente anterior (promessa que
@@ -624,21 +645,23 @@ if(audio&&$("#list")){
   const t=e.target;
   if(t.id==="heroPlay"||(t.closest&&t.closest(".ep")))showPlayer();});
  const pnav=$("#bottomNav");
- if(pnav&&!pnav.querySelector('[href="index.html#questoes"]')){
-  const PI={questoes:'<path d="M9 9a3 3 0 1 1 4.6 2.3c-.9.5-1.6 1-1.6 2.2"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/><circle cx="12" cy="12" r="9"/>',
-   revisao:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13M9 7h6M9 11h4"/>',
-   aulas:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l5 2.5-5 2.5zM8 21h8"/>',
- leis:'<path d="M12 4v16M7 20h10M12 6H5m7 0h7"/><path d="M5 6l-2.5 6a3.5 3.5 0 0 0 5 0zM19 6l-2.5 6a3.5 3.5 0 0 0 5 0z"/>'};
-  const extra=[["questoes","Questões"],["revisao","Revisão"],["aulas","Aulas"],["leis","Leis"]]
-   .map(t=>`<a href="index.html#${t[0]}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${PI[t[0]]}</svg><span>${t[1]}</span></a>`).join("");
-  const apo=pnav.querySelector('[href="index.html#apostilas"]');
-  if(apo)apo.insertAdjacentHTML("beforebegin",extra);else pnav.insertAdjacentHTML("beforeend",extra);
+ if(pnav){
+  if(!pnav.querySelector('[href="index.html#questoes"]')){
+   const PI={questoes:'<path d="M9 9a3 3 0 1 1 4.6 2.3c-.9.5-1.6 1-1.6 2.2"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/><circle cx="12" cy="12" r="9"/>',
+    revisao:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13M9 7h6M9 11h4"/>',
+    aulas:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l5 2.5-5 2.5zM8 21h8"/>',
+    leis:'<path d="M12 4v16M7 20h10M12 6H5m7 0h7"/><path d="M5 6l-2.5 6a3.5 3.5 0 0 0 5 0zM19 6l-2.5 6a3.5 3.5 0 0 0 5 0z"/>'};
+   const extra=[["aulas","Aulas"],["leis","Leis"],["questoes","Questões"],["revisao","Revisão"]]
+    .map(t=>`<a href="index.html#${t[0]}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${PI[t[0]]}</svg><span>${t[1]}</span></a>`).join("");
+   pnav.insertAdjacentHTML("beforeend",extra);
+  }
+  ordenarNav(pnav);
   const on=pnav.querySelector("a.on");if(on)on.setAttribute("aria-current","page");
  }
  /* Navegação sempre presente na playlist: no PC/tablet largo a mesma
     barra lateral do Início (antes sumia e só restava "Todas as
     playlists"); no celular/tablet estreito vale a barra inferior de
-    7 itens, que o CSS mantém fixa abaixo de 980px. */
+    8 itens, que o CSS mantém fixa abaixo de 980px. */
  document.body.classList.add("dg-playlist-page");
  if(!$(".side")){
   const NI={inicio:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',
@@ -649,17 +672,14 @@ if(audio&&$("#list")){
    questoes:'<path d="M9 9a3 3 0 1 1 4.6 2.3c-.9.5-1.6 1-1.6 2.2"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/><circle cx="12" cy="12" r="9"/>',
    revisao:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13M9 7h6M9 11h4"/>',
    concursos:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'};
-  const item=(id,label)=>`<a href="index.html#${id}"${id==="audios"?' class="on" aria-current="page"':""}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${NI[id]}</svg><span>${label}</span></a>`;
+  const NL={inicio:"Início",audios:"Podcasts",aulas:"Aulas",leis:"Leis",
+   apostilas:"Apostilas",questoes:"Questões",revisao:"Revisão",concursos:"Concursos"};
+  const item=id=>`<a href="index.html#${id}"${id==="audios"?' class="on" aria-current="page"':""}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${NI[id]}</svg><span>${NL[id]}</span></a>`;
   const side=document.createElement("aside");
   side.className="side dg-playlist-side";
   side.innerHTML=`<div class="side-brand">${DG_MARK}<div class="brand">DG Concursos<small>Plataforma de estudos</small></div></div>
    <nav aria-label="Navegação principal">
-    <p class="side-sec">Estudar</p>
-    ${item("inicio","Início")}${item("audios","Podcasts")}${item("aulas","Aulas")}${item("leis","Leis")}${item("apostilas","Apostilas")}
-    <p class="side-sec">Treinar</p>
-    ${item("questoes","Questões")}${item("revisao","Revisão")}
-    <p class="side-sec">Acompanhar</p>
-    ${item("concursos","Concursos")}
+    ${NAV_GRUPOS.map(([nome,ids])=>`<p class="side-sec">${nome}</p>${ids.map(item).join("")}`).join("")}
    </nav>
    <p class="foot">Progresso salvo neste navegador.</p>`;
   document.body.insertBefore(side,document.body.firstChild);
@@ -2828,25 +2848,26 @@ if($("#rFiltro")){
  revDash();revModosRender();revStageInicial();rLeiRender(revFiltro());
 }
 
-/* Navegação com as abas novas (mantém as quatro originais e a ordem) */
-const EXTRA_TABS=[["questoes","Questões"],["revisao","Revisão"],["aulas","Aulas"],["leis","Leis"]];
+/* Navegação completa na ordem lógica única: Início, Podcasts, Aulas,
+   Leis, Apostilas, Questões, Revisão e Concursos. A lateral agrupa
+   em Estudar/Treinar/Acompanhar sem mudar essa sequência. */
+const EXTRA_TABS=[["aulas","Aulas"],["leis","Leis"],
+ ["questoes","Questões"],["revisao","Revisão"]];
 function rebuildNav(){
  $$("#bottomNav,#sideNav").forEach(nav=>{
   EXTRA_TABS.forEach(([id,label])=>{
    if(nav.querySelector(`[data-tab="${id}"]`))return;
    const b=document.createElement("button");b.dataset.tab=id;
    b.innerHTML=icon(id)+`<span>${label}</span>`;
-   const apo=nav.querySelector('[data-tab="apostilas"]');
-   if(apo)apo.before(b);else nav.appendChild(b);
+   nav.appendChild(b);
   });
-  if(nav.id==="sideNav"&&!nav.querySelector(".side-sec")){
-   const grupos=[["Estudar",["inicio","audios","aulas","leis","apostilas"]],
-    ["Treinar",["questoes","revisao"]],["Acompanhar",["concursos"]]];
-   grupos.forEach(([nome,ids])=>{
+  if(nav.id==="sideNav"){
+   nav.querySelectorAll(".side-sec").forEach(h=>h.remove());
+   NAV_GRUPOS.forEach(([nome,ids])=>{
     const h=document.createElement("p");h.className="side-sec";h.textContent=nome;nav.appendChild(h);
     ids.forEach(id=>{const b=nav.querySelector(`[data-tab="${id}"]`);if(b)nav.appendChild(b)});
    });
-  }
+  }else ordenarNav(nav);
  });
 }
 rebuildNav();
@@ -2865,7 +2886,7 @@ const startHash=location.hash.slice(1);
 if(EXTRA_TABS.some(x=>x[0]===startHash))showTab(startHash);
 window.addEventListener("hashchange",()=>{
  const h=location.hash.slice(1)==="podcasts"?"audios":location.hash.slice(1);
- const validas=["inicio","audios","concursos","apostilas",...EXTRA_TABS.map(x=>x[0])];
+ const validas=NAV_ORDEM;
  if(validas.includes(h)){showTab(h);miniRender()}
 });
 

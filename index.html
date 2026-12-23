@@ -256,7 +256,7 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
  .grid{grid-template-columns:repeat(3,1fr)} .cals{grid-template-columns:repeat(4,1fr)}
 }
 </style>
-<link rel="stylesheet" href="plataforma-extra.css?v=20261223111000">
+<link rel="stylesheet" href="plataforma-extra.css?v=20261223115132">
 </head>
 <body>
 
@@ -347,7 +347,7 @@ footer{color:var(--muted2);font-size:13px;line-height:1.6;margin-top:38px;border
 
 <nav class="bottomnav" id="bottomNav" aria-label="Navegação principal"></nav>
 
-<script src="pdf-viewer.js?v=20261223111000"></script>
+<script src="pdf-viewer.js?v=20261223115132"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -464,7 +464,7 @@ const ICONS={
  check:'<path d="M4 12.5l5 5L20 6.5"/>'
 };
 const icon=(n,cls)=>`<svg class="ic ${cls||""}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||""}</svg>`;
-const TABS=[["inicio","home","Início"],["audios","headphones","Podcasts"],["concursos","calendar","Concursos"],["apostilas","book","Apostilas"]];
+const TABS=[["inicio","home","Início"],["audios","headphones","Podcasts"],["apostilas","book","Apostilas"],["concursos","calendar","Concursos"]];
 const FILTERS=[["todos","Todos"],["prontos","Prontos para estudar"],["embreve","Em breve"],["inscritos","Inscritos"],["nao","Não inscritos"]];
 let tab="inicio",filter="todos",query="";
 
@@ -706,9 +706,9 @@ render();
 const start=location.hash.slice(1)==="podcasts"?"audios":location.hash.slice(1);
 go((TABS.some(t=>t[0]===start)||["questoes","revisao","aulas","leis"].includes(start))?start:"inicio");
 </script>
-<script src="dados-questoes.js?v=20261223111000"></script>
-<script src="dados-aulas.js?v=20261223111000"></script>
-<script src="dados-leis.js?v=20261223111000"></script>
-<script src="plataforma-extra.js?v=20261223111000"></script>
+<script src="dados-questoes.js?v=20261223115132"></script>
+<script src="dados-aulas.js?v=20261223115132"></script>
+<script src="dados-leis.js?v=20261223115132"></script>
+<script src="plataforma-extra.js?v=20261223115132"></script>
 </body>
 </html>
